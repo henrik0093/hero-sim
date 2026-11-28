@@ -16,6 +16,12 @@ Erlös in Werkstatt-Upgrades (Tank, Bohrkopf, Motor, Pumpe, Scheinwerfer) und Pf
 
 ## Ackerwerk (`ackerwerk/`)
 
-Klickbarer Prototyp einer Agrar-Betriebssoftware (Plantafel, Kunden, Auswertung, Schlagkartei mit Karte, Lohnunternehmer-Aufträge, Zeiterfassung/Stempeluhr,
-Maschinen mit Wartung und Tankbuch, Lager mit Inventur, N-Düngebedarfsermittlung, Rechnungen mit Storno, CSV-Exporte, Fahrer-App, Datensicherung).
-Eine einzige HTML-Datei ohne Server und ohne Build: Daten im `localStorage`, Beispieldaten lassen sich zurücksetzen.
+Klickbarer Prototyp einer Agrar-Betriebssoftware für Hof Jaßmeier. Eine einzige HTML-Datei ohne Server und ohne Build,
+Daten im `localStorage`, Sicherung als JSON exportier- und einspielbar.
+
+Bereiche: Übersicht mit Aufgaben, Plantafel (Ziehen mit der Maus, Abwesenheiten), Aufträge (Kanban, Leistungskatalog,
+Kundenrabatt, Fuhren/Wiegescheine, Lieferschein mit Unterschrift), Kunden mit Leistungsnachweis, Schlagkartei (Karte,
+Schläge einzeichnen, GeoJSON-Import, Pflanzenschutz-Doku mit Wartezeit und Höchstmenge, Sperrfristprüfung), Ortung (simuliert),
+Düngeplanung, Zeiterfassung mit Stundenkonto, Maschinen mit Wartung, Tankbuch und Mängeln, Lager mit Inventur, Rechnungen
+mit Storno, Zahlungserinnerung und DATEV-Export, Auswertung mit Deckungsbeitrag und Nährstoffvergleich, Fahrer-App,
+globale Suche (Strg+K) und Rückgängig für jede Änderung.

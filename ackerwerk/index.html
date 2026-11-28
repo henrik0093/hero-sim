@@ -247,6 +247,7 @@ a.kpi:hover{border-color:var(--accent)}
 .sres:hover,.sres.on,.sres:focus-visible{background:var(--surface-2)}
 .sres .chip{min-width:76px;justify-content:center;margin-top:2px}
 @media (max-width: 820px){.navsearch{margin:0 4px;flex:none;padding:6px 8px}.navsearch .t,.navsearch kbd{display:none}}
+.sig{width:100%;height:150px;background:#fffef9;border:1px dashed var(--muted);border-radius:6px;touch-action:none;cursor:crosshair}
 </style>
 
 <div class="app">
@@ -305,7 +306,7 @@ function seed(){
     kunden:[
       {id:'k0', name:'Eigenbetrieb', ort:'Lindenau', eigen:true},
       {id:'k1', name:'Hof Wiesengrund GbR', ort:'34567 Lindenau-Nord', strasse:'Am Anger 3', tel:'01234 61120', mail:'buero@wiesengrund-beispiel.de', notiz:'Pflügen immer erst nach Rücksprache mit dem Junior, Zufahrt über den Feldweg hinter der Kirche.'},
-      {id:'k2', name:'Agrargenossenschaft Hollerbach eG', ort:'34571 Hollerbach', strasse:'Gutshof 1', tel:'01234 77300', mail:'disposition@hollerbach-beispiel.de', notiz:'Rechnungen bitte mit Schlagnummern, Ansprechpartner Disposition.'},
+      {id:'k2', name:'Agrargenossenschaft Hollerbach eG', ort:'34571 Hollerbach', strasse:'Gutshof 1', tel:'01234 77300', mail:'disposition@hollerbach-beispiel.de', notiz:'Rechnungen bitte mit Schlagnummern, Ansprechpartner Disposition.', rabatt:5},
       {id:'k3', name:'Biohof Am Bach', ort:'34580 Talheim', strasse:'Bachstraße 8', tel:'01234 90215', mail:'hof@ambach-beispiel.de', notiz:'Ökobetrieb: Maschinen vor dem Einsatz reinigen und Reinigung dokumentieren.'},
     ],
     schlaege:[
@@ -341,12 +342,13 @@ function seed(){
     lager:[
       {id:'l1', name:'Kalkammonsalpeter 27 % N', kat:'Dünger', bestand:18.5, einheit:'t', min:10, n:27, preis:420},
       {id:'l2', name:'Harnstoff 46 % N', kat:'Dünger', bestand:6.2, einheit:'t', min:8, n:46, preis:510},
-      {id:'l3', name:'Diammonphosphat 18/46', kat:'Dünger', bestand:4.0, einheit:'t', min:3, n:18, preis:690},
+      {id:'l3', name:'Diammonphosphat 18/46', kat:'Dünger', bestand:4.0, einheit:'t', min:3, n:18, p:46, preis:690},
       {id:'l4', name:'Saatgut Winterweizen „Kornmeister“', kat:'Saatgut', bestand:0.9, einheit:'t', min:0.5, n:0, preis:780},
-      {id:'l5', name:'Herbizid (Flufenacet + Diflufenican)', kat:'Pflanzenschutz', bestand:42, einheit:'l', min:20, n:0, preis:38},
-      {id:'l6', name:'Fungizid (Prothioconazol)', kat:'Pflanzenschutz', bestand:15, einheit:'l', min:20, n:0, preis:52},
+      {id:'l5', name:'Herbizid (Flufenacet + Diflufenican)', kat:'Pflanzenschutz', bestand:42, einheit:'l', min:20, n:0, preis:38, zulassung:'Beispiel 001234-00', wartezeit:0, abstand:5, maxAufwand:0.6},
+      {id:'l6', name:'Fungizid (Prothioconazol)', kat:'Pflanzenschutz', bestand:15, einheit:'l', min:20, n:0, preis:52, zulassung:'Beispiel 005678-00', wartezeit:35, abstand:10, maxAufwand:0.8},
       {id:'l7', name:'Diesel', kat:'Betriebsstoff', bestand:6800, einheit:'l', min:3000, n:0, preis:1.42},
       {id:'l8', name:'Kohlensaurer Kalk 85 %', kat:'Dünger', bestand:24, einheit:'t', min:10, n:0, preis:38},
+      {id:'l9', name:'Rindergülle (Güllelager Hof)', kat:'Wirtschaftsdünger', bestand:850, einheit:'m³', min:0, n:4.2, p:1.7, preis:0},
     ],
     bewegungen:[
       {id:uid('b'), datum:day(-30), lager:'l1', menge:24, text:'Zugang Lieferung Landhandel'},
@@ -356,9 +358,9 @@ function seed(){
     ],
     auftraege:[
       {id:'a1', kunde:'k1', t:'Pflügen', ort:'Schlag „Hinterm Wald“', ha:14, datum:day(1), fahrer:'p1', maschine:'m1', preis:92, status:'geplant'},
-      {id:'a2', kunde:'k2', t:'Rübenroden', ort:'Schläge 12–14 Hollerbach', ha:32, datum:day(0), fahrer:'p2', maschine:'m3', preis:285, status:'arbeit', istHa:18},
-      {id:'a3', kunde:'k3', t:'Mulchen', ort:'Zwischenfrucht Talheim Süd', ha:9.5, datum:day(-3), fahrer:'p1', maschine:'m2', preis:52, status:'erledigt', istHa:9.5, std:6},
-      {id:'a4', kunde:'k1', t:'Kalk streuen', ort:'Wiesengrund, 3 Schläge', ha:21, datum:day(-5), fahrer:'p2', maschine:'m6', preis:16, status:'erledigt', istHa:21, std:5.5},
+      {id:'a2', kunde:'k2', t:'Rübenroden', ort:'Schläge 12–14 Hollerbach', ha:32, datum:day(0), fahrer:'p2', maschine:'m3', preis:285, status:'arbeit', istHa:18, einheit:'ha', fuhren:seedFuhren()},
+      {id:'a3', kunde:'k3', t:'Mulchen', ort:'Zwischenfrucht Talheim Süd', ha:9.5, datum:day(-3), fahrer:'p1', maschine:'m2', preis:52, status:'erledigt', istHa:9.5, std:6, ls:{nr:'LS-2026-0110', datum:day(-3), name:'Frau Bach', sig:''}},
+      {id:'a4', kunde:'k1', t:'Kalk streuen', ort:'Wiesengrund, 3 Schläge', ha:21, datum:day(-5), fahrer:'p2', maschine:'m6', preis:16, status:'erledigt', istHa:21, std:5.5, ls:{nr:'LS-2026-0111', datum:day(-5), name:'Herr Wiese', sig:''}},
       {id:'a5', kunde:'k2', t:'Grubbern', ort:'Hollerbach Ost', ha:25, datum:day(-14), fahrer:'p1', maschine:'m1', preis:46, status:'abgerechnet', istHa:25, std:10},
       {id:'a6', kunde:'k0', t:'Pflanzenschutz', ort:'Am Hohlweg', ha:9.3, datum:day(2), fahrer:'p2', maschine:'m4', preis:0, status:'geplant', schlag:'s3'},
       {id:'a7', kunde:'k3', t:'Pflügen', ort:'Talheim Nord', ha:6.5, datum:day(3), fahrer:'p1', maschine:'m8', preis:92, status:'geplant'},
@@ -394,6 +396,9 @@ function seed(){
     ],
     preise:{'Winterweizen':21, 'Winterraps':44, 'Wintergerste':18, 'Zuckerrüben':4.2, 'Silomais':4, 'Grünland':12},
     reNr:42,
+    lsNr:112,
+    leistungen: seedLeistungen(),
+    maengel:[{id:uid('x'), maschine:'m2', datum:day(-2), text:'Hydraulik am Frontlader verliert Öl', prio:'fahrbereit', person:'p1', status:'offen'}],
   };
 }
 function seedErnten(){
@@ -423,7 +428,7 @@ function seedZeiten(){
 /* ---------- Zustand ---------- */
 let S;
 function load(){
-  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); if (S.firma && S.firma.name === 'Landwirtschaft Jaßmeier') S.firma.name = 'Hof Jaßmeier'; const d = seed(); for (const k of Object.keys(d)) if (S[k] === undefined) S[k] = d[k]; return; } } catch(e){}
+  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); if (S.firma && S.firma.name === 'Landwirtschaft Jaßmeier') S.firma.name = 'Hof Jaßmeier'; const d = seed(); for (const k of Object.keys(d)) if (S[k] === undefined) S[k] = d[k]; for (const it of d.lager) { const ex = S.lager.find(x => x.id === it.id); if (!ex) { if (it.id === 'l9') S.lager.push(it); } else for (const kk in it) if (ex[kk] === undefined) ex[kk] = it[kk]; } return; } } catch(e){}
   S = seed();
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -444,11 +449,11 @@ const reBetrag = r => { const netto = sum(r.pos, p => p.menge * p.preis); const 
 const auftragBetrag = a => (a.istHa ?? a.ha) * a.preis;
 function serviceState(m){ const rest = m.service - m.bh; return rest <= 0 ? 'crit' : rest <= 60 ? 'warn' : 'ok'; }
 function lagerState(l){ return l.bestand < l.min ? (l.bestand < l.min*0.6 ? 'crit' : 'warn') : 'ok'; }
-function aufwandEinheit(l){ return l.einheit === 't' ? 'kg/ha' : 'l/ha'; }
+function aufwandEinheit(l){ return l.einheit === 't' ? 'kg/ha' : l.einheit === 'm³' ? 'm³/ha' : 'l/ha'; }
 function verbrauch(l, menge, ha){ return l.einheit === 't' ? menge*ha/1000 : menge*ha; }
 function nAusgebracht(sid){
   return sum(S.massnahmen.filter(m => m.schlag === sid && m.art === 'Düngung' && m.mittel && m.datum >= saisonStart()), m => {
-    const l = byId(S.lager, m.mittel); return l ? m.menge * l.n / 100 : 0; });
+    return nProHa(byId(S.lager, m.mittel), m.menge); });
 }
 function saisonStart(){ const d = new Date(); const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear()-1; return `${y}-08-01`; }
 function dbe(sid, inp){
@@ -486,6 +491,7 @@ const NAV = [
   {k:'auftraege', t:'Aufträge', i:'list'},
   {k:'kunden', t:'Kunden', i:'users'},
   {k:'schlaege', t:'Schlagkartei', i:'map'},
+  {k:'ortung', t:'Ortung', i:'pin'},
   {k:'duengung', t:'Düngeplanung', i:'leaf'},
   {k:'zeiten', t:'Zeiterfassung', i:'clock'},
   {k:'maschinen', t:'Maschinen', i:'tractor'},
@@ -536,6 +542,7 @@ function vUebersicht(){
   for (const l of S.lager){ const st = lagerState(l); if (st !== 'ok') hints.push({st, t:`${l.name} unter Mindestbestand`, s:`${num(l.bestand, l.einheit==='l'?0:1)} ${l.einheit} von mind. ${num(l.min, l.einheit==='l'?0:1)} ${l.einheit}`, go:'lager'}); }
   for (const r of offRe){ if (r.faellig < TODAY) hints.push({st:'crit', t:`${r.nr} überfällig`, s:`${kname(r.kunde)} · ${eur(reBetrag(r).brutto)}`, go:'rechnungen'}); }
   if (abrechenbar.length) hints.push({st:'acc', t:`${abrechenbar.length} erledigte Aufträge noch nicht abgerechnet`, s: eur(sum(abrechenbar, auftragBetrag)) + ' netto', go:'auftraege'});
+  for (const x of S.maengel) if (x.status === 'offen') hints.push({st: x.prio === 'nicht fahrbereit' ? 'crit' : 'warn', t:`${mname(x.maschine)}: ${x.text}`, s:`gemeldet ${fmtD(x.datum)} von ${pname(x.person)} · ${x.prio}`, go:'maschinen'});
   for (const t of S.aufgaben) if (!t.done && t.faellig && t.faellig < TODAY) hints.push({st:'warn', t:'Aufgabe überfällig: '+t.text, s:'fällig seit '+fmtD(t.faellig), go:'uebersicht'});
   for (const ab of S.abwesenheiten) if (ab.von <= TODAY && ab.bis >= TODAY) hints.push({st:'acc', t:`${pname(ab.person)}: ${ab.art}`, s:`bis ${fmtD(ab.bis)}`, go:'plantafel'});
   const running = Object.entries(S.stempel);
@@ -596,10 +603,15 @@ function vUebersicht(){
   </div>`;
 }
 
-function mapSvg(sel, onAct='selSchlag'){
+function mapView(){
+  const all = S.schlaege.flatMap(x => x.pts.split(' ').map(q => q.split(',').map(Number)));
+  const mx = Math.max(0, ...all.map(q => q[0])), my = Math.max(0, ...all.map(q => q[1]));
+  return [mx > 400 ? Math.ceil(mx + 12) : 400, my > 260 ? Math.ceil(my + 12) : 260];
+}
+function mapSvg(sel, onAct='selSchlag', extra=''){
   const crops = [...new Set(S.schlaege.map(s => s.kultur))];
   const center = pts => { const p = pts.split(' ').map(x => x.split(',').map(Number)); return [sum(p, q => q[0])/p.length, sum(p, q => q[1])/p.length]; };
-  return `<svg class="map" viewBox="0 0 400 260" role="img" aria-label="Schlagkarte">
+  return `<svg class="map" viewBox="0 0 ${mapView().join(' ')}" role="img" aria-label="Schlagkarte">
     <defs><pattern id="rows" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,0,0,.08)" stroke-width="1.2"/></pattern></defs>
     <path d="M0 103 C 90 100, 200 98, 400 114" stroke="var(--road)" stroke-width="6" fill="none"/>
     <path d="M176 0 L 182 260" stroke="var(--road)" stroke-width="4" fill="none"/>
@@ -610,8 +622,8 @@ function mapSvg(sel, onAct='selSchlag'){
       <text x="${cx}" y="${cy-2}" text-anchor="middle">${esc(s.name)}</text>
       <text class="ha" x="${cx}" y="${cy+10}" text-anchor="middle">${num(s.ha,1)} ha</text>`; }).join('')}
     <g transform="translate(372,236)"><circle r="11" fill="var(--surface)" opacity=".85"/><path d="M0 -8 L4 4 L0 1 L-4 4Z" fill="var(--fg)"/><text y="-12" text-anchor="middle" style="font-size:8px">N</text></g>
-    <g transform="translate(14,250)"><rect width="60" height="3" fill="var(--fg)"/><rect width="30" height="3" fill="var(--surface)"/><text x="0" y="-3" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">0</text><text x="60" y="-3" text-anchor="end" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">200 m</text></g>
-    ${drawLayer()}
+    <g transform="translate(14,250)"><rect width="60" height="3" fill="var(--fg)"/><rect width="30" height="3" fill="var(--surface)"/><text x="0" y="-3" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">0</text><text x="60" y="-3" text-anchor="end" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">${num(60*(S.mpu || 200/60),0)} m</text></g>
+    ${extra}${drawLayer()}
   </svg>
   <div class="legend">${crops.map(c => `<span><span class="sw" style="background:${kulturColor(c)}"></span> ${esc(c)} · ${num(sum(S.schlaege.filter(s => s.kultur===c),'ha'),1)} ha</span>`).join('')}</div>`;
 }
@@ -625,7 +637,7 @@ function vSchlaege(){
   const pct = plan ? Math.min(100, nIst / Math.max(1, plan.bedarf) * 100) : 0;
   return `
   <div class="head"><div><h1>Schlagkartei</h1><p>${S.schlaege.length} Schläge · ${num(sum(S.schlaege,'ha'),1)} ha · Ernte ${new Date().getFullYear()+ (new Date().getMonth()>=7?1:0)}</p></div>
-    <div class="row"><button class="btn" data-act="psmExport">PSM-Dokumentation</button><button class="btn" data-act="startDraw">+ Schlag einzeichnen</button><button class="btn pri" data-act="newMassnahme" data-schlag="${s.id}">+ Maßnahme erfassen</button></div></div>
+    <div class="row"><button class="btn" data-act="importGeo">Import</button><button class="btn" data-act="psmExport">PSM-Dokumentation</button><button class="btn" data-act="startDraw">+ Schlag einzeichnen</button><button class="btn pri" data-act="newMassnahme" data-schlag="${s.id}">+ Maßnahme erfassen</button></div></div>
   <div class="grid g2">
     <div class="grid" style="align-content:start">
       <div class="panel">${drawBar()}${mapSvg(s.id)}</div>
@@ -651,12 +663,12 @@ function vSchlaege(){
           <p class="hint" style="margin-top:4px"><span class="mono">${num(nIst,0)} von ${num(plan.bedarf,0)} kg N/ha</span> ausgebracht · noch <span class="mono">${num(Math.max(0,plan.bedarf-nIst),0)} kg N/ha</span> offen</p>`
         : `<p class="hint">Noch keine Düngebedarfsermittlung für diesen Schlag. Ausgebracht: <span class="mono">${num(nIst,0)} kg N/ha</span></p>`}
       </div>
-      ${ernteMini(s)}
+      ${wartezeitHtml(s)}${ernteMini(s)}
       <div class="ph"><h3>Maßnahmen</h3><button class="btn sm pri" data-act="newMassnahme" data-schlag="${s.id}">+ Erfassen</button></div>
       <div class="list">${ms.length ? ms.map(m => { const l = byId(S.lager, m.mittel); return `<div class="li click-li" data-act="editMassnahme" data-id="${m.id}">
         <span class="dot ${m.art==='Pflanzenschutz'?'warn':m.art==='Düngung'?'acc':'ok'}"></span>
         <div class="grow"><div class="row" style="justify-content:space-between"><b>${esc(m.art)}</b><span class="mono muted">${fmtD(m.datum)}</span></div>
-        ${l ? `<div>${esc(l.name)} · <span class="mono">${num(m.menge, m.menge%1?1:0)} ${aufwandEinheit(l)}</span>${l.n && m.art==='Düngung' ? ` · <span class="mono">${num(m.menge*l.n/100,0)} kg N/ha</span>`:''}</div>` : ''}
+        ${l ? `<div>${esc(l.name)} · <span class="mono">${num(m.menge, m.menge%1?1:0)} ${aufwandEinheit(l)}</span>${l.n && m.art==='Düngung' ? ` · <span class="mono">${num(nProHa(l, m.menge),0)} kg N/ha</span>`:''}</div>` : ''}
         <div class="muted" style="font-size:.86rem">${esc(pname(m.person))} · ${esc(mname(m.maschine))} · ${num(m.std,1)} h${m.notiz ? ' · '+esc(m.notiz) : ''}</div></div>
         <button class="x" title="Maßnahme löschen" aria-label="Maßnahme löschen" data-act="delMassnahme" data-id="${m.id}" style="font-size:1rem">×</button></div>`; }).join('') : '<p class="muted">Noch keine Maßnahmen.</p>'}</div>
     </div>
@@ -677,7 +689,7 @@ function vAuftraege(){
       ${list.map(a => `<div class="card" draggable="${a.status!=='abgerechnet'}" data-drag="${a.id}">
         <div class="row" style="justify-content:space-between"><span class="t">${esc(a.t)}</span>${a.kunde==='k0' ? '<span class="chip acc">Eigen</span>' : `<span class="mono muted" style="font-size:.85rem">${eur(auftragBetrag(a))}</span>`}</div>
         <div style="font-size:.9rem">${esc(kname(a.kunde))}<br><span class="muted">${esc(a.ort)}</span></div>
-        <div class="meta"><span>Datum</span><span class="mono">${a.datum===TODAY?'heute':fmtD(a.datum)}</span><span>Fläche</span><span class="mono">${a.istHa!=null && a.status!=='geplant' ? num(a.istHa,1)+' / ' : ''}${num(a.ha,1)} ha</span><span>Fahrer</span><span>${esc(pname(a.fahrer))}</span><span>Maschine</span><span>${esc(mname(a.maschine))}</span></div>
+        <div class="meta"><span>Datum</span><span class="mono">${a.datum===TODAY?'heute':fmtD(a.datum)}</span><span>Menge</span><span class="mono">${a.istHa!=null && a.status!=='geplant' ? num(a.istHa,1)+' / ' : ''}${num(a.ha,1)} ${a.einheit||'ha'}</span><span>Fahrer</span><span>${esc(pname(a.fahrer))}</span><span>Maschine</span><span>${esc(mname(a.maschine))}</span></div>
         ${a.status==='arbeit' ? `<div class="bar"><span style="width:${Math.round((a.istHa||0)/a.ha*100)}%"></span></div>` : ''}
         <div class="foot">
           <button class="btn sm ghost" data-act="openAuftrag" data-id="${a.id}">Details</button>
@@ -706,7 +718,7 @@ function vZeiten(){
           <button class="btn pri" data-act="stopClock" data-id="${p.id}">Ausstempeln</button>`
         : `<div class="fld"><label for="ct-${p.id}">Tätigkeit</label><select id="ct-${p.id}">${TAETIGKEITEN.map(t => `<option>${t}</option>`).join('')}</select></div>
           <button class="btn pri" data-act="startClock" data-id="${p.id}">Einstempeln</button>`}
-        <div class="muted" style="font-size:.85rem">Letzte 7 Tage: <span class="mono">${num(woche,1)} h</span> · <span class="mono">${eur(woche*p.lohn)}</span></div>
+        <div class="muted" style="font-size:.85rem">${stundenkonto(p)}</div><div class="muted" style="font-size:.85rem">Letzte 7 Tage: <span class="mono">${num(woche,1)} h</span> · <span class="mono">${eur(woche*p.lohn)}</span> Lohn</div>
       </div>`; }).join('')}
   </div>
   <div class="panel">
@@ -728,14 +740,15 @@ function vMaschinen(){
       const einsatz = S.auftraege.find(a => a.maschine===m.id && a.status==='arbeit');
       return `<div class="panel" style="display:grid;gap:10px">
         <div class="ph" style="margin:0"><div><b style="font-size:1.05rem;cursor:pointer" data-act="maschVerlauf" data-id="${m.id}" title="Verlauf anzeigen">${esc(m.name)}</b><div class="muted" style="font-size:.85rem">${esc(m.typ)}${m.kennz!=='–' ? ' · '+esc(m.kennz) : ''}</div></div>
-          ${einsatz ? '<span class="chip acc">im Einsatz</span>' : st==='crit' ? '<span class="chip crit">Wartung fällig</span>' : st==='warn' ? '<span class="chip warn">Wartung bald</span>' : '<span class="chip ok">bereit</span>'}</div>
+          ${m.status==='Werkstatt' ? '<span class="chip crit">Werkstatt</span>' : einsatz ? '<span class="chip acc">im Einsatz</span>' : st==='crit' ? '<span class="chip crit">Wartung fällig</span>' : st==='warn' ? '<span class="chip warn">Wartung bald</span>' : '<span class="chip ok">bereit</span>'}</div>
         <div class="row" style="justify-content:space-between"><div><span class="label">Betriebsstunden</span><div class="mono" style="font-size:1.25rem">${num(m.bh,0)} h</div></div>
           <div style="text-align:right"><span class="label">Kostensatz</span><div class="mono">${eur(m.kostenH)}/h</div></div></div>
         <div><div class="bar ${st==='ok'?'':st}"><span style="width:${pct}%"></span></div>
           <p class="hint" style="margin-top:4px">Nächste Wartung bei <span class="mono">${num(m.service,0)} h</span> · ${m.service-m.bh > 0 ? `noch <span class="mono">${num(m.service-m.bh,0)} h</span>` : `<b style="color:var(--crit)">${num(m.bh-m.service,0)} h überzogen</b>`}</p></div>
         ${einsatz ? `<p class="hint">${esc(einsatz.t)} · ${esc(kname(einsatz.kunde))} · ${esc(pname(einsatz.fahrer))}</p>` : ''}
         <p class="hint">Diesel letzte 30 Tage: <span class="mono">${num(sum(S.tankungen.filter(t => t.maschine===m.id && t.datum >= day(-29)),'liter'),0)} l</span></p>
-        <div class="row"><button class="btn sm" data-act="tanken" data-id="${m.id}">Tanken</button><button class="btn sm" data-act="bhBuchen" data-id="${m.id}">Stunden</button><button class="btn sm" data-act="wartung" data-id="${m.id}">Wartung erledigt</button><button class="btn sm ghost" data-act="maschVerlauf" data-id="${m.id}">Verlauf</button><button class="btn sm ghost" data-act="editMaschine" data-id="${m.id}">Bearbeiten</button></div>
+        ${maengelHtml(m)}
+        <div class="row"><button class="btn sm" data-act="tanken" data-id="${m.id}">Tanken</button><button class="btn sm" data-act="mangel" data-id="${m.id}">Mangel</button><button class="btn sm" data-act="bhBuchen" data-id="${m.id}">Stunden</button><button class="btn sm" data-act="wartung" data-id="${m.id}">Wartung erledigt</button><button class="btn sm ghost" data-act="maschVerlauf" data-id="${m.id}">Verlauf</button><button class="btn sm ghost" data-act="editMaschine" data-id="${m.id}">Bearbeiten</button></div>
       </div>`; }).join('')}
   </div>`;
 }
@@ -808,7 +821,7 @@ function vRechnungen(){
   const abr = S.auftraege.filter(a => a.status === 'erledigt' && a.kunde !== 'k0');
   const kunden = [...new Set(abr.map(a => a.kunde))];
   return `
-  <div class="head"><div><h1>Rechnungen</h1><p>Aus erledigten Aufträgen mit einem Klick erzeugt oder frei geschrieben</p></div><div class="row"><button class="btn" data-act="csvRechnungen">Export für Steuerbüro</button><button class="btn pri" data-act="newRechnung">+ Neue Rechnung</button></div></div>
+  <div class="head"><div><h1>Rechnungen</h1><p>Aus erledigten Aufträgen mit einem Klick erzeugt oder frei geschrieben</p></div><div class="row"><button class="btn" data-act="datev">DATEV-Export</button><button class="btn" data-act="csvRechnungen">Rechnungsliste</button><button class="btn pri" data-act="newRechnung">+ Neue Rechnung</button></div></div>
   ${kunden.length ? `<div class="panel" style="margin-bottom:16px"><h2>Bereit zur Abrechnung</h2><div class="list">
     ${kunden.map(k => { const as = abr.filter(a => a.kunde===k); return `<div class="li"><span class="dot acc"></span><div class="grow"><b>${esc(kname(k))}</b><div class="muted" style="font-size:.86rem">${as.map(a => esc(a.t)+' '+num(a.istHa??a.ha,1)+' ha').join(' · ')}</div></div><span class="mono">${eur(sum(as, auftragBetrag))}</span><button class="btn sm pri" data-act="abrechnen" data-kunde="${k}">Rechnung erstellen</button></div>`; }).join('')}
   </div></div>` : ''}
@@ -840,12 +853,13 @@ function vFahrer(){
         </div>
         <div class="job"><div class="row" style="justify-content:space-between"><b>Tanken</b><span class="muted" style="font-size:.86rem">Hoftank: ${num(dieselArtikel()?.bestand || 0,0)} l</span></div><button class="btn big" data-act="tanken" data-person="${p.id}">Tankung erfassen</button></div>
         <div class="job"><b>Feldarbeit dokumentieren</b><span class="muted" style="font-size:.86rem">Düngung, Pflanzenschutz, Ernte … landet direkt in der Schlagkartei</span><button class="btn big" data-act="newMassnahme" data-person="${p.id}">Maßnahme melden</button></div>
+        <div class="job"><b>Schaden oder Mangel</b><span class="muted" style="font-size:.86rem">Geht direkt an die Werkstatt</span><button class="btn big" data-act="mangel" data-person="${p.id}">Schaden melden</button></div>
         ${jobs.map(a => `<div class="job ${a.status==='arbeit'?'active':''}">
           <div class="row" style="justify-content:space-between"><b style="font-size:1.05rem">${esc(a.t)}</b><span class="chip ${a.status==='arbeit'?'acc':''}">${a.status==='arbeit'?'läuft':a.datum===TODAY?'heute':fmtDs(a.datum)}</span></div>
           <div style="font-size:.9rem">${esc(kname(a.kunde))}<br><span class="muted">${esc(a.ort)}</span></div>
           <div class="muted" style="font-size:.86rem">${esc(mname(a.maschine))} · ${num(a.ha,1)} ha</div>
           ${a.status==='arbeit' ? `<div class="bar"><span style="width:${Math.round((a.istHa||0)/a.ha*100)}%"></span></div><span class="muted mono" style="font-size:.82rem">${num(a.istHa||0,1)} von ${num(a.ha,1)} ha</span>
-            <div class="row"><button class="btn" style="flex:1;justify-content:center" data-act="fortschritt" data-id="${a.id}">+ Fläche melden</button></div>
+            <div class="row"><button class="btn" style="flex:1;justify-content:center" data-act="fortschritt" data-id="${a.id}">+ ${a.einheit && a.einheit!=='ha' ? 'Menge' : 'Fläche'} melden</button><button class="btn" style="flex:1;justify-content:center" data-act="fuhre" data-id="${a.id}">+ Fuhre${a.fuhren?.length ? ' ('+a.fuhren.length+')' : ''}</button></div>
             <button class="btn pri big" data-act="finishAuftrag" data-id="${a.id}">Auftrag fertig</button>`
           : `<button class="btn pri big" data-act="startAuftrag" data-id="${a.id}">Auftrag starten</button>`}
         </div>`).join('') || '<p class="muted" style="text-align:center;padding:30px 0">Keine offenen Aufträge 🎉</p>'}
@@ -866,7 +880,7 @@ function vFahrer(){
   </div>`;
 }
 
-const VIEWS = {uebersicht:vUebersicht, plantafel:vPlantafel, schlaege:vSchlaege, auftraege:vAuftraege, kunden:vKunden, zeiten:vZeiten, maschinen:vMaschinen, lager:vLager, duengung:vDuengung, rechnungen:vRechnungen, auswertung:vAuswertung, fahrer:vFahrer, betrieb:vBetrieb};
+const VIEWS = {ortung:vOrtung, uebersicht:vUebersicht, plantafel:vPlantafel, schlaege:vSchlaege, auftraege:vAuftraege, kunden:vKunden, zeiten:vZeiten, maschinen:vMaschinen, lager:vLager, duengung:vDuengung, rechnungen:vRechnungen, auswertung:vAuswertung, fahrer:vFahrer, betrieb:vBetrieb};
 function current(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'uebersicht'; }
 let lastView = null;
 function render(){
@@ -963,11 +977,15 @@ const ACT = {
       ${fld('Arbeitsstunden', '<input id="f-st" name="std" type="number" step="0.5" min="0" value="2">')}
       ${fld('Person', `<select id="f-p" name="person">${opt(S.personal, d.person || 'p1')}</select>`)}
       ${fld('Maschine', `<select id="f-ma" name="maschine">${opt(S.maschinen,'m1')}</select>`)}
+      <label class="check full"><input type="checkbox" name="ausnahme"> Ausnahmegenehmigung für die Düngung in der Sperrfrist liegt vor</label>
       ${fld('Ertrag (nur bei Ernte, in der Einheit der Kultur)', '<input id="f-er" name="ertrag" type="number" step="1" min="0" placeholder="z. B. 82 dt/ha">','full')}
       ${fld('Notiz', '<input id="f-no" name="notiz" placeholder="z. B. Sorte, Wetter, Wasseraufwand">','full')}
       <p class="hint full">Beim Speichern wird das Mittel automatisch aus dem Lager ausgebucht und die Betriebsstunden der Maschine erhöht.</p></div>`,
     f => {
       const s = schlag(f.schlag); const menge = Number(f.menge)||0; const std = Number(f.std)||0;
+      const lm = byId(S.lager, f.mittel);
+      if (lm && f.art === 'Düngung' && lm.n > 0 && !f.ausnahme && sperrfrist(s, f.datum)) { toast(sperrfrist(s, f.datum)); return false; }
+      if (lm && lm.maxAufwand && menge > lm.maxAufwand) { toast(`Aufwand über der zugelassenen Höchstmenge von ${num(lm.maxAufwand,2)} ${aufwandEinheit(lm)}`); return false; }
       const m = {id:uid('m'), datum:f.datum, schlag:f.schlag, art:f.art, mittel:f.mittel, menge, person:f.person, maschine:f.maschine, std, notiz:f.notiz};
       S.massnahmen.push(m);
       if (f.art === 'Ernte' && Number(f.ertrag) > 0) S.ernten.push({id:uid('e'), schlag:f.schlag, jahr:Number(f.datum.slice(0,4)), kultur:s.kultur, ertrag:Number(f.ertrag), datum:f.datum});
@@ -1203,7 +1221,7 @@ function vKunden(){
     ${ks.map(k => { const x = st(k); return `<tr class="click ${k.id===sel.id?'sel':''}" data-act="selKunde" data-id="${k.id}"><td><b>${esc(k.name)}</b></td><td class="muted">${esc(k.ort)}</td><td class="n">${x.auf}</td><td class="n">${eur(x.umsatz)}</td><td class="n">${x.offen ? `<span class="chip warn">${eur(x.offen)}</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}
    </tbody></table></div></div>
    <div class="panel" style="align-self:start">
-    <div class="ph"><div><span class="label">Kunde</span><h2 style="font-size:1.5rem">${esc(sel.name)}</h2></div><div class="row"><button class="btn sm" data-act="editKunde" data-id="${sel.id}">Bearbeiten</button><button class="btn sm" data-act="newRechnung" data-kunde="${sel.id}">+ Rechnung</button><button class="btn sm pri" data-act="newAuftrag" data-kunde="${sel.id}">+ Auftrag</button></div></div>
+    <div class="ph"><div><span class="label">Kunde</span><h2 style="font-size:1.5rem">${esc(sel.name)}</h2></div><div class="row"><button class="btn sm" data-act="editKunde" data-id="${sel.id}">Bearbeiten</button><button class="btn sm" data-act="leistungsnachweis" data-kunde="${sel.id}">Leistungsnachweis</button><button class="btn sm" data-act="newRechnung" data-kunde="${sel.id}">+ Rechnung</button><button class="btn sm pri" data-act="newAuftrag" data-kunde="${sel.id}">+ Auftrag</button></div></div>
     <div class="grid g3" style="gap:10px;margin-bottom:14px">
       <div><span class="label">Anschrift</span><div>${esc(sel.strasse||'–')}<br>${esc(sel.ort||'')}</div></div>
       <div><span class="label">Telefon</span><div class="mono" style="user-select:all">${esc(sel.tel||'–')}</div></div>
@@ -1258,6 +1276,7 @@ function vAuswertung(){
       ${rows.map(r => `<tr class="click" data-act="selSchlag" data-id="${r.s.id}"><td><b>${esc(r.s.name)}</b> <span class="muted mono">${num(r.s.ha,1)} ha</span></td><td><span class="sw" style="background:${kulturColor(r.s.kultur)}"></span> ${esc(r.s.kultur)}</td><td class="n">${eur(r.mat)}</td><td class="n">${eur(r.masch)}</td><td class="n">${eur(r.arb)}</td><td class="n">${eur(r.kha)}</td><td class="n">${eur(r.erl)}</td><td class="n"><b style="color:${r.db<0?'var(--crit)':'var(--ok)'}">${eur(r.db)}</b></td></tr>`).join('')}
       <tr><td colspan="2"><b>Betrieb gesamt</b></td><td class="n">${eur(sum(rows,'mat'))}</td><td class="n">${eur(sum(rows,'masch'))}</td><td class="n">${eur(sum(rows,'arb'))}</td><td class="n">${eur(sum(rows,'tot')/Math.max(ha,1))}</td><td class="n">${eur(sum(rows, r => r.erl*r.s.ha)/Math.max(ha,1))}</td><td class="n"><b>${eur(sum(rows, r => r.db*r.s.ha)/Math.max(ha,1))}</b></td></tr>
     </tbody></table></div></div>
+  ${naehrstoffPanel()}
   <div class="panel"><h2>Ertragshistorie</h2>
     <div class="tbl-wrap"><table><thead><tr><th>Schlag</th>${jahre.map(j => `<th>Ernte ${j}</th>`).join('')}</tr></thead><tbody>
       ${S.schlaege.map(s => `<tr><td><b>${esc(s.name)}</b></td>${jahre.map(j => { const e = S.ernten.filter(x => x.schlag===s.id && x.jahr===j); return `<td>${e.map(x => `${esc(x.kultur)}<br><span class="mono">${num(x.ertrag,0)} ${KULTUREN[x.kultur]?.einheit || 'dt/ha'}</span>`).join('<br>') || '<span class="muted">–</span>'}</td>`; }).join('')}</tr>`).join('')}
@@ -1280,6 +1299,7 @@ function vBetrieb(){
      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Rolle</th><th class="n">Lohn</th><th class="n">Std. 30 Tage</th></tr></thead><tbody>
       ${S.personal.map(p => `<tr class="click" data-act="editPerson" data-id="${p.id}"><td><b>${esc(p.name)}</b></td><td>${esc(p.rolle)}</td><td class="n">${p.lohn ? eur(p.lohn)+'/h' : '–'}</td><td class="n">${num(sum(S.zeiten.filter(z => z.person===p.id && z.datum >= day(-29)), dur),1)} h</td></tr>`).join('')}
      </tbody></table></div></div>
+    ${leistungenPanel()}
     <div class="panel"><h2>Datensicherung</h2>
      <p class="hint" style="margin:6px 0 12px">Alle Daten liegen in diesem Browser (${kb} KB: ${S.schlaege.length} Schläge, ${S.massnahmen.length} Maßnahmen, ${S.auftraege.length} Aufträge, ${S.rechnungen.length} Rechnungen, ${S.zeiten.length} Zeitbuchungen). Mit einer Sicherung lassen sie sich auf ein anderes Gerät übertragen.</p>
      <div class="row"><button class="btn pri" data-act="exportData">Sicherung erstellen</button><button class="btn" data-act="importData">Sicherung einspielen</button><button class="btn danger" data-act="reset">Beispieldaten laden</button></div></div>
@@ -1539,11 +1559,11 @@ function offerUndo(){
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 6000);
 }
 const abwesend = (pid, d) => S.abwesenheiten.find(x => x.person === pid && x.von <= d && x.bis >= d);
-const flaecheHa = pts => { let a = 0; for (let i = 0; i < pts.length; i++) { const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%pts.length]; a += x1*y2 - x2*y1; } return Math.abs(a)/2 * (200/60)**2 / 10000; };
+const flaecheHa = pts => { let a = 0; for (let i = 0; i < pts.length; i++) { const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%pts.length]; a += x1*y2 - x2*y1; } return Math.abs(a)/2 * (S.mpu || 200/60)**2 / 10000; };
 function drawLayer(){
   if (!UI.draw) return '';
   const p = UI.draw.pts, s = p.map(q => q.join(',')).join(' ');
-  return `<rect x="0" y="0" width="400" height="260" fill="rgba(0,0,0,.07)" data-act="drawPoint" style="cursor:crosshair"/>
+  return `<rect x="0" y="0" width="${mapView()[0]}" height="${mapView()[1]}" fill="rgba(0,0,0,.07)" data-act="drawPoint" style="cursor:crosshair"/>
     ${p.length >= 3 ? `<polygon points="${s}" fill="var(--rape)" fill-opacity=".5" stroke="var(--fg)" stroke-width="2" stroke-dasharray="5 3" pointer-events="none"/>` : p.length === 2 ? `<polyline points="${s}" stroke="var(--fg)" stroke-width="2" fill="none" pointer-events="none"/>` : ''}
     ${p.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.6" pointer-events="none"/>`).join('')}`;
 }
@@ -1619,7 +1639,7 @@ Object.assign(ACT, {
   drawPoint(d, el, e){
     const svg = el.ownerSVGElement, m = svg && svg.getScreenCTM(); if (!m) return;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(m.inverse());
-    UI.draw.pts.push([Math.round(Math.max(0, Math.min(400, p.x))), Math.round(Math.max(0, Math.min(260, p.y)))]); render();
+    const [vw, vh] = mapView(); UI.draw.pts.push([Math.round(Math.max(0, Math.min(vw, p.x))), Math.round(Math.max(0, Math.min(vh, p.y)))]); render();
   },
   drawUndo(){ UI.draw.pts.pop(); render(); },
   drawCancel(){ UI.draw = null; render(); },
@@ -1728,6 +1748,340 @@ Object.assign(ACT, {
   delAufgabeM(d){ closeModal(); ACT.delAufgabe(d); },
 });
 
+/* ---------- Runde 4: Leistungen, Lieferscheine, Fuhren, PSM, Gülle, Nährstoffe, Ortung, DATEV ---------- */
+I.pin = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const ENTZUG = {'Winterweizen':[1.81,0.8], 'Winterraps':[3.35,1.8], 'Wintergerste':[1.5,0.8], 'Zuckerrüben':[0.18,0.1], 'Silomais':[0.38,0.16], 'Grünland':[2.4,0.8]};
+const nProHa = (l, menge) => !l ? 0 : l.einheit === 'm³' ? menge * (l.n||0) : menge * (l.n||0) / 100;
+const pProHa = (l, menge) => !l ? 0 : l.einheit === 'm³' ? menge * (l.p||0) : menge * (l.p||0) / 100;
+const preisFuer = (L, kid) => !L || kid === 'k0' ? 0 : +(L.preis * (1 - (byId(S.kunden, kid)?.rabatt || 0)/100)).toFixed(2);
+const rabattHint = kid => { const r = byId(S.kunden, kid)?.rabatt; return r ? `Kundenrabatt ${num(r,0)} % ist im Preis berücksichtigt.` : 'Preis aus dem Leistungskatalog, bei Bedarf anpassen.'; };
+const nextLsNr = () => `LS-${new Date().getFullYear()}-${String(S.lsNr++).padStart(4,'0')}`;
+function sperrfrist(s, datum){
+  const md = datum.slice(5), gl = s.kultur === 'Grünland';
+  return (md >= (gl ? '11-01' : '10-01') || md <= '01-31') ? `Sperrfrist für N-haltige Düngemittel auf ${gl ? 'Grünland (1.11.' : 'Ackerland (1.10.'}–31.1.). Nur mit Ausnahmegenehmigung speichern.` : null;
+}
+function seedLeistungen(){
+  return [['Pflügen','ha',92],['Grubbern','ha',46],['Aussaat (Drillkombination)','ha',68],['Düngerstreuen','ha',14],['Pflanzenschutz','ha',22],['Mulchen','ha',52],['Kalk streuen','ha',16],['Mähdrusch','ha',145],['Rübenroden','ha',285],['Maishäckseln','ha',210],['Gülle ausbringen (Schleppschuh)','m³',3.8],['Strohballen pressen','Stk',4.2],['Transport / Abfahren','t',4.5],['Schlepper mit Fahrer','h',78]]
+    .map(([name,einheit,preis],i) => ({id:'v'+(i+1), name, einheit, preis}));
+}
+function seedFuhren(){
+  return [38.6,39.4,37.9,40.1,38.8,39.7].map((b,i) => ({id:uid('f'), zeit: Date.now() - (6-i)*3600e3*0.9, kennz:'LI-AW 77 · Muldenkipper', brutto:b, tara:14.2, ziel:'Rübenmiete Hollerbach'}));
+}
+function wartezeitHtml(s){
+  const w = S.massnahmen.filter(m => m.schlag === s.id && m.art === 'Pflanzenschutz').map(m => { const l = byId(S.lager, m.mittel); return l && l.wartezeit ? {l, bis:addDaysTo(m.datum, l.wartezeit)} : null; }).filter(x => x && x.bis >= TODAY);
+  return w.map(x => `<div class="callout" style="background:var(--warn-soft);margin-bottom:12px">Wartezeit bis <b class="mono">${fmtD(x.bis)}</b> · ${esc(x.l.name)}: vorher nicht ernten oder verfüttern.</div>`).join('');
+}
+function maengelHtml(m){
+  const list = S.maengel.filter(x => x.maschine === m.id && x.status === 'offen');
+  if (!list.length) return '';
+  return `<div class="list">${list.map(x => `<div class="li" style="padding:6px 0"><span class="dot ${x.prio==='nicht fahrbereit'?'crit':'warn'}"></span><div class="grow"><b>${esc(x.text)}</b><div class="muted" style="font-size:.82rem">${fmtD(x.datum)} · ${esc(pname(x.person))} · ${esc(x.prio)}</div></div><button class="btn sm" data-act="mangelErledigt" data-id="${x.id}">Behoben</button></div>`).join('')}</div>`;
+}
+function stundenkonto(p){
+  const ws = iso(weekStart(0)); const ist = sum(S.zeiten.filter(z => z.person === p.id && z.datum >= ws && z.datum <= TODAY), dur);
+  let wt = 0; for (let d = new Date(ws+'T12:00'); iso(d) <= TODAY; d.setDate(d.getDate()+1)) if (d.getDay() >= 1 && d.getDay() <= 5) wt++;
+  const soll = (p.soll ?? 40) / 5 * wt, diff = ist - soll;
+  return `Diese Woche: <span class="mono">${num(ist,1)} h</span> von <span class="mono">${num(soll,0)} h</span> Soll · <b style="color:${diff < 0 ? 'var(--warn)' : 'var(--ok)'}" class="mono">${diff >= 0 ? '+' : '−'}${num(Math.abs(diff),1)} h</b>`;
+}
+function naehrstoffPanel(){
+  const ss = saisonStart();
+  const rows = S.schlaege.map(s => {
+    const ms = S.massnahmen.filter(m => m.schlag === s.id && m.art === 'Düngung' && m.datum >= ss);
+    const nz = sum(ms, m => nProHa(byId(S.lager, m.mittel), m.menge)), pz = sum(ms, m => pProHa(byId(S.lager, m.mittel), m.menge));
+    const e = Number(S.duengeplaene[s.id]?.ertrag ?? KULTUREN[s.kultur].ertrag), f = ENTZUG[s.kultur] || [0,0];
+    return {s, nz, pz, e, na: e*f[0], pa: e*f[1]};
+  });
+  const c = v => `<b class="mono" style="color:${v < -20 ? 'var(--warn)' : v > 20 ? 'var(--crit)' : 'var(--ok)'}">${v >= 0 ? '+' : '−'}${num(Math.abs(v),0)}</b>`;
+  return `<div class="panel" style="margin-bottom:16px"><div class="ph"><h2>Nährstoffvergleich Saison</h2><span class="muted" style="font-size:.85rem">kg je ha · Zufuhr aus der Schlagkartei, Abfuhr aus Ertragsziel × Entzugsrichtwert</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Schlag</th><th class="n">Ertragsziel</th><th class="n">N Zufuhr</th><th class="n">N Abfuhr</th><th class="n">N Saldo</th><th class="n">P₂O₅ Zufuhr</th><th class="n">P₂O₅ Abfuhr</th><th class="n">P₂O₅ Saldo</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="click" data-act="selSchlag" data-id="${r.s.id}"><td><span class="sw" style="background:${kulturColor(r.s.kultur)}"></span> <b>${esc(r.s.name)}</b></td><td class="n">${num(r.e,0)} ${KULTUREN[r.s.kultur].einheit.replace('/ha','')}</td><td class="n">${num(r.nz,0)}</td><td class="n">${num(r.na,0)}</td><td class="n">${c(r.nz-r.na)}</td><td class="n">${num(r.pz,0)}</td><td class="n">${num(r.pa,0)}</td><td class="n">${c(r.pz-r.pa)}</td></tr>`).join('')}
+    </tbody></table></div><p class="hint" style="margin-top:8px">Vereinfachte Richtwerte zur Planung. Ein negativer Saldo zeigt, wie viel bis zur Ernte noch gedüngt werden kann. Positive Salden über 20 kg sind markiert.</p></div>`;
+}
+function leistungenPanel(){
+  return `<div class="panel"><div class="ph"><h2>Leistungskatalog</h2><button class="btn sm" data-act="editLeistung">+ Leistung</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Leistung</th><th>Einheit</th><th class="n">Preis netto</th></tr></thead><tbody>
+    ${S.leistungen.map(l => `<tr class="click" data-act="editLeistung" data-id="${l.id}"><td>${esc(l.name)}</td><td>${esc(l.einheit)}</td><td class="n">${eur(l.preis)}</td></tr>`).join('')}
+    </tbody></table></div><p class="hint" style="margin-top:8px">Preise werden beim Anlegen eines Auftrags vorgeschlagen, abzüglich Kundenrabatt.</p></div>`;
+}
+
+/* Ortung (Simulation) */
+const HOF = [186, 106];
+function fieldCenter(s){ const p = s.pts.split(' ').map(x => x.split(',').map(Number)); return [sum(p, q => q[0])/p.length, sum(p, q => q[1])/p.length]; }
+function maschPos(m, i, t){
+  const a = S.auftraege.find(x => x.maschine === m.id && x.status === 'arbeit');
+  if (a && a.schlag && schlag(a.schlag)) { const [cx, cy] = fieldCenter(schlag(a.schlag)); return {x: cx + Math.sin(t/4 + i)*16, y: cy + Math.cos(t/5 + i)*9, st:'auf dem Feld', ort: schlag(a.schlag).name, kmh: 8 + Math.round(Math.abs(Math.sin(t/3+i))*4), a}; }
+  if (a) return {x:null, st:'beim Kunden', ort: a.ort, kmh: 6 + Math.round(Math.abs(Math.sin(t/3+i))*3), a};
+  if (m.status === 'Werkstatt') return {x: HOF[0] - 12, y: HOF[1] + 12, st:'Werkstatt', ort:'Hof', kmh:0};
+  return {x: HOF[0] + (i%4)*7 - 10, y: HOF[1] - 8 - Math.floor(i/4)*7, st:'am Hof', ort:'Hof', kmh:0};
+}
+function markersSvg(){
+  const t = Date.now()/1000;
+  return `<g aria-hidden="true"><rect x="${HOF[0]-7}" y="${HOF[1]-2}" width="14" height="10" fill="var(--seal-ink)"/><path d="M${HOF[0]-9} ${HOF[1]-1} L${HOF[0]} ${HOF[1]-9} L${HOF[0]+9} ${HOF[1]-1}Z" fill="var(--seal)"/><text x="${HOF[0]}" y="${HOF[1]+18}" text-anchor="middle" style="font-size:8px">Hof</text></g>` +
+    S.maschinen.map((m,i) => { const p = maschPos(m, i, t); if (p.x == null) return ''; const mov = p.kmh > 0;
+      return `<g data-mpos="${m.id}" data-i="${i}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" style="pointer-events:none"><circle r="${mov?6:4}" fill="${mov ? 'var(--accent)' : p.st==='Werkstatt' ? 'var(--crit)' : 'var(--muted)'}" stroke="var(--surface)" stroke-width="2"/>${mov ? `<text y="-9" text-anchor="middle" style="font-size:8px">${esc(m.name)}</text>` : ''}</g>`; }).join('');
+}
+function updateMarkers(){
+  const t = Date.now()/1000;
+  document.querySelectorAll('[data-mpos]').forEach(g => { const m = byId(S.maschinen, g.dataset.mpos); if (!m) return; const p = maschPos(m, Number(g.dataset.i), t); if (p.x != null) g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); });
+  document.querySelectorAll('[data-kmh]').forEach(el => { const i = Number(el.dataset.i); const m = S.maschinen[i]; if (m) el.textContent = maschPos(m, i, t).kmh + ' km/h'; });
+}
+setInterval(() => { if (current() === 'ortung') updateMarkers(); }, 1000);
+function vOrtung(){
+  const t = Date.now()/1000;
+  const rows = S.maschinen.map((m,i) => ({m, i, p: maschPos(m, i, t)}));
+  const aktiv = rows.filter(r => r.p.a).length;
+  return `<div class="head"><div><h1>Ortung</h1><p>${aktiv} von ${S.maschinen.length} Maschinen im Einsatz</p></div><div class="row"><span class="chip warn">Demo: Positionen simuliert</span></div></div>
+  <div class="grid g2">
+    <div class="panel">${mapSvg(null, 'selSchlag', markersSvg())}</div>
+    <div class="panel" style="align-self:start"><h2>Maschinen</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Maschine</th><th>Status</th><th>Ort</th><th class="n">Tempo</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-act="maschVerlauf" data-id="${r.m.id}"><td><b>${esc(r.m.name)}</b>${r.p.a ? `<div class="muted" style="font-size:.82rem">${esc(r.p.a.t)} · ${esc(pname(r.p.a.fahrer))}</div>` : ''}</td><td><span class="chip ${r.p.a ? 'acc' : r.p.st==='Werkstatt' ? 'crit' : ''}">${r.p.st}</span></td><td>${esc(r.p.ort)}</td><td class="n mono" data-kmh data-i="${r.i}">${r.p.kmh} km/h</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="hint" style="margin-top:10px">Im Echtbetrieb sendet die Fahrer-App die GPS-Position. Daraus entstehen automatisch Fahrspuren, bearbeitete Fläche und Arbeitszeit je Schlag. Tipp: Starte den Auftrag „Pflanzenschutz · Am Hohlweg“, dann fährt die Feldspritze sichtbar auf dem Schlag.</p>
+    </div>
+  </div>`;
+}
+
+const GEO_BEISPIEL = JSON.stringify({type:'FeatureCollection', features:[
+  {type:'Feature', properties:{name:'Pfarrwiese', kultur:'Grünland'}, geometry:{type:'Polygon', coordinates:[[[9.5000,51.3000],[9.5042,51.3002],[9.5045,51.2971],[9.5003,51.2968],[9.5000,51.3000]]]}},
+  {type:'Feature', properties:{name:'Am Steinbruch', kultur:'Winterweizen'}, geometry:{type:'Polygon', coordinates:[[[9.5052,51.3004],[9.5110,51.3008],[9.5118,51.2980],[9.5080,51.2966],[9.5050,51.2972],[9.5052,51.3004]]]}},
+]}, null, 1);
+
+Object.assign(ACT, {
+  newAuftrag(d={}){
+    const kid = d.kunde || 'k1', L0 = S.leistungen[0];
+    openModal('Neuer Auftrag', `<div class="form">
+      ${fld('Kunde', `<select id="f-k" name="kunde" data-change="aufPreis">${opt(S.kunden, kid)}</select>`)}
+      ${fld('Leistung', `<select id="f-l" name="leistung" data-change="aufPreis">${S.leistungen.map(l => `<option value="${l.id}">${esc(l.name)} · ${eur(l.preis)}/${l.einheit}</option>`).join('')}</select>`)}
+      ${fld('Einsatzort', '<input id="f-o" name="ort" placeholder="Schlag oder Gemarkung">')}
+      ${fld('oder eigener Schlag', `<select id="f-s" name="schlag"><option value="">–</option>${opt(S.schlaege, '')}</select>`)}
+      ${fld(`Menge (<span id="f-ein">${L0?.einheit || 'ha'}</span>)`, '<input id="f-ha" name="ha" type="number" step="0.1" min="0.1" value="10">')}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${d.datum || day(1)}">`)}
+      ${fld('Fahrer', `<select id="f-f" name="fahrer">${opt(fahrerList(), d.fahrer || 'p1')}</select>`)}
+      ${fld('Maschine', `<select id="f-m" name="maschine">${opt(S.maschinen, d.maschine || 'm1', m => m.name + (m.status === 'Werkstatt' ? ' (Werkstatt)' : ''))}</select>`)}
+      ${fld('Preis netto je Einheit (€)', `<input id="f-p" name="preis" type="number" step="0.01" value="${preisFuer(L0, kid)}">`)}
+      <p class="hint full" id="f-rab">${rabattHint(kid)}</p></div>`,
+    f => {
+      const sch = schlag(f.schlag); const ort = f.ort.trim() || sch?.name || '';
+      if (!ort) { toast('Bitte einen Einsatzort oder Schlag angeben'); return false; }
+      const L = byId(S.leistungen, f.leistung);
+      S.auftraege.push({id:uid('a'), kunde:f.kunde, t:L?.name || 'Auftrag', leistung:f.leistung, einheit:L?.einheit || 'ha', ort, schlag:f.schlag || undefined, ha:Number(f.ha), datum:f.datum, fahrer:f.fahrer, maschine:f.maschine, preis:f.kunde === 'k0' ? 0 : Number(f.preis), status:'geplant'});
+      const ma = byId(S.maschinen, f.maschine);
+      commit(abwesend(f.fahrer, f.datum) ? `Angelegt · Achtung: ${pname(f.fahrer)} ist an dem Tag abwesend` : ma?.status === 'Werkstatt' ? `Angelegt · Achtung: ${ma.name} steht in der Werkstatt` : 'Auftrag angelegt und an die Fahrer-App gesendet');
+    });
+  },
+  openAuftrag(d){
+    const a = byId(S.auftraege, d.id), ein = a.einheit || 'ha', fu = a.fuhren || [];
+    openModal(`${a.t} · ${kname(a.kunde)}`, `<div class="form">
+      ${fld('Einsatzort', `<input id="f-o" name="ort" value="${esc(a.ort)}">`,'full')}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${a.datum}">`)}
+      ${fld(`Menge (${ein})`, `<input id="f-ha" name="ha" type="number" step="0.1" value="${a.ha}">`)}
+      ${fld('Fahrer', `<select id="f-f" name="fahrer">${opt(fahrerList(), a.fahrer)}</select>`)}
+      ${fld('Maschine', `<select id="f-m" name="maschine">${opt(S.maschinen, a.maschine)}</select>`)}
+      ${a.kunde !== 'k0' ? fld(`Preis (€/${ein}, netto)`, `<input id="f-p" name="preis" type="number" step="0.01" value="${a.preis}">`) : ''}
+      <div class="fld"><span class="label">Status</span><span>${STATUS.find(s => s.k === a.status).t}${a.istHa != null ? ` · ${num(a.istHa,1)} ${ein} erledigt` : ''}${a.std ? ` · ${num(a.std,1)} h` : ''}</span></div>
+      ${fu.length ? `<div class="full"><span class="label">Fuhren · ${fu.length} Stück · ${num(sum(fu, x => x.brutto - x.tara),2)} t netto</span><div class="tbl-wrap"><table><thead><tr><th>Zeit</th><th>Fahrzeug</th><th>Ziel</th><th class="n">Brutto</th><th class="n">Tara</th><th class="n">Netto</th></tr></thead><tbody>${fu.map(x => `<tr><td class="mono">${hm(new Date(x.zeit))}</td><td>${esc(x.kennz)}</td><td>${esc(x.ziel||'')}</td><td class="n">${num(x.brutto,2)} t</td><td class="n">${num(x.tara,2)} t</td><td class="n"><b>${num(x.brutto-x.tara,2)} t</b></td></tr>`).join('')}</tbody></table></div></div>` : ''}
+      ${a.notiz ? `<div class="callout full">${esc(a.notiz)}</div>` : ''}
+      ${a.kunde !== 'k0' ? `<div class="callout full">Auftragswert: <b class="mono">${eur(auftragBetrag(a))}</b> netto</div>` : ''}</div>`,
+    f => { Object.assign(a, {ort:f.ort, datum:f.datum, ha:Number(f.ha), fahrer:f.fahrer, maschine:f.maschine}); if (f.preis != null) a.preis = Number(f.preis); commit('Auftrag aktualisiert'); },
+    {footer: `<button type="button" class="btn danger" data-act="delAuftrag" data-id="${a.id}" style="margin-right:auto">Löschen</button>${a.ls ? `<button type="button" class="btn" data-act="openLs" data-id="${a.id}">Lieferschein</button>` : ''}${a.status === 'arbeit' ? `<button type="button" class="btn" data-act="fuhre" data-id="${a.id}">+ Fuhre</button>` : ''}<button type="button" class="btn" data-act="closeModal">Abbrechen</button><button type="submit" class="btn pri">Speichern</button>`});
+  },
+  fuhre(d){
+    const a = byId(S.auftraege, d.id); const last = (a.fuhren || []).at(-1);
+    openModal(`Fuhre erfassen · ${a.t}`, `<div class="form">
+      ${fld('Fahrzeug / Anhänger', `<input id="f-k" name="kennz" value="${esc(last?.kennz || '')}" placeholder="z. B. LI-AW 77 · Muldenkipper">`,'full')}
+      ${fld('Brutto (t)', '<input id="f-b" name="brutto" type="number" step="0.01" min="0">')}
+      ${fld('Tara (t)', `<input id="f-t" name="tara" type="number" step="0.01" min="0" value="${last?.tara ?? ''}">`)}
+      ${fld('Ziel', `<input id="f-z" name="ziel" value="${esc(last?.ziel || '')}" placeholder="z. B. Lager Hof, Landhandel">`,'full')}</div>`,
+    f => { const b = Number(f.brutto), t = Number(f.tara)||0; if (!(b > t)) { toast('Brutto muss größer als Tara sein'); return false; }
+      (a.fuhren ||= []).push({id:uid('f'), zeit:Date.now(), kennz:f.kennz, brutto:b, tara:t, ziel:f.ziel});
+      commit(`Fuhre ${a.fuhren.length} · ${num(b-t,2)} t netto gebucht`); }, {submitText:'Buchen'});
+  },
+  finishAuftrag(d){
+    const a = byId(S.auftraege, d.id), ein = a.einheit || 'ha', eigen = a.kunde === 'k0';
+    const netto = sum(a.fuhren || [], x => x.brutto - x.tara);
+    const menge = ein === 't' && netto ? +netto.toFixed(2) : a.ha;
+    const stdV = a.startTs ? Math.max(0.5, Math.round((Date.now() - a.startTs)/360000)/10) : Math.round(a.ha*0.4*2)/2;
+    openModal('Auftrag fertig melden', `<div class="form">
+      ${fld(`Ist-Menge (${ein})`, `<input id="f-i" name="ist" type="number" step="0.01" value="${menge}">`)}
+      ${fld('Maschinenstunden', `<input id="f-s" name="std" type="number" step="0.5" value="${stdV}">`)}
+      ${fld('Bemerkung', '<input id="f-b" name="notiz" placeholder="z. B. Vorgewende nass">','full')}
+      ${eigen ? '' : `${fld('Name Kunde / Unterzeichner', '<input id="f-un" name="unterzeichner" placeholder="z. B. Herr Wiese">','full')}
+      <div class="fld full"><span class="label">Unterschrift auf dem Lieferschein</span><canvas id="sig" class="sig" width="560" height="170" aria-label="Unterschriftenfeld"></canvas><div class="row" style="justify-content:space-between"><span class="hint">Mit Finger oder Maus unterschreiben</span><button type="button" class="btn sm ghost" data-act="sigClear">Löschen</button></div></div>`}</div>`,
+    f => {
+      a.status = 'erledigt'; a.istHa = Number(f.ist); a.std = Number(f.std) || 0; a.notiz = f.notiz;
+      const m = byId(S.maschinen, a.maschine); if (m) { m.bh = +(m.bh + a.std).toFixed(1); if (m.status !== 'Werkstatt') m.status = 'bereit'; }
+      if (!eigen) { const c = document.getElementById('sig'); a.ls = {nr:nextLsNr(), datum:TODAY, name:f.unterzeichner || '', sig: c && !c.dataset.empty ? c.toDataURL('image/png') : ''}; }
+      if (a.schlag && eigen) S.massnahmen.push({id:uid('m'), datum:TODAY, schlag:a.schlag, art: MASSNAHMEN.includes(a.t) ? a.t : a.t.startsWith('Pflanzenschutz') ? 'Pflanzenschutz' : a.t.startsWith('Dünger') || a.t.startsWith('Gülle') ? 'Düngung' : 'Sonstiges', mittel:'', menge:0, person:a.fahrer, maschine:a.maschine, std:a.std, notiz:'aus Auftrag'});
+      commit(eigen ? 'Auftrag erledigt und in der Schlagkartei dokumentiert' : `Erledigt · Lieferschein ${a.ls.nr} erstellt`);
+    }, {submitText:'Fertig melden'});
+    initSig();
+  },
+  sigClear(){ const c = document.getElementById('sig'); if (!c) return; c.getContext('2d').clearRect(0, 0, c.width, c.height); c.dataset.empty = '1'; },
+  openLs(d){
+    const a = byId(S.auftraege, d.id), k = byId(S.kunden, a.kunde), F = S.firma, ein = a.einheit || 'ha', fu = a.fuhren || [];
+    openModal(`Lieferschein ${a.ls.nr}`, `<div class="paper">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:20px"><div><b>${esc(k?.name)}</b><br>${esc(k?.strasse || '')}<br>${esc(k?.ort || '')}</div>
+        <div style="display:flex;gap:10px;align-items:center">${hofLogo(42, true)}<div><b style="font-family:var(--font-d);font-size:1.2rem;color:#2a2119">${esc(F.name)}</b><br>${esc(F.strasse)} · ${esc(F.ort)}</div></div></div>
+      <h2 style="margin:20px 0 6px">Lieferschein / Leistungsnachweis</h2>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.86rem"><span>Nummer</span><b class="mono">${a.ls.nr}</b><span>Datum</span><span class="mono">${fmtD(a.datum)}</span><span>Leistung</span><span>${esc(a.t)}</span><span>Einsatzort</span><span>${esc(a.ort)}</span><span>Menge</span><span class="mono">${num(a.istHa ?? a.ha,2)} ${ein}</span><span>Arbeitszeit</span><span class="mono">${num(a.std||0,1)} h</span><span>Fahrer · Maschine</span><span>${esc(pname(a.fahrer))} · ${esc(mname(a.maschine))}</span>${a.notiz ? `<span>Bemerkung</span><span>${esc(a.notiz)}</span>` : ''}</div>
+      ${fu.length ? `<div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Fuhre</th><th>Fahrzeug</th><th class="n">Netto</th></tr></thead><tbody>${fu.map((x,i) => `<tr><td class="mono">${i+1} · ${hm(new Date(x.zeit))}</td><td>${esc(x.kennz)}</td><td class="n">${num(x.brutto-x.tara,2)} t</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div style="margin-top:22px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
+        <div style="min-width:220px">${a.ls.sig ? `<img src="${a.ls.sig}" alt="Unterschrift" style="height:70px;display:block">` : '<div style="height:70px"></div>'}<div style="border-top:1px solid #6b6754;font-size:.78rem;padding-top:3px">Unterschrift Kunde${a.ls.name ? ' · ' + esc(a.ls.name) : ''} · ${fmtD(a.ls.datum)}</div></div>
+      </div></div>`, null, {wide:true, footer:'<button type="button" class="btn" data-act="closeModal">Schließen</button>'});
+  },
+  abrechnen(d){
+    const as = S.auftraege.filter(a => a.kunde === d.kunde && a.status === 'erledigt'); if (!as.length) return;
+    const r = {id:uid('r'), nr:nextReNr(), kunde:d.kunde, datum:TODAY, faellig:day(S.firma.zahlziel || 14), status:'offen', mwst:S.firma.mwst ?? 19,
+      pos: as.map(a => ({text:`${a.t}, ${a.ort} (${fmtD(a.datum)}${a.ls ? ', ' + a.ls.nr : ''})`, menge:a.istHa ?? a.ha, einheit:a.einheit || 'ha', preis:a.preis}))};
+    S.rechnungen.push(r); as.forEach(a => { a.status = 'abgerechnet'; a.re = r.id; });
+    save(); render(); ACT.openRe({id:r.id}); toast(`${r.nr} erstellt`);
+  },
+
+  editLeistung(d){
+    const neu = !d.id, l = neu ? {name:'', einheit:'ha', preis:0} : byId(S.leistungen, d.id);
+    openModal(neu ? 'Leistung anlegen' : `Leistung · ${l.name}`, `<div class="form">
+      ${fld('Bezeichnung', `<input id="f-n" name="name" value="${esc(l.name)}" placeholder="z. B. Striegeln">`,'full')}
+      ${fld('Abrechnungseinheit', `<select id="f-e" name="einheit">${['ha','h','t','m³','Stk','pauschal'].map(e => `<option ${e===l.einheit?'selected':''}>${e}</option>`).join('')}</select>`)}
+      ${fld('Preis netto (€)', `<input id="f-p" name="preis" type="number" step="0.01" value="${l.preis}">`)}</div>`,
+    f => { if (!f.name.trim()) { toast('Bitte eine Bezeichnung eingeben'); return false; } const v = {name:f.name.trim(), einheit:f.einheit, preis:Number(f.preis)||0};
+      if (neu) S.leistungen.push({id:uid('v'), ...v}); else Object.assign(l, v); commit(neu ? 'Leistung angelegt' : 'Leistung gespeichert'); },
+    {footer: neu ? null : delFooter('delLeistung', l.id)});
+  },
+  delLeistung(d){ S.leistungen = S.leistungen.filter(l => l.id !== d.id); closeModal(); commit('Leistung gelöscht'); },
+
+  editArtikel(d){
+    const neu = !d.id;
+    const l = neu ? {name:'', kat:'Dünger', einheit:'t', bestand:0, min:0, n:0, p:0, preis:0} : byId(S.lager, d.id);
+    openModal(neu ? 'Artikel anlegen' : `Artikel · ${l.name}`, `<div class="form">
+      ${fld('Bezeichnung', `<input id="f-n" name="name" value="${esc(l.name)}" placeholder="z. B. Schwefelsaures Ammoniak">`,'full')}
+      ${fld('Kategorie', `<select id="f-k" name="kat">${['Dünger','Wirtschaftsdünger','Saatgut','Pflanzenschutz','Betriebsstoff','Sonstiges'].map(k => `<option ${k===l.kat?'selected':''}>${k}</option>`).join('')}</select>`)}
+      ${fld('Einheit', `<select id="f-e" name="einheit"><option value="t" ${l.einheit==='t'?'selected':''}>t (Aufwand in kg/ha)</option><option value="l" ${l.einheit==='l'?'selected':''}>l (Aufwand in l/ha)</option><option value="m³" ${l.einheit==='m³'?'selected':''}>m³ (Aufwand in m³/ha)</option></select>`)}
+      ${neu ? fld('Anfangsbestand', '<input id="f-b" name="bestand" type="number" step="0.01" value="0">') : `<div class="fld"><span class="label">Bestand</span><span class="mono">${num(l.bestand,2)} ${l.einheit}</span></div>`}
+      ${fld('Mindestbestand', `<input id="f-mi" name="min" type="number" step="0.01" value="${l.min}">`)}
+      ${fld('Preis je Einheit (€)', `<input id="f-p" name="preis" type="number" step="0.01" value="${l.preis}">`)}
+      ${fld('N-Gehalt (% bzw. kg/m³)', `<input id="f-nn" name="n" type="number" step="0.1" value="${l.n||0}">`)}
+      ${fld('P₂O₅-Gehalt (% bzw. kg/m³)', `<input id="f-pp" name="p" type="number" step="0.1" value="${l.p||0}">`)}
+      <span class="label full">Nur Pflanzenschutz</span>
+      ${fld('Zulassungsnummer', `<input id="f-z" name="zulassung" value="${esc(l.zulassung||'')}">`)}
+      ${fld('Wartezeit (Tage)', `<input id="f-w" name="wartezeit" type="number" step="1" min="0" value="${l.wartezeit||0}">`)}
+      ${fld('Abstand Gewässer (m)', `<input id="f-a" name="abstand" type="number" step="1" min="0" value="${l.abstand||0}">`)}
+      ${fld('Max. Aufwand je ha', `<input id="f-mx" name="maxAufwand" type="number" step="0.01" min="0" value="${l.maxAufwand||0}">`)}</div>`,
+    f => { if (!f.name.trim()) { toast('Bitte eine Bezeichnung eingeben'); return false; }
+      const v = {name:f.name.trim(), kat:f.kat, einheit:f.einheit, min:Number(f.min)||0, n:Number(f.n)||0, p:Number(f.p)||0, preis:Number(f.preis)||0, zulassung:f.zulassung, wartezeit:Number(f.wartezeit)||0, abstand:Number(f.abstand)||0, maxAufwand:Number(f.maxAufwand)||0};
+      if (neu) S.lager.push({id:uid('l'), ...v, bestand:Number(f.bestand)||0}); else Object.assign(l, v);
+      commit(neu ? 'Artikel angelegt' : 'Artikel gespeichert'); },
+    {footer: neu ? null : `<button type="button" class="btn danger" data-act="delArtikel" data-id="${l.id}" style="margin-right:auto">Löschen</button><button type="button" class="btn" data-act="abgang" data-id="${l.id}">Abgang / Inventur</button><button type="submit" class="btn pri">Speichern</button>`});
+  },
+  psmExport(){
+    const rows = [['Datum','Schlag','Behandelte Fläche (ha)','Kultur','Mittel','Zulassungsnr.','Aufwand','Einheit','Gesamtmenge','Wartezeit (Tage)','Abstand Gewässer (m)','Anwender','Gerät','Bemerkung']];
+    S.massnahmen.filter(m => m.art === 'Pflanzenschutz').sort((a,b) => a.datum.localeCompare(b.datum)).forEach(m => { const s = schlag(m.schlag), l = byId(S.lager, m.mittel);
+      rows.push([fmtD(m.datum), s?.name, s?.ha, s?.kultur, l?.name || '', l?.zulassung || '', m.menge, l ? aufwandEinheit(l) : '', l && s ? +verbrauch(l, m.menge, s.ha).toFixed(2) : '', l?.wartezeit ?? '', l?.abstand ?? '', pname(m.person), mname(m.maschine), m.notiz || '']); });
+    showExport('Pflanzenschutz-Dokumentation', csvText(rows), `pflanzenschutz-${TODAY}.csv`);
+  },
+
+  mangel(d){
+    openModal('Schaden oder Mangel melden', `<div class="form">
+      ${fld('Maschine', `<select id="f-m" name="maschine">${opt(S.maschinen, d.id || 'm1')}</select>`)}
+      ${fld('Zustand', '<select id="f-p" name="prio"><option>fahrbereit</option><option>nicht fahrbereit</option></select>')}
+      ${fld('Was ist los?', '<textarea id="f-t" name="text" rows="3" placeholder="z. B. Reifen hinten links verliert Luft"></textarea>','full')}
+      ${fld('Gemeldet von', `<select id="f-pe" name="person">${opt(S.personal, d.person || 'p4')}</select>`)}</div>`,
+    f => { if (!f.text.trim()) { toast('Bitte kurz beschreiben, was los ist'); return false; }
+      S.maengel.push({id:uid('x'), maschine:f.maschine, datum:TODAY, text:f.text.trim(), prio:f.prio, person:f.person, status:'offen'});
+      const m = byId(S.maschinen, f.maschine); if (m && f.prio === 'nicht fahrbereit') m.status = 'Werkstatt';
+      commit(f.prio === 'nicht fahrbereit' ? `${mname(f.maschine)} in die Werkstatt gesetzt` : 'Mangel an die Werkstatt gemeldet'); }, {submitText:'Melden'});
+  },
+  mangelErledigt(d){
+    const x = byId(S.maengel, d.id); x.status = 'erledigt'; x.erledigt = TODAY;
+    const m = byId(S.maschinen, x.maschine);
+    if (m && m.status === 'Werkstatt' && !S.maengel.some(y => y.maschine === m.id && y.status === 'offen' && y.prio === 'nicht fahrbereit')) m.status = 'bereit';
+    commit('Mangel als behoben markiert');
+  },
+
+  editPerson(d){
+    const neu = !d.id;
+    const p = neu ? {name:'', rolle:'Fahrer', lohn:20, soll:40} : byId(S.personal, d.id);
+    openModal(neu ? 'Person anlegen' : `Person · ${p.name}`, `<div class="form">
+      ${fld('Name', `<input id="f-n" name="name" value="${esc(p.name)}">`,'full')}
+      ${fld('Rolle', `<select id="f-r" name="rolle">${['Fahrer','Fahrerin','Werkstatt','Aushilfe','Auszubildende/r','Betriebsleitung'].map(r => `<option ${r===p.rolle?'selected':''}>${r}</option>`).join('')}</select>`)}
+      ${fld('Stundenlohn (€)', `<input id="f-l" name="lohn" type="number" step="0.1" value="${p.lohn}">`)}
+      ${fld('Sollstunden je Woche', `<input id="f-so" name="soll" type="number" step="0.5" value="${p.soll ?? 40}">`)}</div>`,
+    f => { if (!f.name.trim()) { toast('Bitte einen Namen eingeben'); return false; }
+      const v = {name:f.name.trim(), rolle:f.rolle, lohn:Number(f.lohn)||0, soll:Number(f.soll)||0};
+      if (neu) S.personal.push({id:uid('p'), ...v}); else Object.assign(p, v);
+      if (p.rolle === 'Betriebsleitung' && !neu) S.firma.inhaber = v.name;
+      commit(neu ? 'Person angelegt' : 'Person gespeichert'); },
+    {footer: neu ? null : delFooter('delPerson', p.id)});
+  },
+  editKunde(d){
+    const neu = !d.id;
+    const k = neu ? {name:'', strasse:'', ort:'', tel:'', mail:'', notiz:'', rabatt:0} : byId(S.kunden, d.id);
+    openModal(neu ? 'Kunde anlegen' : `Kunde · ${k.name}`, `<div class="form">
+      ${fld('Name / Firma', `<input id="f-n" name="name" value="${esc(k.name)}">`,'full')}
+      ${fld('Straße', `<input id="f-s" name="strasse" value="${esc(k.strasse||'')}">`)}
+      ${fld('PLZ und Ort', `<input id="f-o" name="ort" value="${esc(k.ort||'')}">`)}
+      ${fld('Telefon', `<input id="f-t" name="tel" value="${esc(k.tel||'')}">`)}
+      ${fld('E-Mail', `<input id="f-m" name="mail" type="email" value="${esc(k.mail||'')}">`)}
+      ${fld('Rabatt auf den Leistungskatalog (%)', `<input id="f-r" name="rabatt" type="number" step="0.5" min="0" max="100" value="${k.rabatt||0}">`)}
+      ${fld('Notiz', `<textarea id="f-no" name="notiz" rows="2">${esc(k.notiz||'')}</textarea>`,'full')}</div>`,
+    f => { if (!f.name.trim()) { toast('Bitte einen Namen eingeben'); return false; }
+      const v = {...f, name:f.name.trim(), rabatt:Number(f.rabatt)||0};
+      if (neu) { const id = uid('k'); S.kunden.push({id, ...v}); UI.kundeSel = id; } else Object.assign(k, v);
+      commit(neu ? 'Kunde angelegt' : 'Kunde gespeichert'); },
+    {footer: neu ? null : delFooter('delKunde', k.id)});
+  },
+  leistungsnachweis(d){
+    const k = byId(S.kunden, d.kunde);
+    const as = S.auftraege.filter(a => a.kunde === d.kunde && (a.status === 'erledigt' || a.status === 'abgerechnet')).sort((a,b) => a.datum.localeCompare(b.datum));
+    const rows = [['Datum','Leistung','Einsatzort','Menge','Einheit','Stunden','Fahrer','Maschine','Lieferschein','Betrag netto €','Status']];
+    as.forEach(a => rows.push([fmtD(a.datum), a.t, a.ort, a.istHa ?? a.ha, a.einheit || 'ha', a.std || '', pname(a.fahrer), mname(a.maschine), a.ls?.nr || '', +auftragBetrag(a).toFixed(2), STATUS.find(s => s.k === a.status).t]));
+    showExport(`Leistungsnachweis · ${k.name}`, csvText(rows), `leistungsnachweis-${k.name.replace(/\W+/g,'-').toLowerCase()}-${TODAY}.csv`, 'text/csv', `${as.length} erledigte Einsätze · für Kunde oder Jahresgespräch`);
+  },
+  datev(){
+    const rows = [['Umsatz (ohne Soll/Haben-Kz)','Soll/Haben-Kennzeichen','WKZ Umsatz','Konto','Gegenkonto (ohne BU-Schlüssel)','BU-Schlüssel','Belegdatum','Belegfeld 1','Buchungstext']];
+    S.rechnungen.filter(r => r.status !== 'storniert').sort((a,b) => a.nr.localeCompare(b.nr)).forEach(r => { const b = reBetrag(r); const q = r.mwst ?? 19;
+      rows.push([+b.brutto.toFixed(2), 'S', 'EUR', 10000 + Math.max(0, S.kunden.findIndex(k => k.id === r.kunde)), q === 19 ? 8400 : q === 7 ? 8300 : 8200, '', r.datum.slice(8,10) + r.datum.slice(5,7), r.nr, kname(r.kunde).slice(0,60)]); });
+    showExport('DATEV-Export', csvText(rows), `datev-buchungsstapel-${TODAY}.csv`, 'text/csv', 'Vereinfachter Buchungsstapel mit Beispielkonten (SKR03). Vor dem ersten Import mit dem Steuerbüro abstimmen.');
+  },
+
+  importGeo(){
+    openModal('Schläge importieren (GeoJSON)', `<div class="form">
+      ${fld('Datei (.geojson, .json)', '<input id="f-gf" type="file" accept=".geojson,.json,application/json" data-change="importGeoFile">','full')}
+      ${fld('oder Inhalt einfügen', '<textarea id="f-geo" name="geo" rows="7" style="font:12px var(--font-m)" placeholder="{ &quot;type&quot;: &quot;FeatureCollection&quot;, … }"></textarea>','full')}
+      <label class="check full"><input type="checkbox" name="ersetzen"> Bestehende Schläge ersetzen und Karte neu aufbauen (sonst werden die neuen Flächen rechts neben die Karte gelegt)</label>
+      <div class="full row" style="justify-content:space-between"><span class="hint">Polygone in WGS84 (Längen- und Breitengrad), z. B. aus dem Flächenantrag exportiert.</span><button type="button" class="btn sm" data-act="geoBeispiel">Beispiel einfügen</button></div></div>`,
+    f => {
+      let feats;
+      try { const g = JSON.parse(f.geo); feats = (g.type === 'FeatureCollection' ? g.features : [g]).filter(x => x && x.geometry && /Polygon/.test(x.geometry.type)); if (!feats.length) throw new Error(); }
+      catch(e) { toast('Keine Polygone gefunden. Bitte eine GeoJSON-Datei mit Flächen wählen.'); return false; }
+      const rings = feats.map(x => x.geometry.type === 'Polygon' ? x.geometry.coordinates[0] : x.geometry.coordinates[0][0]);
+      const lat0 = sum(rings.flat(), c => c[1]) / rings.flat().length;
+      const kx = 111320 * Math.cos(lat0 * Math.PI/180), ky = 110540;
+      const mets = rings.map(r => r.map(([lon, lat]) => [lon*kx, -lat*ky]));
+      const areaHa = r => { let a = 0; for (let i = 0; i < r.length; i++) { const [x1,y1] = r[i], [x2,y2] = r[(i+1)%r.length]; a += x1*y2 - x2*y1; } return Math.abs(a)/2/10000; };
+      const all = mets.flat(), minx = Math.min(...all.map(c => c[0])), maxx = Math.max(...all.map(c => c[0])), miny = Math.min(...all.map(c => c[1])), maxy = Math.max(...all.map(c => c[1]));
+      let scale, ox, oy;
+      if (f.ersetzen) { scale = Math.min(370/(maxx-minx || 1), 225/(maxy-miny || 1)); ox = 15 + (370 - (maxx-minx)*scale)/2; oy = 15 + (225 - (maxy-miny)*scale)/2; S.mpu = 1/scale; S.schlaege = []; S.massnahmen = []; S.ernten = []; S.duengeplaene = {}; }
+      else { scale = 1/(S.mpu || 200/60); ox = (S.schlaege.length ? mapView()[0] : 0) + 15; oy = 15; }
+      feats.forEach((ft, i) => { const pr = ft.properties || {};
+        const name = pr.name || pr.NAME || pr.Name || pr.schlagname || pr.SCHLAGNAME || pr.bezeichnung || `Import ${i+1}`;
+        const kultur = KULTUREN[pr.kultur] ? pr.kultur : 'Winterweizen';
+        S.schlaege.push({id:uid('s'), name:String(name), ha:+areaHa(mets[i]).toFixed(2), kultur, vorfrucht:kultur, boden:'sL', ap:55, humus:2, pts: mets[i].slice(0, -1).map(([x,y]) => `${Math.round(ox + (x-minx)*scale)},${Math.round(oy + (y-miny)*scale)}`).join(' ')}); });
+      UI.schlag = S.schlaege.at(-1).id; commit(`${feats.length} Schläge importiert · ${num(sum(S.schlaege.slice(-feats.length),'ha'),2)} ha`);
+    }, {submitText:'Importieren'});
+  },
+  geoBeispiel(){ document.getElementById('f-geo').value = GEO_BEISPIEL; },
+});
+
+function initSig(){
+  const c = document.getElementById('sig'); if (!c) return;
+  const ctx = c.getContext('2d'); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d1d1a';
+  c.dataset.empty = '1'; let on = false;
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { on = true; try { c.setPointerCapture(e.pointerId); } catch(_){} const [x,y] = pos(e); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+0.1,y+0.1); ctx.stroke(); c.dataset.empty = ''; };
+  c.onpointermove = e => { if (!on) return; const [x,y] = pos(e); ctx.lineTo(x,y); ctx.stroke(); };
+  c.onpointerup = c.onpointercancel = () => { on = false; };
+}
+
 document.addEventListener('dragstart', e => {
   const el = e.target.closest && e.target.closest('[data-drag]'); if (!el) return;
   e.dataTransfer.setData('text/plain', el.dataset.drag); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging');
@@ -1755,6 +2109,8 @@ document.addEventListener('change', e => {
   if (k === 'zeitPerson') UI.zeitPerson = e.target.value;
   if (k === 'fahrer') UI.fahrer = e.target.value;
   if (k === 'dueSchlag') { UI.dueSchlag = e.target.value; UI.dueInput = null; }
+  if (k === 'aufPreis') { const kid = document.getElementById('f-k').value, L = byId(S.leistungen, document.getElementById('f-l').value); document.getElementById('f-p').value = preisFuer(L, kid); document.getElementById('f-ein').textContent = L?.einheit || 'ha'; document.getElementById('f-rab').textContent = rabattHint(kid); return; }
+  if (k === 'importGeoFile') { const file = e.target.files[0]; if (file) file.text().then(t => { document.getElementById('f-geo').value = t; }); return; }
   if (k === 'aufFilter') UI.aufFilter = e.target.value;
   if (k === 'zeitRaum') { UI.zeitRaum = Number(e.target.value); UI.zeitTag = null; }
   if (k === 'importFile') { const file = e.target.files[0]; if (file) file.text().then(t => { document.getElementById('f-json').value = t; toast('Datei geladen, jetzt „Einspielen“ wählen'); }); return; }
