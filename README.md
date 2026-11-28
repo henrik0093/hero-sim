@@ -16,6 +16,6 @@ Erlös in Werkstatt-Upgrades (Tank, Bohrkopf, Motor, Pumpe, Scheinwerfer) und Pf
 
 ## Ackerwerk (`ackerwerk/`)
 
-Klickbarer Prototyp einer Agrar-Betriebssoftware (Schlagkartei mit Karte, Lohnunternehmer-Aufträge, Zeiterfassung/Stempeluhr,
-Maschinen mit Wartungsintervallen, Lager, N-Düngebedarfsermittlung, Rechnungen, Fahrer-App).
+Klickbarer Prototyp einer Agrar-Betriebssoftware (Plantafel, Kunden, Auswertung, Schlagkartei mit Karte, Lohnunternehmer-Aufträge, Zeiterfassung/Stempeluhr,
+Maschinen mit Wartung und Tankbuch, Lager mit Inventur, N-Düngebedarfsermittlung, Rechnungen mit Storno, CSV-Exporte, Fahrer-App, Datensicherung).
 Eine einzige HTML-Datei ohne Server und ohne Build: Daten im `localStorage`, Beispieldaten lassen sich zurücksetzen.
