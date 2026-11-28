@@ -1103,7 +1103,7 @@ function showExport(title, text, filename, mime='text/csv'){
   exportPayload = {text, filename, mime};
   const hint = mime === 'text/csv' ? `${text.split('\n').length-1} Datensätze · Semikolon-getrennt, öffnet direkt in Excel` : 'Komplette Datensicherung aller Bereiche';
   openModal(title, `<p class="hint" style="margin-bottom:8px">${hint}</p><textarea id="exp" readonly aria-label="Exportinhalt" style="width:100%;height:240px;font:12px/1.4 var(--font-m);border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg)">${esc(text)}</textarea>`, null,
-    {wide:true, footer:`<button type="button" class="btn" data-act="closeModal" style="margin-right:auto">Schließen</button><button type="button" class="btn" data-act="downloadExport">Herunterladen</button><button type="button" class="btn pri" data-act="copyExport">Kopieren</button>`});
+    {wide:true, footer:`<button type="button" class="btn" data-act="closeModal" style="margin-right:auto">Schließen</button>${window.top === window ? '<button type="button" class="btn" data-act="downloadExport">Herunterladen</button>' : ''}<button type="button" class="btn pri" data-act="copyExport">Kopieren</button>`});
 }
 function emptyState(title, text, act, btn){
   return `<div class="head"><div><h1>${title}</h1></div></div><div class="panel" style="text-align:center;padding:40px 18px"><p class="muted">${text}</p><button class="btn pri" data-act="${act}">${btn}</button></div>`;
