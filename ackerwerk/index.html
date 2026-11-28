@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<title>Ackerwerk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Arbeitsplatz-Software. Feste Navigationsleiste links (am Handy oben als Leiste), Arbeitsfläche rechts.
+   Farbwelt: Ackerboden, Fichtengrün als Akzent, Rapsgelb als Zweitfarbe, Kulturen mit eigenen Feldfarben. */
+:root{
+  --bg:#f1f3ec; --surface:#ffffff; --surface-2:#e7ebe0; --fg:#1b241c; --muted:#5a6758; --line:#d3dacb;
+  --accent:#2c6a3a; --accent-fg:#ffffff; --accent-soft:#dcebd9; --rape:#c9951a; --rape-soft:#f6e8c4;
+  --ok:#2a7a4c; --ok-soft:#d8eedf; --warn:#a86d10; --warn-soft:#f7e6c6; --crit:#b0382d; --crit-soft:#f7dad5;
+  --map-bg:#e4dcc8; --road:#c4b796; --water:#7fb2c9;
+  --c-ww:#d8b44a; --c-wr:#e7d24a; --c-wg:#c99d5c; --c-zr:#8fae6b; --c-sm:#b6c46a; --c-gl:#6ea765;
+  --nav:#1e3524; --nav-fg:#dfe9dc; --nav-muted:#93a991; --nav-active:#2f5a39;
+  --font-d:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-b:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-m:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:8px; --shadow:0 1px 2px rgba(20,40,20,.06),0 4px 14px rgba(20,40,20,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111611; --surface:#192019; --surface-2:#222b21; --fg:#e4eae0; --muted:#98a594; --line:#2e382d;
+  --accent:#72c27f; --accent-fg:#0c1a0f; --accent-soft:#213a26; --rape:#e6b843; --rape-soft:#3b3218;
+  --ok:#5fc28c; --ok-soft:#1c3527; --warn:#e3a84d; --warn-soft:#3a2d16; --crit:#ec7468; --crit-soft:#3d1f1c;
+  --map-bg:#2a2a21; --road:#4a4635; --water:#3d6e85;
+  --c-ww:#a98a33; --c-wr:#b4a238; --c-wg:#9b7845; --c-zr:#62804a; --c-sm:#87924a; --c-gl:#4c7c46;
+  --nav:#0c120c; --nav-fg:#dfe9dc; --nav-muted:#7f937d; --nav-active:#1f3a25;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111611; --surface:#192019; --surface-2:#222b21; --fg:#e4eae0; --muted:#98a594; --line:#2e382d;
+  --accent:#72c27f; --accent-fg:#0c1a0f; --accent-soft:#213a26; --rape:#e6b843; --rape-soft:#3b3218;
+  --ok:#5fc28c; --ok-soft:#1c3527; --warn:#e3a84d; --warn-soft:#3a2d16; --crit:#ec7468; --crit-soft:#3d1f1c;
+  --map-bg:#2a2a21; --road:#4a4635; --water:#3d6e85;
+  --c-ww:#a98a33; --c-wr:#b4a238; --c-wg:#9b7845; --c-zr:#62804a; --c-sm:#87924a; --c-gl:#4c7c46;
+  --nav:#0c120c; --nav-fg:#dfe9dc; --nav-muted:#7f937d; --nav-active:#1f3a25;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-b);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-d);font-weight:700;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:.005em}
+h1{font-size:1.85rem} h2{font-size:1.25rem} h3{font-size:1.05rem;font-weight:600}
+.num,td.n,.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums;font-size:.92em}
+.muted{color:var(--muted)}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.nav{background:var(--nav);color:var(--nav-fg);display:flex;flex-direction:column;gap:4px;padding:18px 12px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand svg{flex:none}
+.brand b{font-family:var(--font-d);font-size:1.4rem;letter-spacing:.02em}
+.brand small{display:block;color:var(--nav-muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-top:-2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--nav-fg);text-decoration:none;font-weight:500;white-space:nowrap}
+.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;opacity:.85}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.on{background:var(--nav-active);color:#fff}
+.nav a .badge{margin-left:auto;background:var(--rape);color:#231b02;font-size:.7rem;font-weight:700;border-radius:10px;padding:0 7px}
+.nav .sep{height:1px;background:rgba(255,255,255,.08);margin:8px 6px}
+.nav .foot{margin-top:auto;padding:12px 8px 0;font-size:.78rem;color:var(--nav-muted);display:grid;gap:8px}
+.nav .foot button{background:none;border:1px solid rgba(255,255,255,.15);color:var(--nav-fg);border-radius:6px;padding:6px 8px;cursor:pointer;text-align:left}
+.nav .foot button:hover{background:rgba(255,255,255,.06)}
+
+.main{min-width:0;padding-block:24px 48px;padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:20px}
+.head p{margin:4px 0 0;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+a.btn{text-decoration:none;color:var(--fg)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--crit)}
+
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.panel>h2,.panel>.ph{margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-family:var(--font-d);font-size:2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:1rem;color:var(--muted);font-weight:600;margin-left:3px}
+.kpi .s{font-size:.85rem;color:var(--muted)}
+
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:600;white-space:nowrap;background:var(--surface-2);color:var(--fg)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.crit{background:var(--crit-soft);color:var(--crit)} .chip.acc{background:var(--accent-soft);color:var(--accent)} .chip.rape{background:var(--rape-soft);color:var(--warn)}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)} tr.sel td{background:var(--accent-soft)}
+tbody tr:last-child td{border-bottom:none}
+
+.list{display:grid;gap:0}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:none}
+.li .grow{flex:1;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.crit{background:var(--crit)} .dot.acc{background:var(--accent)}
+
+.bar{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar.warn>span{background:var(--warn)} .bar.crit>span{background:var(--crit)}
+
+/* Karte */
+.map{width:100%;height:auto;display:block;border-radius:6px;background:var(--map-bg)}
+.map .f{stroke:rgba(40,30,10,.45);stroke-width:1.2;cursor:pointer;transition:filter .15s}
+.map .f:hover{filter:brightness(1.08)}
+.map .f.on{stroke:var(--fg);stroke-width:3}
+.map text{font-family:var(--font-d);font-weight:600;font-size:10.5px;fill:#1f2410;pointer-events:none}
+.map text.ha{font-family:var(--font-m);font-weight:400;font-size:8.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:10px}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-2);border-radius:var(--r);padding:10px;min-height:200px;display:flex;flex-direction:column;gap:10px}
+.col h3{display:flex;justify-content:space-between;padding:2px 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:10px 12px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.card .t{font-weight:700}
+.card .meta{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:.84rem}
+.card .meta span:nth-child(odd){color:var(--muted)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+
+/* Stempeluhr */
+.clock{display:grid;gap:10px}
+.clock .tm{font-family:var(--font-m);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.clock.run{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--crit);display:inline-block;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none}.map .f{transition:none}}
+
+/* Formular / Modal */
+.overlay{position:fixed;inset:0;background:rgba(10,18,10,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;z-index:50;overflow-y:auto}
+.modal{background:var(--surface);border-radius:10px;width:min(560px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--line)}
+.modal.wide{width:min(760px,100%)}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal .body{padding:16px 18px}
+.modal footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.x{background:none;border:none;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--muted);padding:2px 6px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.fld{display:grid;gap:4px;min-width:0}
+.fld label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--bg)}
+.fld input:focus,.fld select:focus{border-color:var(--accent);outline:none}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.callout{background:var(--accent-soft);border-radius:6px;padding:10px 12px;font-size:.9rem}
+
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:600;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+
+/* Rechnung */
+.paper{background:#fffef9;color:#1d1d1a;border:1px solid #ddd8c6;border-radius:4px;padding:28px 30px;font-size:.88rem}
+.paper h2{color:#1d1d1a;font-size:1.5rem}
+.paper table{font-size:.86rem} .paper th{color:#6b6754;border-color:#ddd8c6} .paper td{border-color:#ece7d6}
+.paper .tot{margin-left:auto;width:min(280px,100%);display:grid;grid-template-columns:1fr auto;gap:3px 16px;margin-top:12px}
+.paper .tot b{font-size:1.05rem}
+.paper .sender{font-size:.72rem;color:#6b6754;border-bottom:1px solid #ddd8c6;padding-bottom:3px;margin-bottom:6px}
+
+/* Fahrer-App */
+.phone-stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{width:100%;max-width:380px;border:10px solid #161a16;border-radius:38px;background:var(--bg);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.25);margin-inline:auto}
+.phone .bar-top{height:26px;background:var(--nav);display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:.72rem;color:var(--nav-fg);font-family:var(--font-m)}
+.phone .ahead{background:var(--nav);color:var(--nav-fg);padding:8px 16px 14px}
+.phone .ahead h2{color:#fff;font-size:1.3rem}
+.phone .ahead select{background:var(--nav-active);color:#fff;border:none;border-radius:6px;padding:5px 8px;margin-top:6px;width:100%}
+.phone .ascroll{padding:12px;display:grid;gap:10px;height:560px;overflow-y:auto;align-content:start}
+.job{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.job .big{width:100%;justify-content:center;padding:12px;font-size:1rem;border-radius:10px}
+.job.active{border:2px solid var(--accent)}
+
+@media (max-width: 1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.phone-stage{grid-template-columns:minmax(0,1fr)}}
+@media (max-width: 820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .nav{position:sticky;top:env(safe-area-inset-top, 0px);height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));z-index:20;gap:2px}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:21;background:var(--nav)}
+  .brand{padding:0 10px 0 0}.brand small,.nav .sep,.nav .foot{display:none}
+  .nav a{padding:6px 9px}.nav a span.t{font-size:.88rem}
+  .main{padding-block:18px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+  .g3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 520px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.kpi .v{font-size:1.6rem}h1{font-size:1.5rem}.paper{padding:18px 16px}}
+</style>
+
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   Ackerwerk – klickbarer Prototyp einer Agrar-Betriebssoftware
+   Alles läuft im Browser: Daten im localStorage, keine Server.
+   ========================================================= */
+const KEY = 'ackerwerk-v1';
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return iso(d); };
+const TODAY = day(0);
+const fmtD = s => { if(!s) return '–'; const [y,m,d] = s.split('-'); return `${d}.${m}.${y}`; };
+const fmtDs = s => { const [y,m,d] = s.split('-'); return `${d}.${m}.`; };
+const num = (v,dec=1) => Number(v||0).toLocaleString('de-DE',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const eur = v => Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Math.random().toString(36).slice(2,8);
+const sum = (a,f) => a.reduce((s,x) => s + (typeof f === 'function' ? f(x) : x[f]), 0);
+const byId = (arr,id) => arr.find(x => x.id === id);
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+
+/* ---------- Fachliche Stammdaten ---------- */
+const KULTUREN = {
+  'Winterweizen': {c:'--c-ww', bedarf:230, ertrag:80, schritt:10, einheit:'dt/ha'},
+  'Winterraps':   {c:'--c-wr', bedarf:200, ertrag:40, schritt:5,  einheit:'dt/ha'},
+  'Wintergerste': {c:'--c-wg', bedarf:180, ertrag:70, schritt:10, einheit:'dt/ha'},
+  'Zuckerrüben':  {c:'--c-zr', bedarf:170, ertrag:650,schritt:100,einheit:'dt/ha'},
+  'Silomais':     {c:'--c-sm', bedarf:200, ertrag:450,schritt:50, einheit:'dt FM/ha'},
+  'Grünland':     {c:'--c-gl', bedarf:220, ertrag:90, schritt:10, einheit:'dt TM/ha'},
+};
+const VORFRUCHT_ABZUG = {'Winterraps':10,'Zuckerrüben':10,'Ackerbohnen':20,'Erbsen':20,'Kleegras':20};
+const MASSNAHMEN = ['Bodenbearbeitung','Aussaat','Düngung','Pflanzenschutz','Ernte','Kalkung','Sonstiges'];
+const TAETIGKEITEN = ['Pflügen','Grubbern','Aussaat','Düngerstreuen','Pflanzenschutz','Rübenroden','Mulchen','Kalk streuen','Transport','Werkstatt','Hofarbeit'];
+const STATUS = [
+  {k:'geplant', t:'Geplant'}, {k:'arbeit', t:'In Arbeit'}, {k:'erledigt', t:'Erledigt'}, {k:'abgerechnet', t:'Abgerechnet'}
+];
+
+/* ---------- Beispieldaten (relativ zum heutigen Datum) ---------- */
+function seed(){
+  return {
+    firma:{name:'Ackerwerk Musterbetrieb', inhaber:'Lena Hoffmann', strasse:'Feldweg 12', ort:'34567 Lindenau', ust:'DE 123 456 789', iban:'DE00 0000 0000 0000 0000 00'},
+    personal:[
+      {id:'p1', name:'Jonas Brandt', rolle:'Fahrer', lohn:21.5},
+      {id:'p2', name:'Mara Feldhaus', rolle:'Fahrerin', lohn:21.5},
+      {id:'p3', name:'Tobias Kern', rolle:'Werkstatt', lohn:23},
+      {id:'p4', name:'Lena Hoffmann', rolle:'Betriebsleitung', lohn:0},
+    ],
+    kunden:[
+      {id:'k0', name:'Eigenbetrieb', ort:'Lindenau', eigen:true},
+      {id:'k1', name:'Hof Wiesengrund GbR', ort:'Lindenau-Nord', strasse:'Am Anger 3'},
+      {id:'k2', name:'Agrargenossenschaft Hollerbach eG', ort:'Hollerbach', strasse:'Gutshof 1'},
+      {id:'k3', name:'Biohof Am Bach', ort:'Talheim', strasse:'Bachstraße 8'},
+    ],
+    schlaege:[
+      {id:'s1', name:'Lange Breite', ha:18.4, kultur:'Winterweizen', vorfrucht:'Winterraps', boden:'sL', ap:62, humus:2.1, pts:'18,18 168,12 174,96 24,102'},
+      {id:'s2', name:'Mühlenacker', ha:12.7, kultur:'Winterraps', vorfrucht:'Wintergerste', boden:'L', ap:70, humus:2.4, pts:'180,14 300,20 294,92 178,96'},
+      {id:'s3', name:'Am Hohlweg', ha:9.3, kultur:'Wintergerste', vorfrucht:'Winterweizen', boden:'lS', ap:48, humus:1.8, pts:'308,22 386,32 380,112 302,98'},
+      {id:'s4', name:'Kirchstück', ha:22.1, kultur:'Zuckerrüben', vorfrucht:'Winterweizen', boden:'uL', ap:78, humus:2.6, pts:'24,110 172,104 178,180 30,192'},
+      {id:'s5', name:'Bruchwiese', ha:7.8, kultur:'Grünland', vorfrucht:'Grünland', boden:'T', ap:40, humus:5.2, pts:'186,104 294,100 290,150 190,156'},
+      {id:'s6', name:'Sandkoppel', ha:14.5, kultur:'Silomais', vorfrucht:'Silomais', boden:'S', ap:32, humus:1.5, pts:'302,106 382,120 376,204 296,192'},
+      {id:'s7', name:'Eichenfeld', ha:11.2, kultur:'Winterweizen', vorfrucht:'Zuckerrüben', boden:'L', ap:66, humus:2.2, pts:'36,200 182,190 288,162 292,200 288,244 42,248'},
+    ],
+    massnahmen:[
+      {id:uid('m'), datum:day(-92), schlag:'s1', art:'Bodenbearbeitung', mittel:'', menge:0, person:'p1', maschine:'m1', std:9.5, notiz:'Stoppelgrubber 10 cm'},
+      {id:uid('m'), datum:day(-62), schlag:'s1', art:'Aussaat', mittel:'l4', menge:160, person:'p1', maschine:'m7', std:8, notiz:'Sorte Kornmeister, 320 Kö/m²'},
+      {id:uid('m'), datum:day(-48), schlag:'s1', art:'Pflanzenschutz', mittel:'l5', menge:0.6, person:'p2', maschine:'m4', std:3.5, notiz:'Herbst-Herbizid, Ungräser'},
+      {id:uid('m'), datum:day(-95), schlag:'s2', art:'Düngung', mittel:'l3', menge:100, person:'p2', maschine:'m6', std:2, notiz:'Grunddüngung vor Saat'},
+      {id:uid('m'), datum:day(-90), schlag:'s2', art:'Aussaat', mittel:'', menge:0, person:'p1', maschine:'m7', std:6, notiz:'Raps Hybrid, 45 Kö/m²'},
+      {id:uid('m'), datum:day(-55), schlag:'s3', art:'Aussaat', mittel:'', menge:0, person:'p1', maschine:'m7', std:5, notiz:'Wintergerste mehrzeilig'},
+      {id:uid('m'), datum:day(-20), schlag:'s4', art:'Ernte', mittel:'', menge:0, person:'p2', maschine:'m2', std:14, notiz:'Rodung durch Lohnunternehmer, 712 dt/ha'},
+      {id:uid('m'), datum:day(-80), schlag:'s6', art:'Ernte', mittel:'', menge:0, person:'p1', maschine:'m1', std:11, notiz:'Silomais, 470 dt FM/ha'},
+      {id:uid('m'), datum:day(-58), schlag:'s7', art:'Aussaat', mittel:'l4', menge:170, person:'p2', maschine:'m7', std:6.5, notiz:'Spätsaat nach Rüben'},
+      {id:uid('m'), datum:day(-200), schlag:'s5', art:'Düngung', mittel:'l1', menge:150, person:'p2', maschine:'m6', std:2, notiz:'1. Schnitt'},
+    ],
+    maschinen:[
+      {id:'m1', name:'Schlepper T1', typ:'Traktor · 240 PS', kennz:'LI-AW 240', bh:6452, service:6500, kostenH:78, status:'bereit'},
+      {id:'m2', name:'Schlepper T2', typ:'Traktor · 150 PS', kennz:'LI-AW 150', bh:4128, service:4100, kostenH:58, status:'bereit'},
+      {id:'m3', name:'Rübenroder R1', typ:'Selbstfahrer · 6-reihig', kennz:'LI-AW 600', bh:3184, service:3400, kostenH:240, status:'bereit'},
+      {id:'m4', name:'Feldspritze 36 m', typ:'Anhängespritze · 4.200 l', kennz:'–', bh:986, service:1000, kostenH:42, status:'bereit'},
+      {id:'m6', name:'Düngerstreuer', typ:'Zweischeibenstreuer · 3.200 l', kennz:'–', bh:612, service:800, kostenH:18, status:'bereit'},
+      {id:'m7', name:'Drillkombination 6 m', typ:'Kreiselegge + Säschiene', kennz:'–', bh:1340, service:1500, kostenH:36, status:'bereit'},
+      {id:'m8', name:'Pflug 6-Schar', typ:'Volldrehpflug', kennz:'–', bh:2210, service:2400, kostenH:24, status:'bereit'},
+    ],
+    lager:[
+      {id:'l1', name:'Kalkammonsalpeter 27 % N', kat:'Dünger', bestand:18.5, einheit:'t', min:10, n:27, preis:420},
+      {id:'l2', name:'Harnstoff 46 % N', kat:'Dünger', bestand:6.2, einheit:'t', min:8, n:46, preis:510},
+      {id:'l3', name:'Diammonphosphat 18/46', kat:'Dünger', bestand:4.0, einheit:'t', min:3, n:18, preis:690},
+      {id:'l4', name:'Saatgut Winterweizen „Kornmeister“', kat:'Saatgut', bestand:0.9, einheit:'t', min:0.5, n:0, preis:780},
+      {id:'l5', name:'Herbizid (Flufenacet + Diflufenican)', kat:'Pflanzenschutz', bestand:42, einheit:'l', min:20, n:0, preis:38},
+      {id:'l6', name:'Fungizid (Prothioconazol)', kat:'Pflanzenschutz', bestand:15, einheit:'l', min:20, n:0, preis:52},
+      {id:'l7', name:'Diesel', kat:'Betriebsstoff', bestand:6800, einheit:'l', min:3000, n:0, preis:1.42},
+      {id:'l8', name:'Kohlensaurer Kalk 85 %', kat:'Dünger', bestand:24, einheit:'t', min:10, n:0, preis:38},
+    ],
+    bewegungen:[
+      {id:uid('b'), datum:day(-30), lager:'l1', menge:24, text:'Zugang Lieferung Landhandel'},
+      {id:uid('b'), datum:day(-62), lager:'l4', menge:-2.94, text:'Aussaat Lange Breite'},
+      {id:uid('b'), datum:day(-48), lager:'l5', menge:-11.04, text:'Pflanzenschutz Lange Breite'},
+      {id:uid('b'), datum:day(-6), lager:'l7', menge:-1200, text:'Betankung Hoftankstelle'},
+    ],
+    auftraege:[
+      {id:'a1', kunde:'k1', t:'Pflügen', ort:'Schlag „Hinterm Wald“', ha:14, datum:day(1), fahrer:'p1', maschine:'m1', preis:92, status:'geplant'},
+      {id:'a2', kunde:'k2', t:'Rübenroden', ort:'Schläge 12–14 Hollerbach', ha:32, datum:day(0), fahrer:'p2', maschine:'m3', preis:285, status:'arbeit', istHa:18},
+      {id:'a3', kunde:'k3', t:'Mulchen', ort:'Zwischenfrucht Talheim Süd', ha:9.5, datum:day(-3), fahrer:'p1', maschine:'m2', preis:52, status:'erledigt', istHa:9.5, std:6},
+      {id:'a4', kunde:'k1', t:'Kalk streuen', ort:'Wiesengrund, 3 Schläge', ha:21, datum:day(-5), fahrer:'p2', maschine:'m6', preis:16, status:'erledigt', istHa:21, std:5.5},
+      {id:'a5', kunde:'k2', t:'Grubbern', ort:'Hollerbach Ost', ha:25, datum:day(-14), fahrer:'p1', maschine:'m1', preis:46, status:'abgerechnet', istHa:25, std:10},
+      {id:'a6', kunde:'k0', t:'Pflanzenschutz', ort:'Am Hohlweg', ha:9.3, datum:day(2), fahrer:'p2', maschine:'m4', preis:0, status:'geplant', schlag:'s3'},
+      {id:'a7', kunde:'k3', t:'Pflügen', ort:'Talheim Nord', ha:6.5, datum:day(3), fahrer:'p1', maschine:'m8', preis:92, status:'geplant'},
+    ],
+    zeiten: seedZeiten(),
+    stempel:{},
+    rechnungen:[
+      {id:'r1', nr:'RE-2026-041', kunde:'k2', datum:day(-12), faellig:day(2), status:'offen',
+       pos:[{text:'Grubbern, Hollerbach Ost ('+fmtD(day(-14))+')', menge:25, einheit:'ha', preis:46}]},
+      {id:'r0', nr:'RE-2026-038', kunde:'k1', datum:day(-34), faellig:day(-20), status:'bezahlt',
+       pos:[{text:'Mähdrusch Winterweizen', menge:38, einheit:'ha', preis:145},{text:'Strohballen pressen', menge:410, einheit:'Stk', preis:4.2}]},
+    ],
+    duengeplaene:{},
+    reNr:42,
+  };
+}
+function seedZeiten(){
+  const z = [];
+  const plan = [
+    ['p1',-6,'06:30','16:15',45,'Grubbern'],['p2',-6,'07:00','15:30',30,'Rübenroden'],['p3',-6,'07:30','16:00',30,'Werkstatt'],
+    ['p1',-5,'06:45','17:00',45,'Transport'],['p2',-5,'06:30','14:30',30,'Kalk streuen'],['p3',-5,'07:30','16:00',30,'Werkstatt'],
+    ['p1',-4,'07:00','15:00',30,'Hofarbeit'],['p2',-4,'06:30','17:30',45,'Rübenroden'],['p3',-4,'07:30','12:00',0,'Werkstatt'],
+    ['p1',-3,'06:30','14:00',30,'Mulchen'],['p2',-3,'06:30','18:00',45,'Rübenroden'],['p3',-3,'07:30','16:00',30,'Werkstatt'],
+    ['p1',-2,'07:00','12:30',0,'Hofarbeit'],['p2',-2,'07:00','13:00',0,'Rübenroden'],
+    ['p1',-1,'06:30','16:30',45,'Transport'],['p2',-1,'06:30','17:00',45,'Rübenroden'],['p3',-1,'07:30','16:00',30,'Werkstatt'],
+  ];
+  for (const [p,d,s,e,pa,t] of plan) z.push({id:uid('z'), person:p, datum:day(d), start:s, ende:e, pause:pa, t});
+  return z;
+}
+
+/* ---------- Zustand ---------- */
+let S;
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return; } } catch(e){}
+  S = seed();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function commit(msg){ save(); render(); if (msg) toast(msg); }
+load();
+
+const UI = { schlag:'s1', zeitPerson:'alle', fahrer:'p2', dueSchlag:'s1', lagerKat:'alle' };
+
+/* ---------- Hilfsrechnungen ---------- */
+const minutes = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const dur = z => Math.max(0, (minutes(z.ende) - minutes(z.start) - (Number(z.pause)||0)) / 60);
+const pname = id => byId(S.personal,id)?.name ?? '–';
+const kname = id => byId(S.kunden,id)?.name ?? '–';
+const mname = id => byId(S.maschinen,id)?.name ?? '–';
+const schlag = id => byId(S.schlaege,id);
+const kulturColor = k => `var(${KULTUREN[k]?.c || '--c-ww'})`;
+const reBetrag = r => { const netto = sum(r.pos, p => p.menge * p.preis); return {netto, mwst: netto*0.19, brutto: netto*1.19}; };
+const auftragBetrag = a => (a.istHa ?? a.ha) * a.preis;
+function serviceState(m){ const rest = m.service - m.bh; return rest <= 0 ? 'crit' : rest <= 60 ? 'warn' : 'ok'; }
+function lagerState(l){ return l.bestand < l.min ? (l.bestand < l.min*0.6 ? 'crit' : 'warn') : 'ok'; }
+function aufwandEinheit(l){ return l.einheit === 't' ? 'kg/ha' : 'l/ha'; }
+function verbrauch(l, menge, ha){ return l.einheit === 't' ? menge*ha/1000 : menge*ha; }
+function nAusgebracht(sid){
+  return sum(S.massnahmen.filter(m => m.schlag === sid && m.art === 'Düngung' && m.mittel && m.datum >= saisonStart()), m => {
+    const l = byId(S.lager, m.mittel); return l ? m.menge * l.n / 100 : 0; });
+}
+function saisonStart(){ const d = new Date(); const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear()-1; return `${y}-08-01`; }
+function dbe(sid, inp){
+  const s = schlag(sid); const k = KULTUREN[s.kultur];
+  const ertrag = Number(inp.ertrag ?? k.ertrag);
+  const diff = Math.round((ertrag - k.ertrag) / k.schritt) * 10;
+  const ertragKorr = Math.max(-40, Math.min(40, diff));
+  const nmin = Number(inp.nmin ?? 0);
+  const humus = s.humus > 4 ? 20 : 0;
+  const vf = VORFRUCHT_ABZUG[s.vorfrucht] || 0;
+  const org = Math.round(Number(inp.org ?? 0) * 0.1);
+  const bedarf = Math.max(0, k.bedarf + ertragKorr - nmin - humus - vf - org);
+  return {k, ertrag, ertragKorr, nmin, humus, vf, org, bedarf, gesamt: bedarf * s.ha};
+}
+
+/* ---------- Icons ---------- */
+const I = {
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  tractor:'<svg viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18" cy="17" r="3"/><path d="M4 12V6h6l2 6h6l1 3"/><path d="M10 6v6"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/></svg>',
+  euro:'<svg viewBox="0 0 24 24"><path d="M18 6a7 7 0 1 0 0 12"/><path d="M4 10h10M4 14h10"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+};
+const NAV = [
+  {k:'uebersicht', t:'Übersicht', i:'home'},
+  {k:'schlaege', t:'Schlagkartei', i:'map'},
+  {k:'auftraege', t:'Aufträge', i:'list'},
+  {k:'zeiten', t:'Zeiterfassung', i:'clock'},
+  {k:'maschinen', t:'Maschinen', i:'tractor'},
+  {k:'lager', t:'Lager', i:'box'},
+  {k:'duengung', t:'Düngeplanung', i:'leaf'},
+  {k:'rechnungen', t:'Rechnungen', i:'euro'},
+  {sep:true},
+  {k:'fahrer', t:'Fahrer-App', i:'phone'},
+];
+
+function renderNav(v){
+  const offen = S.auftraege.filter(a => a.status === 'geplant' || a.status === 'arbeit').length;
+  const abr = S.auftraege.filter(a => a.status === 'erledigt' && a.kunde !== 'k0').length;
+  const badge = {auftraege: offen, rechnungen: abr || ''};
+  document.getElementById('nav').innerHTML = `
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2f5a39"/><path d="M4 24c6-3 18-3 24 0M4 19c6-3 18-3 24 0M4 14c6-3 18-3 24 0" stroke="#e6b843" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Ackerwerk</b><small>Betriebsführung</small></div>
+    </div>
+    ${NAV.map(n => n.sep ? '<div class="sep"></div>' :
+      `<a href="#${n.k}" class="${v===n.k?'on':''}" ${v===n.k?'aria-current="page"':''}>${I[n.i]}<span class="t">${n.t}</span>${badge[n.k] ? `<span class="badge">${badge[n.k]}</span>` : ''}</a>`).join('')}
+    <div class="foot">
+      <span>Prototyp · Daten liegen nur in diesem Browser</span>
+      <button data-act="reset">Beispieldaten zurücksetzen</button>
+    </div>`;
+}
+
+/* ---------- Ansichten ---------- */
+function vUebersicht(){
+  const ha = sum(S.schlaege,'ha');
+  const offen = S.auftraege.filter(a => a.status === 'geplant' || a.status === 'arbeit');
+  const wk = day(-6);
+  const stdWoche = sum(S.zeiten.filter(z => z.datum >= wk), dur);
+  const offRe = S.rechnungen.filter(r => r.status === 'offen');
+  const abrechenbar = S.auftraege.filter(a => a.status === 'erledigt' && a.kunde !== 'k0');
+
+  const hints = [];
+  for (const m of S.maschinen){ const st = serviceState(m); if (st !== 'ok') hints.push({st, t:`${m.name}: Wartung ${st==='crit' ? 'überfällig' : 'bald fällig'}`, s:`${num(m.bh,0)} von ${num(m.service,0)} Bh`, go:'maschinen'}); }
+  for (const l of S.lager){ const st = lagerState(l); if (st !== 'ok') hints.push({st, t:`${l.name} unter Mindestbestand`, s:`${num(l.bestand, l.einheit==='l'?0:1)} ${l.einheit} von mind. ${num(l.min, l.einheit==='l'?0:1)} ${l.einheit}`, go:'lager'}); }
+  for (const r of offRe){ if (r.faellig < TODAY) hints.push({st:'crit', t:`${r.nr} überfällig`, s:`${kname(r.kunde)} · ${eur(reBetrag(r).brutto)}`, go:'rechnungen'}); }
+  if (abrechenbar.length) hints.push({st:'acc', t:`${abrechenbar.length} erledigte Aufträge noch nicht abgerechnet`, s: eur(sum(abrechenbar, auftragBetrag)) + ' netto', go:'auftraege'});
+  const running = Object.entries(S.stempel);
+  for (const [p, st] of running) hints.push({st:'acc', t:`${pname(p)} ist eingestempelt`, s:`seit ${hm(new Date(st.start))} · ${st.t}`, go:'zeiten'});
+
+  const heute = S.auftraege.filter(a => a.status === 'arbeit' || (a.status === 'geplant' && a.datum <= day(2))).sort((a,b) => a.datum.localeCompare(b.datum));
+
+  // Stunden je Tag (7 Tage)
+  const days = [...Array(7)].map((_,i) => day(i-6));
+  const perDay = days.map(d => ({d, h: sum(S.zeiten.filter(z => z.datum === d), dur)}));
+  const maxH = Math.max(30, ...perDay.map(x => x.h));
+  const W = 420, H = 170, pl = 28, pb = 22, pt = 10, bw = (W-pl-10)/7;
+  const ticks = [0,10,20,30].filter(t => t <= maxH);
+  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Arbeitsstunden je Tag">
+    ${ticks.map(t => { const y = H-pb-(t/maxH)*(H-pb-pt); return `<line x1="${pl}" x2="${W-6}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${t}</text>`; }).join('')}
+    ${perDay.map((x,i) => { const h = (x.h/maxH)*(H-pb-pt); const xx = pl + i*bw + bw*0.18; const isT = x.d === TODAY;
+      const wd = WD[new Date(x.d+'T12:00').getDay()];
+      return `<rect x="${xx}" y="${H-pb-h}" width="${bw*0.64}" height="${Math.max(h,0)}" rx="3" fill="${isT ? 'var(--rape)' : 'var(--accent)'}" opacity="${isT?1:.85}"/>
+      ${x.h ? `<text x="${xx+bw*0.32}" y="${H-pb-h-4}" text-anchor="middle" font-size="9.5" fill="var(--fg)" font-family="IBM Plex Mono, monospace">${num(x.h,1)}</text>` : ''}
+      <text x="${xx+bw*0.32}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${wd} ${fmtDs(x.d)}</text>`; }).join('')}
+  </svg>`;
+
+  const letzte = [...S.massnahmen].sort((a,b) => b.datum.localeCompare(a.datum)).slice(0,5);
+  const tageszeit = new Date().getHours() < 11 ? 'Guten Morgen' : new Date().getHours() < 18 ? 'Guten Tag' : 'Guten Abend';
+
+  return `
+  <div class="head"><div><span class="label">${WD[new Date().getDay()]}, ${fmtD(TODAY)}</span><h1>${tageszeit}, ${esc(S.firma.inhaber.split(' ')[0])}</h1><p>${esc(S.firma.name)} · ${num(ha,1)} ha bewirtschaftet · ${S.kunden.length-1} Lohnkunden</p></div>
+    <div class="row"><button class="btn" data-act="newMassnahme">+ Maßnahme</button><button class="btn pri" data-act="newAuftrag">+ Auftrag</button></div></div>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="panel kpi"><span class="label">Eigene Fläche</span><span class="v">${num(ha,1)}<small>ha</small></span><span class="s">${S.schlaege.length} Schläge, ${Object.keys(KULTUREN).filter(k => S.schlaege.some(s => s.kultur===k)).length} Kulturen</span></div>
+    <div class="panel kpi"><span class="label">Offene Aufträge</span><span class="v">${offen.length}</span><span class="s">${num(sum(offen, a => a.ha - (a.istHa||0)),1)} ha Restfläche</span></div>
+    <div class="panel kpi"><span class="label">Stunden 7 Tage</span><span class="v">${num(stdWoche,1)}<small>h</small></span><span class="s">${S.personal.length-1} Mitarbeitende im Feld</span></div>
+    <div class="panel kpi"><span class="label">Offene Rechnungen</span><span class="v">${eur(sum(offRe, r => reBetrag(r).brutto)).replace(/,\d\d/,'')}</span><span class="s">${offRe.length} Rechnung${offRe.length===1?'':'en'}, brutto</span></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="grid" style="align-content:start">
+      <div class="panel"><div class="ph"><h2>Einsatzplan</h2><a class="btn sm ghost" href="#auftraege">Alle Aufträge →</a></div>
+        ${heute.length ? `<div class="tbl-wrap"><table><thead><tr><th>Datum</th><th>Arbeit</th><th>Kunde</th><th>Fahrer · Maschine</th><th class="n">Fortschritt</th></tr></thead><tbody>
+        ${heute.map(a => { const p = Math.round(((a.istHa||0)/a.ha)*100); return `<tr class="click" data-act="openAuftrag" data-id="${a.id}">
+          <td class="mono">${a.datum===TODAY ? '<b>heute</b>' : fmtDs(a.datum)}</td><td><b>${esc(a.t)}</b><br><span class="muted">${esc(a.ort)}</span></td>
+          <td>${esc(kname(a.kunde))}</td><td>${esc(pname(a.fahrer))}<br><span class="muted">${esc(mname(a.maschine))}</span></td>
+          <td class="n">${a.status==='arbeit' ? `<span class="chip acc"><span class="pulse" style="background:var(--accent)"></span>${p} %</span>` : `<span class="chip">geplant</span>`}<br><span class="muted mono">${num(a.istHa||0,1)} / ${num(a.ha,1)} ha</span></td></tr>`; }).join('')}
+        </tbody></table></div>` : '<p class="muted">Keine Aufträge in den nächsten Tagen.</p>'}
+      </div>
+      <div class="panel"><div class="ph"><h2>Arbeitsstunden der letzten 7 Tage</h2><span class="muted" style="font-size:.85rem">alle Mitarbeitenden</span></div>${chart}</div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="panel"><h2>Hinweise</h2>
+        <div class="list">${hints.length ? hints.map(h => `<a class="li" href="#${h.go}" style="color:inherit;text-decoration:none"><span class="dot ${h.st}"></span><div class="grow"><b>${esc(h.t)}</b><div class="muted" style="font-size:.86rem">${esc(h.s)}</div></div></a>`).join('') : '<p class="muted">Alles im grünen Bereich.</p>'}</div>
+      </div>
+      <div class="panel"><div class="ph"><h2>Letzte Maßnahmen</h2><a class="btn sm ghost" href="#schlaege">Schlagkartei →</a></div>
+        <div class="list">${letzte.map(m => { const s = schlag(m.schlag); return `<div class="li"><span class="sw" style="background:${kulturColor(s.kultur)};margin-top:5px"></span><div class="grow"><b>${esc(m.art)}</b> · ${esc(s.name)}<div class="muted" style="font-size:.86rem">${fmtD(m.datum)} · ${esc(pname(m.person))}${m.notiz ? ' · '+esc(m.notiz) : ''}</div></div></div>`; }).join('')}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function mapSvg(sel, onAct='selSchlag'){
+  const crops = [...new Set(S.schlaege.map(s => s.kultur))];
+  const center = pts => { const p = pts.split(' ').map(x => x.split(',').map(Number)); return [sum(p, q => q[0])/p.length, sum(p, q => q[1])/p.length]; };
+  return `<svg class="map" viewBox="0 0 400 260" role="img" aria-label="Schlagkarte">
+    <defs><pattern id="rows" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,0,0,.08)" stroke-width="1.2"/></pattern></defs>
+    <path d="M0 103 C 90 100, 200 98, 400 114" stroke="var(--road)" stroke-width="6" fill="none"/>
+    <path d="M176 0 L 182 260" stroke="var(--road)" stroke-width="4" fill="none"/>
+    <path d="M186 160 C 230 150, 260 145, 300 98 S 340 40, 400 20" stroke="var(--water)" stroke-width="3" fill="none" opacity=".9"/>
+    ${S.schlaege.map(s => { const [cx,cy] = center(s.pts); return `
+      <polygon class="f ${s.id===sel?'on':''}" points="${s.pts}" fill="${kulturColor(s.kultur)}" data-act="${onAct}" data-id="${s.id}" tabindex="0" aria-label="${esc(s.name)}"><title>${esc(s.name)} · ${num(s.ha,1)} ha · ${esc(s.kultur)}</title></polygon>
+      <polygon points="${s.pts}" fill="url(#rows)" pointer-events="none"/>
+      <text x="${cx}" y="${cy-2}" text-anchor="middle">${esc(s.name)}</text>
+      <text class="ha" x="${cx}" y="${cy+10}" text-anchor="middle">${num(s.ha,1)} ha</text>`; }).join('')}
+    <g transform="translate(372,236)"><circle r="11" fill="var(--surface)" opacity=".85"/><path d="M0 -8 L4 4 L0 1 L-4 4Z" fill="var(--fg)"/><text y="-12" text-anchor="middle" style="font-size:8px">N</text></g>
+    <g transform="translate(14,250)"><rect width="60" height="3" fill="var(--fg)"/><rect width="30" height="3" fill="var(--surface)"/><text x="0" y="-3" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">0</text><text x="60" y="-3" text-anchor="end" style="font-size:7.5px;font-family:IBM Plex Mono,monospace;font-weight:400">200 m</text></g>
+  </svg>
+  <div class="legend">${crops.map(c => `<span><span class="sw" style="background:${kulturColor(c)}"></span> ${esc(c)} · ${num(sum(S.schlaege.filter(s => s.kultur===c),'ha'),1)} ha</span>`).join('')}</div>`;
+}
+
+function vSchlaege(){
+  const s = schlag(UI.schlag) || S.schlaege[0];
+  const ms = S.massnahmen.filter(m => m.schlag === s.id).sort((a,b) => b.datum.localeCompare(a.datum));
+  const plan = S.duengeplaene[s.id];
+  const nIst = nAusgebracht(s.id);
+  const pct = plan ? Math.min(100, nIst / Math.max(1, plan.bedarf) * 100) : 0;
+  return `
+  <div class="head"><div><h1>Schlagkartei</h1><p>${S.schlaege.length} Schläge · ${num(sum(S.schlaege,'ha'),1)} ha · Ernte ${new Date().getFullYear()+ (new Date().getMonth()>=7?1:0)}</p></div>
+    <div class="row"><button class="btn" data-act="newSchlag">+ Schlag anlegen</button><button class="btn pri" data-act="newMassnahme" data-schlag="${s.id}">+ Maßnahme erfassen</button></div></div>
+  <div class="grid g2">
+    <div class="grid" style="align-content:start">
+      <div class="panel">${mapSvg(s.id)}</div>
+      <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Schlag</th><th>Kultur</th><th>Vorfrucht</th><th>Boden</th><th class="n">Fläche</th><th class="n">Maßn.</th></tr></thead><tbody>
+        ${S.schlaege.map(x => `<tr class="click ${x.id===s.id?'sel':''}" data-act="selSchlag" data-id="${x.id}"><td><b>${esc(x.name)}</b></td><td><span class="sw" style="background:${kulturColor(x.kultur)}"></span> ${esc(x.kultur)}</td><td class="muted">${esc(x.vorfrucht)}</td><td class="mono">${esc(x.boden)} · ${x.ap}</td><td class="n">${num(x.ha,2)} ha</td><td class="n">${S.massnahmen.filter(m => m.schlag===x.id).length}</td></tr>`).join('')}
+        <tr><td colspan="4"><b>Summe</b></td><td class="n"><b>${num(sum(S.schlaege,'ha'),2)} ha</b></td><td class="n">${S.massnahmen.length}</td></tr>
+      </tbody></table></div></div>
+    </div>
+    <div class="panel" style="align-self:start">
+      <div class="ph"><div><span class="label">Schlag</span><h2 style="font-size:1.6rem">${esc(s.name)}</h2></div><span class="chip" style="background:${kulturColor(s.kultur)};color:#1f2410">${esc(s.kultur)}</span></div>
+      <div class="grid g3" style="gap:10px;margin-bottom:14px">
+        <div><span class="label">Fläche</span><div class="mono">${num(s.ha,2)} ha</div></div>
+        <div><span class="label">Bodenart · Ackerzahl</span><div class="mono">${esc(s.boden)} · ${s.ap}</div></div>
+        <div><span class="label">Humus</span><div class="mono">${num(s.humus,1)} %</div></div>
+        <div><span class="label">Vorfrucht</span><div>${esc(s.vorfrucht)}</div></div>
+        <div><span class="label">Maßnahmen</span><div class="mono">${ms.length}</div></div>
+        <div><span class="label">Arbeitszeit</span><div class="mono">${num(sum(ms,'std'),1)} h</div></div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="ph" style="margin-bottom:6px"><span class="label">Stickstoff Saison ${saisonStart().slice(0,4)}/${Number(saisonStart().slice(0,4))+1}</span>
+          <button class="btn sm" data-act="goDuengung" data-id="${s.id}">${plan ? 'Düngebedarf ändern' : 'Düngebedarf ermitteln'}</button></div>
+        ${plan ? `<div class="bar ${nIst > plan.bedarf ? 'crit':''}"><span style="width:${pct}%"></span></div>
+          <p class="hint" style="margin-top:4px"><span class="mono">${num(nIst,0)} von ${num(plan.bedarf,0)} kg N/ha</span> ausgebracht · noch <span class="mono">${num(Math.max(0,plan.bedarf-nIst),0)} kg N/ha</span> offen</p>`
+        : `<p class="hint">Noch keine Düngebedarfsermittlung für diesen Schlag. Ausgebracht: <span class="mono">${num(nIst,0)} kg N/ha</span></p>`}
+      </div>
+      <div class="ph"><h3>Maßnahmen</h3><button class="btn sm pri" data-act="newMassnahme" data-schlag="${s.id}">+ Erfassen</button></div>
+      <div class="list">${ms.length ? ms.map(m => { const l = byId(S.lager, m.mittel); return `<div class="li">
+        <span class="dot ${m.art==='Pflanzenschutz'?'warn':m.art==='Düngung'?'acc':'ok'}"></span>
+        <div class="grow"><div class="row" style="justify-content:space-between"><b>${esc(m.art)}</b><span class="mono muted">${fmtD(m.datum)}</span></div>
+        ${l ? `<div>${esc(l.name)} · <span class="mono">${num(m.menge, m.menge%1?1:0)} ${aufwandEinheit(l)}</span>${l.n && m.art==='Düngung' ? ` · <span class="mono">${num(m.menge*l.n/100,0)} kg N/ha</span>`:''}</div>` : ''}
+        <div class="muted" style="font-size:.86rem">${esc(pname(m.person))} · ${esc(mname(m.maschine))} · ${num(m.std,1)} h${m.notiz ? ' · '+esc(m.notiz) : ''}</div></div>
+        <button class="x" title="Maßnahme löschen" aria-label="Maßnahme löschen" data-act="delMassnahme" data-id="${m.id}" style="font-size:1rem">×</button></div>`; }).join('') : '<p class="muted">Noch keine Maßnahmen.</p>'}</div>
+    </div>
+  </div>`;
+}
+
+function vAuftraege(){
+  const sumCol = st => S.auftraege.filter(a => a.status === st.k);
+  return `
+  <div class="head"><div><h1>Aufträge</h1><p>Lohnarbeit und eigene Einsätze vom Plan bis zur Rechnung</p></div>
+    <div class="row"><button class="btn pri" data-act="newAuftrag">+ Neuer Auftrag</button></div></div>
+  <div class="kanban">
+    ${STATUS.map(st => { const list = sumCol(st).sort((a,b) => (st.k==='abgerechnet' ? b.datum.localeCompare(a.datum) : a.datum.localeCompare(b.datum)));
+      return `<div class="col"><h3><span>${st.t}</span><span class="muted mono">${list.length}</span></h3>
+      ${list.map(a => `<div class="card">
+        <div class="row" style="justify-content:space-between"><span class="t">${esc(a.t)}</span>${a.kunde==='k0' ? '<span class="chip acc">Eigen</span>' : `<span class="mono muted" style="font-size:.85rem">${eur(auftragBetrag(a))}</span>`}</div>
+        <div style="font-size:.9rem">${esc(kname(a.kunde))}<br><span class="muted">${esc(a.ort)}</span></div>
+        <div class="meta"><span>Datum</span><span class="mono">${a.datum===TODAY?'heute':fmtD(a.datum)}</span><span>Fläche</span><span class="mono">${a.istHa!=null && a.status!=='geplant' ? num(a.istHa,1)+' / ' : ''}${num(a.ha,1)} ha</span><span>Fahrer</span><span>${esc(pname(a.fahrer))}</span><span>Maschine</span><span>${esc(mname(a.maschine))}</span></div>
+        ${a.status==='arbeit' ? `<div class="bar"><span style="width:${Math.round((a.istHa||0)/a.ha*100)}%"></span></div>` : ''}
+        <div class="foot">
+          <button class="btn sm ghost" data-act="openAuftrag" data-id="${a.id}">Details</button>
+          ${a.status==='geplant' ? `<button class="btn sm pri" data-act="startAuftrag" data-id="${a.id}">Starten</button>` : ''}
+          ${a.status==='arbeit' ? `<button class="btn sm pri" data-act="finishAuftrag" data-id="${a.id}">Fertig melden</button>` : ''}
+          ${a.status==='erledigt' && a.kunde!=='k0' ? `<button class="btn sm pri" data-act="abrechnen" data-kunde="${a.kunde}">Abrechnen</button>` : ''}
+          ${a.status==='abgerechnet' && a.re ? `<button class="btn sm" data-act="openRe" data-id="${a.re}">Rechnung</button>` : ''}
+        </div></div>`).join('') || '<p class="muted" style="padding:4px">Keine Aufträge</p>'}
+      </div>`; }).join('')}
+  </div>`;
+}
+
+function vZeiten(){
+  const wk = day(-6);
+  const pers = S.personal.filter(p => p.rolle !== 'Betriebsleitung');
+  const list = S.zeiten.filter(z => z.datum >= day(-13) && (UI.zeitPerson === 'alle' || z.person === UI.zeitPerson)).sort((a,b) => (b.datum+b.start).localeCompare(a.datum+a.start));
+  return `
+  <div class="head"><div><h1>Zeiterfassung</h1><p>Stempeluhr fürs Team, Wochensummen und Lohnkosten</p></div>
+    <div class="row"><button class="btn" data-act="newZeit">+ Zeit nachtragen</button></div></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    ${pers.map(p => { const st = S.stempel[p.id]; const woche = sum(S.zeiten.filter(z => z.person===p.id && z.datum >= wk), dur);
+      return `<div class="panel clock ${st?'run':''}">
+        <div class="ph" style="margin:0"><div><b>${esc(p.name)}</b><div class="muted" style="font-size:.85rem">${esc(p.rolle)}</div></div>${st ? '<span class="chip acc"><span class="pulse" style="background:var(--accent)"></span> eingestempelt</span>' : '<span class="chip">ausgestempelt</span>'}</div>
+        ${st ? `<div class="tm" data-since="${st.start}">00:00:00</div><div class="muted" style="font-size:.88rem">${esc(st.t)} · seit ${hm(new Date(st.start))} Uhr</div>
+          <button class="btn pri" data-act="stopClock" data-id="${p.id}">Ausstempeln</button>`
+        : `<div class="fld"><label for="ct-${p.id}">Tätigkeit</label><select id="ct-${p.id}">${TAETIGKEITEN.map(t => `<option>${t}</option>`).join('')}</select></div>
+          <button class="btn pri" data-act="startClock" data-id="${p.id}">Einstempeln</button>`}
+        <div class="muted" style="font-size:.85rem">Letzte 7 Tage: <span class="mono">${num(woche,1)} h</span> · <span class="mono">${eur(woche*p.lohn)}</span></div>
+      </div>`; }).join('')}
+  </div>
+  <div class="panel">
+    <div class="ph"><h2>Buchungen der letzten 14 Tage</h2>
+      <div class="fld" style="grid-template-columns:auto auto;align-items:center;gap:8px"><label for="zp">Person</label><select id="zp" data-change="zeitPerson"><option value="alle">Alle</option>${pers.map(p => `<option value="${p.id}" ${UI.zeitPerson===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Datum</th><th>Person</th><th>Tätigkeit</th><th class="n">Von</th><th class="n">Bis</th><th class="n">Pause</th><th class="n">Dauer</th><th></th></tr></thead><tbody>
+      ${list.map(z => `<tr><td class="mono">${WD[new Date(z.datum+'T12:00').getDay()]} ${fmtD(z.datum)}</td><td>${esc(pname(z.person))}</td><td>${esc(z.t)}</td><td class="n">${z.start}</td><td class="n">${z.ende}</td><td class="n">${z.pause} min</td><td class="n"><b>${num(dur(z),2)} h</b></td><td class="n"><button class="x" style="font-size:1rem" aria-label="Buchung löschen" data-act="delZeit" data-id="${z.id}">×</button></td></tr>`).join('')}
+      <tr><td colspan="6"><b>Summe</b></td><td class="n"><b>${num(sum(list,dur),2)} h</b></td><td></td></tr>
+    </tbody></table></div>
+  </div>`;
+}
+
+function vMaschinen(){
+  return `
+  <div class="head"><div><h1>Maschinen</h1><p>Betriebsstunden, Wartungsintervalle und Maschinenkosten</p></div>
+    <div class="row"><button class="btn pri" data-act="newMaschine">+ Maschine</button></div></div>
+  <div class="grid g3">
+    ${S.maschinen.map(m => { const st = serviceState(m); const base = m.service - 500; const pct = Math.max(0, Math.min(100, (m.bh-base)/500*100));
+      const einsatz = S.auftraege.find(a => a.maschine===m.id && a.status==='arbeit');
+      return `<div class="panel" style="display:grid;gap:10px">
+        <div class="ph" style="margin:0"><div><b style="font-size:1.05rem">${esc(m.name)}</b><div class="muted" style="font-size:.85rem">${esc(m.typ)}${m.kennz!=='–' ? ' · '+esc(m.kennz) : ''}</div></div>
+          ${einsatz ? '<span class="chip acc">im Einsatz</span>' : st==='crit' ? '<span class="chip crit">Wartung fällig</span>' : st==='warn' ? '<span class="chip warn">Wartung bald</span>' : '<span class="chip ok">bereit</span>'}</div>
+        <div class="row" style="justify-content:space-between"><div><span class="label">Betriebsstunden</span><div class="mono" style="font-size:1.25rem">${num(m.bh,0)} h</div></div>
+          <div style="text-align:right"><span class="label">Kostensatz</span><div class="mono">${eur(m.kostenH)}/h</div></div></div>
+        <div><div class="bar ${st==='ok'?'':st}"><span style="width:${pct}%"></span></div>
+          <p class="hint" style="margin-top:4px">Nächste Wartung bei <span class="mono">${num(m.service,0)} h</span> · ${m.service-m.bh > 0 ? `noch <span class="mono">${num(m.service-m.bh,0)} h</span>` : `<b style="color:var(--crit)">${num(m.bh-m.service,0)} h überzogen</b>`}</p></div>
+        ${einsatz ? `<p class="hint">${esc(einsatz.t)} · ${esc(kname(einsatz.kunde))} · ${esc(pname(einsatz.fahrer))}</p>` : ''}
+        <div class="row"><button class="btn sm" data-act="bhBuchen" data-id="${m.id}">Stunden buchen</button><button class="btn sm" data-act="wartung" data-id="${m.id}">Wartung erledigt</button></div>
+      </div>`; }).join('')}
+  </div>`;
+}
+
+function vLager(){
+  const kats = ['alle', ...new Set(S.lager.map(l => l.kat))];
+  const list = S.lager.filter(l => UI.lagerKat === 'alle' || l.kat === UI.lagerKat);
+  const wert = sum(S.lager, l => l.bestand * l.preis);
+  const bew = [...S.bewegungen].sort((a,b) => b.datum.localeCompare(a.datum)).slice(0,12);
+  return `
+  <div class="head"><div><h1>Lager</h1><p>Bestände für Dünger, Saatgut, Pflanzenschutz und Betriebsstoffe · Lagerwert <span class="mono">${eur(wert)}</span></p></div>
+    <div class="row"><button class="btn pri" data-act="zugang">+ Zugang buchen</button></div></div>
+  <div class="row" style="margin-bottom:12px">${kats.map(k => `<button class="btn sm ${UI.lagerKat===k?'pri':''}" data-act="lagerKat" data-k="${esc(k)}">${k==='alle'?'Alle':esc(k)}</button>`).join('')}</div>
+  <div class="grid g2">
+    <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Artikel</th><th>Kategorie</th><th class="n">Bestand</th><th style="min-width:110px">Mindestbestand</th><th class="n">Wert</th></tr></thead><tbody>
+      ${list.map(l => { const st = lagerState(l); const dec = l.einheit==='l' ? 0 : 1; return `<tr>
+        <td><b>${esc(l.name)}</b>${l.n ? `<div class="muted" style="font-size:.82rem">${l.n} % N</div>`:''}</td><td>${esc(l.kat)}</td>
+        <td class="n"><b>${num(l.bestand,dec)} ${l.einheit}</b></td>
+        <td><div class="bar ${st==='ok'?'':st}"><span style="width:${Math.min(100,l.bestand/(l.min*2)*100)}%"></span></div><span class="muted mono" style="font-size:.8rem">min. ${num(l.min,dec)} ${l.einheit}</span>${st!=='ok' ? ` <span class="chip ${st}">nachbestellen</span>` : ''}</td>
+        <td class="n">${eur(l.bestand*l.preis)}</td></tr>`; }).join('')}
+    </tbody></table></div></div>
+    <div class="panel" style="align-self:start"><h2>Lagerbewegungen</h2>
+      <div class="list">${bew.map(b => { const l = byId(S.lager,b.lager); return `<div class="li"><span class="dot ${b.menge>0?'ok':'warn'}"></span><div class="grow"><b>${esc(l?.name)}</b><div class="muted" style="font-size:.86rem">${fmtD(b.datum)} · ${esc(b.text)}</div></div><span class="mono" style="color:${b.menge>0?'var(--ok)':'var(--fg)'}">${b.menge>0?'+':''}${num(b.menge, l?.einheit==='l'?0:2)} ${l?.einheit}</span></div>`; }).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function vDuengung(){
+  const s = schlag(UI.dueSchlag) || S.schlaege[0];
+  const saved = S.duengeplaene[s.id];
+  const inp = UI.dueInput && UI.dueInput.sid === s.id ? UI.dueInput : (saved || {ertrag: KULTUREN[s.kultur].ertrag, nmin: s.kultur.startsWith('Winter') ? 35 : 25, org: 0});
+  const r = dbe(s.id, inp);
+  const plans = S.schlaege.map(x => ({x, p: S.duengeplaene[x.id]}));
+  return `
+  <div class="head"><div><h1>Düngeplanung</h1><p>N-Düngebedarfsermittlung je Schlag nach dem Schema der Düngeverordnung (vereinfacht für den Prototyp)</p></div></div>
+  <div class="grid g2">
+    <div class="panel">
+      <form class="form" id="dueForm" data-form="due">
+        <div class="fld full"><label for="ds">Schlag</label><select id="ds" name="sid" data-change="dueSchlag">${S.schlaege.map(x => `<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)} · ${esc(x.kultur)} · ${num(x.ha,1)} ha</option>`).join('')}</select></div>
+        <div class="fld"><label for="de">Ertragsniveau (${KULTUREN[s.kultur].einheit})</label><input id="de" name="ertrag" type="number" step="1" value="${r.ertrag}" data-input="due"></div>
+        <div class="fld"><label for="dn">Nmin 0–90 cm (kg N/ha)</label><input id="dn" name="nmin" type="number" step="1" value="${r.nmin}" data-input="due"></div>
+        <div class="fld full"><label for="do">Organische Düngung im Vorjahr (kg N gesamt/ha)</label><input id="do" name="org" type="number" step="1" value="${inp.org}" data-input="due"></div>
+      </form>
+      <div class="tbl-wrap" style="margin-top:16px"><table><tbody>
+        <tr><td>N-Bedarfswert ${esc(s.kultur)} bei ${num(r.k.ertrag,0)} ${r.k.einheit}</td><td class="n">${num(r.k.bedarf,0)}</td></tr>
+        <tr><td>Zu-/Abschlag Ertragsdifferenz (${r.ertrag - r.k.ertrag >= 0 ? '+' : ''}${num(r.ertrag - r.k.ertrag,0)} ${r.k.einheit})</td><td class="n">${r.ertragKorr>=0?'+':''}${r.ertragKorr}</td></tr>
+        <tr><td>Abzug Nmin im Boden</td><td class="n">−${num(r.nmin,0)}</td></tr>
+        <tr><td>Abzug Humusgehalt (${num(s.humus,1)} %${s.humus>4?' > 4 %':''})</td><td class="n">−${r.humus}</td></tr>
+        <tr><td>Abzug Vorfrucht (${esc(s.vorfrucht)})</td><td class="n">−${r.vf}</td></tr>
+        <tr><td>Abzug org. Düngung Vorjahr (10 %)</td><td class="n">−${r.org}</td></tr>
+        <tr><td><b>N-Düngebedarf</b></td><td class="n"><b style="font-size:1.15rem">${num(r.bedarf,0)} kg N/ha</b></td></tr>
+        <tr><td class="muted">Für den ganzen Schlag (${num(s.ha,2)} ha)</td><td class="n muted">${num(r.gesamt,0)} kg N</td></tr>
+      </tbody></table></div>
+      <div class="callout" style="margin-top:12px">Entspricht etwa <b class="mono">${num(r.bedarf/0.27,0)} kg/ha</b> Kalkammonsalpeter oder <b class="mono">${num(r.bedarf/0.46,0)} kg/ha</b> Harnstoff, verteilt auf 2–3 Gaben.</div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn pri" data-act="saveDue" data-id="${s.id}">Als Düngeplan speichern</button></div>
+    </div>
+    <div class="panel" style="align-self:start"><h2>Düngepläne im Betrieb</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Schlag</th><th class="n">Bedarf</th><th class="n">Ausgebracht</th><th class="n">Offen</th></tr></thead><tbody>
+        ${plans.map(({x,p}) => { const ist = nAusgebracht(x.id); return `<tr class="click ${x.id===s.id?'sel':''}" data-act="goDuengung" data-id="${x.id}"><td><span class="sw" style="background:${kulturColor(x.kultur)}"></span> ${esc(x.name)}</td>
+          <td class="n">${p ? num(p.bedarf,0)+' kg' : '<span class="muted">–</span>'}</td><td class="n">${num(ist,0)} kg</td><td class="n">${p ? `<b>${num(Math.max(0,p.bedarf-ist),0)} kg</b>` : '<span class="chip warn">fehlt</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="hint" style="margin-top:10px">Werte je Hektar in kg N. Ausgebracht wird automatisch aus den Düngungsmaßnahmen der Schlagkartei berechnet.</p>
+    </div>
+  </div>`;
+}
+
+function vRechnungen(){
+  const list = [...S.rechnungen].sort((a,b) => b.nr.localeCompare(a.nr));
+  const abr = S.auftraege.filter(a => a.status === 'erledigt' && a.kunde !== 'k0');
+  const kunden = [...new Set(abr.map(a => a.kunde))];
+  return `
+  <div class="head"><div><h1>Rechnungen</h1><p>Aus erledigten Aufträgen mit einem Klick erzeugt</p></div></div>
+  ${kunden.length ? `<div class="panel" style="margin-bottom:16px"><h2>Bereit zur Abrechnung</h2><div class="list">
+    ${kunden.map(k => { const as = abr.filter(a => a.kunde===k); return `<div class="li"><span class="dot acc"></span><div class="grow"><b>${esc(kname(k))}</b><div class="muted" style="font-size:.86rem">${as.map(a => esc(a.t)+' '+num(a.istHa??a.ha,1)+' ha').join(' · ')}</div></div><span class="mono">${eur(sum(as, auftragBetrag))}</span><button class="btn sm pri" data-act="abrechnen" data-kunde="${k}">Rechnung erstellen</button></div>`; }).join('')}
+  </div></div>` : ''}
+  <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Nummer</th><th>Kunde</th><th>Datum</th><th>Fällig</th><th class="n">Netto</th><th class="n">Brutto</th><th>Status</th></tr></thead><tbody>
+    ${list.map(r => { const b = reBetrag(r); const ueber = r.status==='offen' && r.faellig < TODAY; return `<tr class="click" data-act="openRe" data-id="${r.id}"><td class="mono"><b>${r.nr}</b></td><td>${esc(kname(r.kunde))}</td><td class="mono">${fmtD(r.datum)}</td><td class="mono">${fmtD(r.faellig)}</td><td class="n">${eur(b.netto)}</td><td class="n"><b>${eur(b.brutto)}</b></td>
+      <td>${r.status==='bezahlt' ? '<span class="chip ok">bezahlt</span>' : ueber ? '<span class="chip crit">überfällig</span>' : '<span class="chip warn">offen</span>'}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+
+function vFahrer(){
+  const p = byId(S.personal, UI.fahrer);
+  const jobs = S.auftraege.filter(a => a.fahrer === p.id && (a.status === 'geplant' || a.status === 'arbeit')).sort((a,b) => (a.status==='arbeit'?-1:0) - (b.status==='arbeit'?-1:0) || a.datum.localeCompare(b.datum));
+  const st = S.stempel[p.id];
+  const now = new Date();
+  return `
+  <div class="head"><div><h1>Fahrer-App</h1><p>So sieht die Handy-Ansicht für das Team aus. Jede Eingabe landet sofort im Büro.</p></div></div>
+  <div class="phone-stage">
+    <div class="phone">
+      <div class="bar-top"><span>${hm(now)}</span><span>LTE ▂▄▆ 82 %</span></div>
+      <div class="ahead"><span style="font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--nav-muted)">Meine Aufträge</span>
+        <h2>${esc(p.name)}</h2>
+        <select aria-label="Angemeldet als" data-change="fahrer">${S.personal.filter(x => x.rolle.startsWith('Fahrer')).map(x => `<option value="${x.id}" ${x.id===p.id?'selected':''}>Angemeldet als ${esc(x.name)}</option>`).join('')}</select>
+      </div>
+      <div class="ascroll">
+        <div class="job" style="background:${st ? 'var(--accent-soft)':'var(--surface)'}">
+          <div class="row" style="justify-content:space-between"><b>Arbeitszeit</b>${st ? `<span class="mono" data-since="${st.start}">00:00:00</span>` : '<span class="muted">nicht eingestempelt</span>'}</div>
+          ${st ? `<span class="muted" style="font-size:.86rem">${esc(st.t)} seit ${hm(new Date(st.start))} Uhr</span><button class="btn big" data-act="stopClock" data-id="${p.id}">Feierabend · Ausstempeln</button>`
+               : `<button class="btn pri big" data-act="startClockQuick" data-id="${p.id}">Einstempeln</button>`}
+        </div>
+        ${jobs.map(a => `<div class="job ${a.status==='arbeit'?'active':''}">
+          <div class="row" style="justify-content:space-between"><b style="font-size:1.05rem">${esc(a.t)}</b><span class="chip ${a.status==='arbeit'?'acc':''}">${a.status==='arbeit'?'läuft':a.datum===TODAY?'heute':fmtDs(a.datum)}</span></div>
+          <div style="font-size:.9rem">${esc(kname(a.kunde))}<br><span class="muted">${esc(a.ort)}</span></div>
+          <div class="muted" style="font-size:.86rem">${esc(mname(a.maschine))} · ${num(a.ha,1)} ha</div>
+          ${a.status==='arbeit' ? `<div class="bar"><span style="width:${Math.round((a.istHa||0)/a.ha*100)}%"></span></div><span class="muted mono" style="font-size:.82rem">${num(a.istHa||0,1)} von ${num(a.ha,1)} ha</span>
+            <div class="row"><button class="btn" style="flex:1;justify-content:center" data-act="fortschritt" data-id="${a.id}">+ Fläche melden</button></div>
+            <button class="btn pri big" data-act="finishAuftrag" data-id="${a.id}">Auftrag fertig</button>`
+          : `<button class="btn pri big" data-act="startAuftrag" data-id="${a.id}">Auftrag starten</button>`}
+        </div>`).join('') || '<p class="muted" style="text-align:center;padding:30px 0">Keine offenen Aufträge 🎉</p>'}
+      </div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="panel"><h2>Was hier passiert</h2>
+        <div class="list">
+          <div class="li"><span class="dot acc"></span><div class="grow"><b>Auftrag starten</b><div class="muted">setzt den Auftrag im Büro auf „In Arbeit“, stempelt die Person ein und markiert die Maschine als im Einsatz.</div></div></div>
+          <div class="li"><span class="dot acc"></span><div class="grow"><b>Fläche melden</b><div class="muted">aktualisiert den Fortschrittsbalken im Einsatzplan der Übersicht.</div></div></div>
+          <div class="li"><span class="dot acc"></span><div class="grow"><b>Auftrag fertig</b><div class="muted">bucht Ist-Fläche, Arbeitszeit und Maschinenstunden. Bei Lohnaufträgen erscheint er danach unter „Bereit zur Abrechnung“.</div></div></div>
+        </div>
+      </div>
+      <div class="panel"><div class="ph"><h2>Live im Büro</h2><a class="btn sm ghost" href="#auftraege">Zu den Aufträgen →</a></div>
+        <div class="list">${S.auftraege.filter(a => a.status==='arbeit').map(a => `<div class="li"><span class="pulse" style="background:var(--accent);margin-top:7px"></span><div class="grow"><b>${esc(a.t)}</b> · ${esc(kname(a.kunde))}<div class="muted" style="font-size:.86rem">${esc(pname(a.fahrer))} · ${num(a.istHa||0,1)} / ${num(a.ha,1)} ha</div></div></div>`).join('') || '<p class="muted">Gerade läuft kein Auftrag.</p>'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const VIEWS = {uebersicht:vUebersicht, schlaege:vSchlaege, auftraege:vAuftraege, zeiten:vZeiten, maschinen:vMaschinen, lager:vLager, duengung:vDuengung, rechnungen:vRechnungen, fahrer:vFahrer};
+function current(){ const h = location.hash.slice(1); return VIEWS[h] ? h : 'uebersicht'; }
+let lastView = null;
+function render(){
+  const v = current();
+  renderNav(v);
+  const main = document.getElementById('main');
+  const y = window.scrollY;
+  main.innerHTML = VIEWS[v]();
+  if (v === lastView) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  lastView = v;
+  tick();
+}
+window.addEventListener('hashchange', render);
+
+/* ---------- Laufende Uhren ---------- */
+function tick(){
+  document.querySelectorAll('[data-since]').forEach(el => {
+    const s = Math.max(0, Math.floor((Date.now() - Number(el.dataset.since))/1000));
+    el.textContent = `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+  });
+}
+setInterval(tick, 1000);
+
+/* ---------- Modal & Toast ---------- */
+let modalSubmit = null;
+function openModal(title, body, onSubmit, {submitText='Speichern', wide=false, footer=null} = {}){
+  modalSubmit = onSubmit;
+  document.getElementById('modal-root').innerHTML = `<div class="overlay" data-act="closeOverlay"><div class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <header><h2>${esc(title)}</h2><button class="x" data-act="closeModal" aria-label="Schließen">×</button></header>
+    <form id="mform" novalidate><div class="body">${body}</div>
+    <footer>${footer ?? `<button type="button" class="btn" data-act="closeModal">Abbrechen</button>${onSubmit ? `<button type="submit" class="btn pri">${esc(submitText)}</button>` : ''}`}</footer></form></div></div>`;
+  const first = document.querySelector('#mform input, #mform select');
+  if (first) first.focus();
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; modalSubmit = null; }
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'mform') return;
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  if (modalSubmit && modalSubmit(data) !== false) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('polygon[data-act]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles:true})); } });
+let toastT;
+function toast(msg){
+  let el = document.querySelector('.toast'); if (!el){ el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','status'); document.body.appendChild(el); }
+  el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
+}
+
+const opt = (arr, sel, lbl = x => x.name) => arr.map(x => `<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(lbl(x))}</option>`).join('');
+const fld = (label, inner, cls='') => { const id = (inner.match(/id="([^"]+)"/)||[])[1] || ''; return `<div class="fld ${cls}"><label ${id?`for="${id}"`:''}>${label}</label>${inner}</div>`; };
+const fahrerList = () => S.personal.filter(p => p.rolle !== 'Betriebsleitung');
+
+/* ---------- Aktionen ---------- */
+const ACT = {
+  closeOverlay(d, el, e){ if (e.target === el) closeModal(); },
+  closeModal,
+  reset(){
+    openModal('Beispieldaten zurücksetzen', '<p>Alle Eingaben in diesem Browser werden gelöscht und die Beispieldaten neu geladen.</p>', () => { S = seed(); UI.schlag = 's1'; commit('Beispieldaten geladen'); }, {submitText:'Zurücksetzen'});
+  },
+  selSchlag(d){ UI.schlag = d.id; if (current() !== 'schlaege') location.hash = 'schlaege'; else render(); },
+  goDuengung(d){ UI.dueSchlag = d.id; UI.dueInput = null; if (current() !== 'duengung') location.hash = 'duengung'; else render(); },
+  lagerKat(d){ UI.lagerKat = d.k; render(); },
+
+  newSchlag(){
+    openModal('Schlag anlegen', `<div class="form">
+      ${fld('Name', '<input id="f-n" name="name" required placeholder="z. B. Pfarrwiese">','full')}
+      ${fld('Fläche (ha)', '<input id="f-ha" name="ha" type="number" step="0.01" min="0.1" required value="5">')}
+      ${fld('Kultur', `<select id="f-k" name="kultur">${Object.keys(KULTUREN).map(k => `<option>${k}</option>`).join('')}</select>`)}
+      ${fld('Vorfrucht', `<select id="f-v" name="vorfrucht">${[...Object.keys(KULTUREN),'Ackerbohnen','Erbsen','Kleegras'].map(k => `<option>${k}</option>`).join('')}</select>`)}
+      ${fld('Bodenart', '<select id="f-b" name="boden"><option>S</option><option>lS</option><option selected>sL</option><option>L</option><option>uL</option><option>T</option></select>')}
+      ${fld('Ackerzahl', '<input id="f-ap" name="ap" type="number" value="55">')}
+      ${fld('Humus (%)', '<input id="f-h" name="humus" type="number" step="0.1" value="2.0">')}
+      <p class="hint full">Im Prototyp wird die Fläche als Rechteck unten rechts auf der Karte eingezeichnet. In der fertigen Anwendung kommt die Geometrie aus dem Flächenantrag (Shape/GeoJSON-Import) oder wird auf dem Luftbild gezeichnet.</p></div>`,
+    f => {
+      if (!f.name.trim()) { toast('Bitte einen Namen eingeben'); return false; }
+      const n = S.schlaege.length; const x = 300 + (n%3)*28, y = 212 + Math.floor((n-7)/3)%2*20;
+      S.schlaege.push({id:uid('s'), name:f.name.trim(), ha:Number(f.ha), kultur:f.kultur, vorfrucht:f.vorfrucht, boden:f.boden, ap:Number(f.ap), humus:Number(f.humus), pts:`${x},${y} ${x+26},${y} ${x+26},${y+18} ${x},${y+18}`});
+      UI.schlag = S.schlaege.at(-1).id; commit('Schlag angelegt');
+    });
+  },
+
+  newMassnahme(d){
+    const sid = d.schlag || UI.schlag;
+    const lagerOpts = `<option value="">– kein Mittel –</option>` + S.lager.filter(l => l.kat !== 'Betriebsstoff').map(l => `<option value="${l.id}" data-e="${aufwandEinheit(l)}">${esc(l.name)} (${num(l.bestand, l.einheit==='l'?0:1)} ${l.einheit} da)</option>`).join('');
+    openModal('Maßnahme erfassen', `<div class="form">
+      ${fld('Schlag', `<select id="f-s" name="schlag">${opt(S.schlaege, sid, x => `${x.name} · ${num(x.ha,1)} ha`)}</select>`)}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${TODAY}">`)}
+      ${fld('Art', `<select id="f-a" name="art">${MASSNAHMEN.map(m => `<option>${m}</option>`).join('')}</select>`)}
+      ${fld('Mittel aus dem Lager', `<select id="f-m" name="mittel">${lagerOpts}</select>`)}
+      ${fld('Aufwand je ha (kg/ha bzw. l/ha)', '<input id="f-me" name="menge" type="number" step="0.01" min="0" value="0">')}
+      ${fld('Arbeitsstunden', '<input id="f-st" name="std" type="number" step="0.5" min="0" value="2">')}
+      ${fld('Person', `<select id="f-p" name="person">${opt(S.personal,'p1')}</select>`)}
+      ${fld('Maschine', `<select id="f-ma" name="maschine">${opt(S.maschinen,'m1')}</select>`)}
+      ${fld('Notiz', '<input id="f-no" name="notiz" placeholder="z. B. Sorte, Wetter, Wasseraufwand">','full')}
+      <p class="hint full">Beim Speichern wird das Mittel automatisch aus dem Lager ausgebucht und die Betriebsstunden der Maschine erhöht.</p></div>`,
+    f => {
+      const s = schlag(f.schlag); const menge = Number(f.menge)||0; const std = Number(f.std)||0;
+      const m = {id:uid('m'), datum:f.datum, schlag:f.schlag, art:f.art, mittel:f.mittel, menge, person:f.person, maschine:f.maschine, std, notiz:f.notiz};
+      S.massnahmen.push(m);
+      if (f.mittel && menge){ const l = byId(S.lager, f.mittel); const v = verbrauch(l, menge, s.ha); l.bestand = Math.max(0, +(l.bestand - v).toFixed(3)); S.bewegungen.push({id:uid('b'), datum:f.datum, lager:l.id, menge:-v, text:`${f.art} ${s.name}`}); }
+      const ma = byId(S.maschinen, f.maschine); if (ma) ma.bh = +(ma.bh + std).toFixed(1);
+      UI.schlag = f.schlag; commit('Maßnahme gespeichert, Lager und Maschinenstunden gebucht');
+    });
+  },
+  delMassnahme(d){ S.massnahmen = S.massnahmen.filter(m => m.id !== d.id); commit('Maßnahme gelöscht'); },
+
+  newAuftrag(){
+    openModal('Neuer Auftrag', `<div class="form">
+      ${fld('Kunde', `<select id="f-k" name="kunde">${opt(S.kunden,'k1')}</select>`)}
+      ${fld('Tätigkeit', `<select id="f-t" name="t">${TAETIGKEITEN.map(t => `<option>${t}</option>`).join('')}</select>`)}
+      ${fld('Einsatzort', '<input id="f-o" name="ort" placeholder="Schlag oder Gemarkung" required>','full')}
+      ${fld('Fläche (ha)', '<input id="f-ha" name="ha" type="number" step="0.1" min="0.1" value="10">')}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${day(1)}">`)}
+      ${fld('Fahrer', `<select id="f-f" name="fahrer">${opt(fahrerList(),'p1')}</select>`)}
+      ${fld('Maschine', `<select id="f-m" name="maschine">${opt(S.maschinen,'m1')}</select>`)}
+      ${fld('Preis (€/ha, netto)', '<input id="f-p" name="preis" type="number" step="0.5" value="60">')}</div>`,
+    f => {
+      if (!f.ort.trim()) { toast('Bitte einen Einsatzort eingeben'); return false; }
+      S.auftraege.push({id:uid('a'), kunde:f.kunde, t:f.t, ort:f.ort.trim(), ha:Number(f.ha), datum:f.datum, fahrer:f.fahrer, maschine:f.maschine, preis:f.kunde==='k0'?0:Number(f.preis), status:'geplant'});
+      commit('Auftrag angelegt und an die Fahrer-App gesendet');
+    });
+  },
+  openAuftrag(d){
+    const a = byId(S.auftraege, d.id);
+    openModal(`${a.t} · ${kname(a.kunde)}`, `<div class="form">
+      ${fld('Einsatzort', `<input id="f-o" name="ort" value="${esc(a.ort)}">`,'full')}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${a.datum}">`)}
+      ${fld('Fläche (ha)', `<input id="f-ha" name="ha" type="number" step="0.1" value="${a.ha}">`)}
+      ${fld('Fahrer', `<select id="f-f" name="fahrer">${opt(fahrerList(),a.fahrer)}</select>`)}
+      ${fld('Maschine', `<select id="f-m" name="maschine">${opt(S.maschinen,a.maschine)}</select>`)}
+      ${a.kunde!=='k0' ? fld('Preis (€/ha, netto)', `<input id="f-p" name="preis" type="number" step="0.5" value="${a.preis}">`) : ''}
+      <div class="fld"><span class="label">Status</span><span>${STATUS.find(s => s.k===a.status).t}${a.istHa!=null ? ` · ${num(a.istHa,1)} ha erledigt` : ''}</span></div>
+      ${a.kunde!=='k0' ? `<div class="callout full">Auftragswert: <b class="mono">${eur(auftragBetrag(a))}</b> netto</div>` : ''}</div>`,
+    f => { Object.assign(a, {ort:f.ort, datum:f.datum, ha:Number(f.ha), fahrer:f.fahrer, maschine:f.maschine}); if (f.preis != null) a.preis = Number(f.preis); commit('Auftrag aktualisiert'); },
+    {footer: `<button type="button" class="btn danger" data-act="delAuftrag" data-id="${a.id}" style="margin-right:auto">Löschen</button><button type="button" class="btn" data-act="closeModal">Abbrechen</button><button type="submit" class="btn pri">Speichern</button>`});
+  },
+  delAuftrag(d){ S.auftraege = S.auftraege.filter(a => a.id !== d.id); closeModal(); commit('Auftrag gelöscht'); },
+  startAuftrag(d){
+    const a = byId(S.auftraege, d.id); a.status = 'arbeit'; a.istHa = a.istHa || 0; a.startTs = Date.now();
+    const m = byId(S.maschinen, a.maschine); if (m) m.status = 'im Einsatz';
+    if (!S.stempel[a.fahrer]) S.stempel[a.fahrer] = {start: Date.now(), t: a.t};
+    commit(`${a.t} gestartet · ${pname(a.fahrer)} eingestempelt`);
+  },
+  fortschritt(d){
+    const a = byId(S.auftraege, d.id);
+    openModal('Fläche melden', `<div class="form">${fld(`Bisher erledigt (von ${num(a.ha,1)} ha)`, `<input id="f-i" name="ist" type="number" step="0.1" min="0" max="${a.ha}" value="${Math.min(a.ha, +( (a.istHa||0) + a.ha/4).toFixed(1))}">`,'full')}</div>`,
+      f => { a.istHa = Math.min(a.ha, Number(f.ist)||0); commit('Fortschritt gemeldet'); }, {submitText:'Melden'});
+  },
+  finishAuftrag(d){
+    const a = byId(S.auftraege, d.id);
+    const stdVorschlag = a.startTs ? Math.max(0.5, Math.round((Date.now()-a.startTs)/360000)/10) : Math.round(a.ha*0.4*2)/2;
+    openModal('Auftrag fertig melden', `<div class="form">
+      ${fld('Tatsächliche Fläche (ha)', `<input id="f-i" name="ist" type="number" step="0.1" value="${a.ha}">`)}
+      ${fld('Maschinenstunden', `<input id="f-s" name="std" type="number" step="0.5" value="${stdVorschlag}">`)}
+      ${fld('Bemerkung', '<input id="f-b" name="notiz" placeholder="z. B. Vorgewende nass">','full')}</div>`,
+    f => {
+      a.status = 'erledigt'; a.istHa = Number(f.ist); a.std = Number(f.std); a.notiz = f.notiz;
+      const m = byId(S.maschinen, a.maschine); if (m){ m.bh = +(m.bh + a.std).toFixed(1); m.status = 'bereit'; }
+      if (a.schlag && a.kunde === 'k0') S.massnahmen.push({id:uid('m'), datum:TODAY, schlag:a.schlag, art:a.t==='Pflanzenschutz'?'Pflanzenschutz':'Sonstiges', mittel:'', menge:0, person:a.fahrer, maschine:a.maschine, std:a.std, notiz:'aus Auftrag'});
+      commit(a.kunde === 'k0' ? 'Auftrag erledigt und in der Schlagkartei dokumentiert' : 'Auftrag erledigt · bereit zur Abrechnung');
+    }, {submitText:'Fertig melden'});
+  },
+  abrechnen(d){
+    const as = S.auftraege.filter(a => a.kunde === d.kunde && a.status === 'erledigt');
+    if (!as.length) return;
+    const nr = `RE-${new Date().getFullYear()}-${String(S.reNr++).padStart(3,'0')}`;
+    const r = {id:uid('r'), nr, kunde:d.kunde, datum:TODAY, faellig:day(14), status:'offen',
+      pos: as.map(a => ({text:`${a.t}, ${a.ort} (${fmtD(a.datum)})`, menge:a.istHa ?? a.ha, einheit:'ha', preis:a.preis}))};
+    S.rechnungen.push(r); as.forEach(a => { a.status = 'abgerechnet'; a.re = r.id; });
+    save(); render(); ACT.openRe({id:r.id}); toast(`${nr} erstellt`);
+  },
+  openRe(d){
+    const r = byId(S.rechnungen, d.id); const k = byId(S.kunden, r.kunde); const b = reBetrag(r); const F = S.firma;
+    openModal(`Rechnung ${r.nr}`, `<div class="paper" id="paper">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:20px">
+        <div style="min-width:0"><div class="sender">${esc(F.name)} · ${esc(F.strasse)} · ${esc(F.ort)}</div><b>${esc(k.name)}</b><br>${esc(k.strasse||'')}<br>${esc(k.ort)}</div>
+        <div style="text-align:right"><b style="font-family:var(--font-d);font-size:1.2rem">${esc(F.name)}</b><br>${esc(F.strasse)}<br>${esc(F.ort)}<br>USt-IdNr. ${esc(F.ust)}</div>
+      </div>
+      <h2 style="margin:22px 0 4px">Rechnung</h2>
+      <div style="display:grid;grid-template-columns:auto auto;gap:0 14px;width:max-content;font-size:.84rem"><span>Rechnungsnummer</span><b class="mono">${r.nr}</b><span>Rechnungsdatum</span><span class="mono">${fmtD(r.datum)}</span><span>Leistungszeitraum</span><span class="mono">${new Date(r.datum+'T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</span></div>
+      <div class="tbl-wrap" style="margin-top:16px"><table><thead><tr><th>Pos.</th><th>Leistung</th><th class="n">Menge</th><th class="n">Einzelpreis</th><th class="n">Gesamt</th></tr></thead><tbody>
+        ${r.pos.map((p,i) => `<tr><td class="mono">${i+1}</td><td>${esc(p.text)}</td><td class="n">${num(p.menge, p.einheit==='Stk'?0:2)} ${p.einheit}</td><td class="n">${eur(p.preis)}</td><td class="n">${eur(p.menge*p.preis)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="tot"><span>Nettobetrag</span><span class="mono">${eur(b.netto)}</span><span>zzgl. 19 % USt.</span><span class="mono">${eur(b.mwst)}</span><b>Rechnungsbetrag</b><b class="mono">${eur(b.brutto)}</b></div>
+      <p style="margin-top:20px;font-size:.8rem">Zahlbar ohne Abzug bis ${fmtD(r.faellig)} auf IBAN ${esc(F.iban)}. Vielen Dank für den Auftrag.</p>
+    </div>`, null, {wide:true, footer:`
+      <span style="margin-right:auto">${r.status==='bezahlt' ? '<span class="chip ok">bezahlt</span>' : r.faellig < TODAY ? '<span class="chip crit">überfällig</span>' : '<span class="chip warn">offen</span>'}</span>
+      <button type="button" class="btn" data-act="copyRe" data-id="${r.id}">Als Text kopieren</button>
+      ${r.status==='offen' ? `<button type="button" class="btn pri" data-act="paid" data-id="${r.id}">Zahlung erhalten</button>` : ''}
+      <button type="button" class="btn" data-act="closeModal">Schließen</button>`});
+  },
+  paid(d){ const r = byId(S.rechnungen, d.id); r.status = 'bezahlt'; closeModal(); commit(`${r.nr} als bezahlt markiert`); },
+  copyRe(d){
+    const r = byId(S.rechnungen, d.id); const b = reBetrag(r);
+    const txt = `Rechnung ${r.nr} vom ${fmtD(r.datum)}\n${kname(r.kunde)}\n\n` + r.pos.map((p,i) => `${i+1}. ${p.text}: ${num(p.menge,2)} ${p.einheit} × ${eur(p.preis)} = ${eur(p.menge*p.preis)}`).join('\n') + `\n\nNetto ${eur(b.netto)}\nUSt. 19 % ${eur(b.mwst)}\nGesamt ${eur(b.brutto)}\nZahlbar bis ${fmtD(r.faellig)}`;
+    const fallback = () => { const range = document.createRange(); range.selectNodeContents(document.getElementById('paper')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); toast('Text markiert, bitte mit Strg+C kopieren'); };
+    try { navigator.clipboard.writeText(txt).then(() => toast('Rechnungstext kopiert'), fallback); } catch(e){ fallback(); }
+  },
+
+  startClock(d){ const sel = document.getElementById('ct-'+d.id); S.stempel[d.id] = {start: Date.now(), t: sel ? sel.value : 'Hofarbeit'}; commit(`${pname(d.id)} eingestempelt`); },
+  startClockQuick(d){ S.stempel[d.id] = {start: Date.now(), t: 'Hofarbeit'}; commit(`${pname(d.id)} eingestempelt`); },
+  stopClock(d){
+    const st = S.stempel[d.id]; if (!st) return;
+    const s = new Date(st.start), e = new Date();
+    const mins = (e - s) / 60000;
+    const z = {id:uid('z'), person:d.id, datum:iso(s), start:hm(s), ende:hm(e), pause: mins > 540 ? 45 : mins > 360 ? 30 : 0, t:st.t};
+    if (z.ende <= z.start) z.ende = hm(new Date(s.getTime() + 60000));
+    S.zeiten.push(z); delete S.stempel[d.id];
+    commit(`${pname(d.id)} ausgestempelt · ${num(Math.max(mins,1)/60,2)} h gebucht`);
+  },
+  newZeit(){
+    openModal('Zeit nachtragen', `<div class="form">
+      ${fld('Person', `<select id="f-p" name="person">${opt(fahrerList(),'p1')}</select>`)}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${TODAY}">`)}
+      ${fld('Beginn', '<input id="f-s" name="start" type="time" value="07:00">')}
+      ${fld('Ende', '<input id="f-e" name="ende" type="time" value="16:00">')}
+      ${fld('Pause (min)', '<input id="f-pa" name="pause" type="number" step="5" value="30">')}
+      ${fld('Tätigkeit', `<select id="f-t" name="t">${TAETIGKEITEN.map(t => `<option>${t}</option>`).join('')}</select>`)}</div>`,
+    f => { if (f.ende <= f.start) { toast('Das Ende muss nach dem Beginn liegen'); return false; } S.zeiten.push({id:uid('z'), ...f, pause:Number(f.pause)||0}); commit('Zeit gebucht'); });
+  },
+  delZeit(d){ S.zeiten = S.zeiten.filter(z => z.id !== d.id); commit('Buchung gelöscht'); },
+
+  bhBuchen(d){
+    const m = byId(S.maschinen, d.id);
+    openModal(`Stunden buchen · ${m.name}`, `<div class="form">${fld('Neuer Zählerstand (h)', `<input id="f-bh" name="bh" type="number" step="0.1" value="${m.bh}">`,'full')}<p class="hint full">Alternativ kommen die Stunden automatisch aus erledigten Aufträgen und Maßnahmen.</p></div>`,
+      f => { const v = Number(f.bh); if (v < m.bh) { toast('Der Zählerstand kann nicht kleiner werden'); return false; } m.bh = v; commit('Zählerstand gespeichert'); });
+  },
+  wartung(d){ const m = byId(S.maschinen, d.id); m.service = Math.ceil((m.bh + 1)/100)*100 + 400; commit(`Wartung dokumentiert · nächste bei ${num(m.service,0)} h`); },
+  newMaschine(){
+    openModal('Maschine anlegen', `<div class="form">
+      ${fld('Bezeichnung', '<input id="f-n" name="name" required placeholder="z. B. Schlepper T3">','full')}
+      ${fld('Typ', '<input id="f-t" name="typ" placeholder="z. B. Traktor · 120 PS">')}
+      ${fld('Kennzeichen', '<input id="f-k" name="kennz" placeholder="–">')}
+      ${fld('Betriebsstunden', '<input id="f-bh" name="bh" type="number" value="0">')}
+      ${fld('Kosten je Stunde (€)', '<input id="f-ko" name="kostenH" type="number" value="40">')}</div>`,
+    f => { if (!f.name.trim()) { toast('Bitte eine Bezeichnung eingeben'); return false; } const bh = Number(f.bh)||0; S.maschinen.push({id:uid('m'), name:f.name.trim(), typ:f.typ||'–', kennz:f.kennz||'–', bh, service:Math.ceil((bh+1)/100)*100+400, kostenH:Number(f.kostenH)||0, status:'bereit'}); commit('Maschine angelegt'); });
+  },
+
+  zugang(){
+    openModal('Lagerzugang buchen', `<div class="form">
+      ${fld('Artikel', `<select id="f-l" name="lager">${opt(S.lager,'l2', l => `${l.name} (${l.einheit})`)}</select>`,'full')}
+      ${fld('Menge', '<input id="f-m" name="menge" type="number" step="0.01" min="0" value="10">')}
+      ${fld('Datum', `<input id="f-d" name="datum" type="date" value="${TODAY}">`)}
+      ${fld('Lieferant / Beleg', '<input id="f-t" name="text" value="Lieferung Landhandel">','full')}</div>`,
+    f => { const l = byId(S.lager, f.lager); const m = Number(f.menge)||0; if (m <= 0) { toast('Bitte eine Menge größer 0 eingeben'); return false; } l.bestand = +(l.bestand + m).toFixed(3); S.bewegungen.push({id:uid('b'), datum:f.datum, lager:l.id, menge:m, text:'Zugang '+f.text}); commit(`${num(m,2)} ${l.einheit} ${l.name} eingebucht`); });
+  },
+
+  saveDue(d){
+    const inp = UI.dueInput && UI.dueInput.sid === d.id ? UI.dueInput : null;
+    const s = schlag(d.id); const form = document.getElementById('dueForm');
+    const vals = inp || Object.fromEntries(new FormData(form).entries());
+    const r = dbe(d.id, vals);
+    S.duengeplaene[d.id] = {ertrag:r.ertrag, nmin:r.nmin, org:Number(vals.org)||0, bedarf:r.bedarf, datum:TODAY};
+    UI.dueInput = null; commit(`Düngeplan für ${s.name} gespeichert: ${num(r.bedarf,0)} kg N/ha`);
+  },
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const fn = ACT[t.dataset.act]; if (!fn) return;
+  if (t.tagName === 'BUTTON' && t.type !== 'submit') e.preventDefault();
+  fn({...t.dataset}, t, e);
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.change; if (!k) return;
+  if (k === 'zeitPerson') UI.zeitPerson = e.target.value;
+  if (k === 'fahrer') UI.fahrer = e.target.value;
+  if (k === 'dueSchlag') { UI.dueSchlag = e.target.value; UI.dueInput = null; }
+  render();
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.input !== 'due') return;
+  const f = Object.fromEntries(new FormData(document.getElementById('dueForm')).entries());
+  UI.dueInput = {...f};
+  const pos = e.target.selectionStart, id = e.target.id;
+  render();
+  const el = document.getElementById(id); if (el){ el.focus(); try { el.setSelectionRange(pos,pos); } catch(_){} }
+});
+
+render();
+</script>
+
+</body>
+</html>

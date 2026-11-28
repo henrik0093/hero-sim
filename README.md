@@ -13,3 +13,9 @@ Mit Sternen, Skins, Missionen, Tagesbonus und Zonen. Läuft offline im Browser, 
 
 Erdöl-Bohrspiel fürs Handy: Bohrer mit dem Finger durch die Erdschichten lenken, Ölblasen anbohren, Felsen und Gas meiden.
 Erlös in Werkstatt-Upgrades (Tank, Bohrkopf, Motor, Pumpe, Scheinwerfer) und Pferdekopfpumpen stecken, die auch offline fördern.
+
+## Ackerwerk (`ackerwerk/`)
+
+Klickbarer Prototyp einer Agrar-Betriebssoftware (Schlagkartei mit Karte, Lohnunternehmer-Aufträge, Zeiterfassung/Stempeluhr,
+Maschinen mit Wartungsintervallen, Lager, N-Düngebedarfsermittlung, Rechnungen, Fahrer-App).
+Eine einzige HTML-Datei ohne Server und ohne Build: Daten im `localStorage`, Beispieldaten lassen sich zurücksetzen.
