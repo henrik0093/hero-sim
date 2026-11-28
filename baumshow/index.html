@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>/* Saisonstart 29.11.: Testdaten auf jedem Handy einmalig löschen; persönlicher Link ?ich=name; Spiele erst ab ihrer Woche */
+(function(){try{var L=localStorage,q=new URLSearchParams(location.search),now=new Date();
+if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
+var ich=(q.get('ich')||'').toLowerCase();if(['henrik','alica','eric','sophia','fred','selina','jerome','moni'].indexOf(ich)>=0){L.setItem('bb_me',JSON.stringify(ich));L.setItem('bb_fixed',JSON.stringify(ich))}
+var fx=L.getItem('bb_fixed');if(fx)L.setItem('bb_me',fx);
+var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
+if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles'))location.replace('index.html'+location.search);
+}catch(e){}})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7fb6ef">
@@ -759,8 +768,8 @@ function weekNow(){const t=new Date();let w=-1;WEEKS.forEach((x,i)=>{if(t>=new D
 function adv(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),i=['2026-11-29','2026-12-6','2026-12-13','2026-12-20'].indexOf(k);return i<0?'':'🕯️ Frohen '+(i+1)+'. Advent! · '}
 const GNOW=['run','loch','arena','paint'][Math.max(0,weekNow())];
 function weeksHTML(){const w=weekNow(),all=location.search.includes('alles'),cw=Math.max(0,w);
-  return '<h3><span>Advents-Plan: jede Woche ein neues Spiel</span><span></span></h3>'+WEEKS.map((x,i)=>{const open=true,dt=new Date(x.from+'T00:00:00'),ds=dt.getDate()+'.'+(dt.getMonth()+1)+'.';
-    const st=w>=0&&i===w?'läuft diese Woche':w<0||i>w?'Wertung ab '+ds+' · zum Testen offen':'Woche gewertet · weiter spielbar ohne Punkte';
+  return '<h3><span>Advents-Plan: jede Woche ein neues Spiel</span><span></span></h3>'+WEEKS.map((x,i)=>{const open=all||i===0||i<=w,dt=new Date(x.from+'T00:00:00'),ds=dt.getDate()+'.'+(dt.getMonth()+1)+'.';
+    const st=w>=0&&i===w?'läuft diese Woche':w<0||i>w?(open?'Wertung ab '+ds+' · zum Testen offen':'öffnet am '+ds):'Woche gewertet · weiter spielbar ohne Punkte';
     const inner=(open?x.ic:'🔒')+' <b>'+(i+1)+'. Advent: '+x.t+'</b><br><small>'+x.d+' · '+st+'</small>';
     return x.href&&open?'<a class="mode" href="'+x.href+location.search+'">'+inner+'</a>':'<div class="mode'+(open?' cur':' lock')+'">'+inner+'</div>'}).join('')}
 function pointsHTML(){const W=board.weeks||{},cur=board.week||0,pt={},det=[];
@@ -806,7 +815,7 @@ function renderLists(){
   if(me){loadMeta();{const wk=WEEKS[Math.max(0,weekNow())];$('play').textContent=GNOW==='run'?'LEVEL '+prog.level+' SPIELEN':wk.ic+' '+wk.t.toUpperCase()+' SPIELEN';$('play2').classList.toggle('hidden',GNOW==='run');$('play2').textContent='🏃 Wichtel-Sturm Level '+prog.level+' (ohne Wertung)'}$('missions').innerHTML=missionHTML();$('shop').innerHTML=shopHTML();if(PEOPLE.filter(p=>p.id!==me).every(p=>(wins[p.id]||0)>=2)&&!lsGet('bb_mpaid_'+me,false)){lsSet('bb_mpaid_'+me,true);coins+=300;lsSet('bb_coins_'+SEA+me,coins);$('shop').innerHTML=shopHTML()}$('weeks').innerHTML=pointsHTML()+weeksHTML();checkLead();$('chaseBox').innerHTML=socialHTML()+chaseHTML();bindSocial();$('cert').onclick=()=>{audioOn();makeCert()};daily();
     document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const u=SHOP.find(x=>x.id===b.dataset.u),p=price(u);if(coins<p||perm[u.id]>=u.max)return;coins-=p;perm[u.id]++;lsSet('bb_coins_'+SEA+me,coins);lsSet('bb_perm_'+SEA+me,perm);audioOn();tone(880,.15,'triangle',.08);renderLists()})}
   $('board1').innerHTML=boardHTML();$('board2').innerHTML=boardHTML();
-  if(me){$('meBox').innerHTML=avHTML(me)+'<span>'+P[me].name+'</span><button id="chg">ändern</button>';$('chg').onclick=()=>showScreen('who')}
+  if(me){const fx=lsGet('bb_fixed',null);$('meBox').innerHTML=avHTML(me)+'<span>'+P[me].name+'</span>'+(fx?'':'<button id="chg">ändern</button>');if(!fx)$('chg').onclick=()=>showScreen('who')}
   const pg=$('pickGrid');pg.innerHTML='';
   PEOPLE.forEach(p=>{const b=document.createElement('button');b.className='pick';b.innerHTML=avHTML(p.id)+p.name;b.onclick=()=>{me=p.id;lsSet('bb_me',me);myBest=0;lsSet('bb_best4',0);showScreen('start')};pg.appendChild(b)});
 }
