@@ -351,9 +351,20 @@ function textTex(txt,opt={}){const c=document.createElement('canvas');c.width=op
   if(opt.sub){g.fillText(txt,c.width/2,c.height*.4);g.font='600 '+Math.round((opt.size||88)*.42)+'px Fredoka, sans-serif';g.fillText(opt.sub,c.width/2,c.height*.76)}
   else g.fillText(txt,c.width/2,c.height/2+6);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const ITEM={henrik:'🥔',eric:'🔩',moni:'🐈',sophia:'🦒',fred:'🐖',selina:'⚪',alica:'⚪',jerome:'⚪'},EMT={};
+const ITEM={henrik:'🥔',eric:'🔩',moni:'🐈',sophia:'🦒',fred:'🐖',selina:'⚪',alica:'BEAR',jerome:'⚪'},EMT={};
 function emojiTex(e){if(EMT[e])return EMT[e];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-  if(e==='⚪'){const gr=g.createRadialGradient(52,48,6,64,64,54);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cfe2ff');g.fillStyle=gr;g.beginPath();g.arc(64,64,52,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#7fa6e0';g.stroke()}
+  if(e==='BEAR'){// Alicas schwarzer Kuschelbär mit wahnsinnig langen Beinen
+    const shape=(col,o)=>{g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';
+      g.lineWidth=9+o;g.beginPath();g.moveTo(57,70);g.bezierCurveTo(52,92,44,104,40,121);g.stroke();g.beginPath();g.moveTo(71,70);g.bezierCurveTo(78,92,86,104,90,121);g.stroke();
+      g.lineWidth=8+o;g.beginPath();g.moveTo(52,56);g.lineTo(38,66);g.stroke();g.beginPath();g.moveTo(76,56);g.lineTo(90,66);g.stroke();
+      const el=(x,y,rx,ry)=>{g.beginPath();g.ellipse(x,y,rx+o/2,ry+o/2,0,0,7);g.fill()};
+      el(36,122,9,5);el(94,122,9,5);el(64,60,15,17);el(46,15,9,9);el(82,15,9,9);el(64,31,21,19)};
+    shape('#ffffff',6);shape('#141414',0);
+    g.fillStyle='#e58aa8';g.beginPath();g.arc(46,15,4.5,0,7);g.arc(82,15,4.5,0,7);g.fill();
+    g.fillStyle='#5a5a5a';g.beginPath();g.ellipse(64,38,9,7,0,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.ellipse(64,35,3.5,2.6,0,0,7);g.fill();
+    for(const x of [56,72]){g.fillStyle='#fff';g.beginPath();g.arc(x,27,4.2,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(x+.8,27.6,2.2,0,7);g.fill()}
+    g.fillStyle='#e5394f';g.beginPath();g.moveTo(64,50);g.lineTo(54,45);g.lineTo(54,55);g.closePath();g.moveTo(64,50);g.lineTo(74,45);g.lineTo(74,55);g.closePath();g.fill();g.beginPath();g.arc(64,50,2.6,0,7);g.fill()}
+  else if(e==='⚪'){const gr=g.createRadialGradient(52,48,6,64,64,54);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cfe2ff');g.fillStyle=gr;g.beginPath();g.arc(64,64,52,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#7fa6e0';g.stroke()}
   else{g.font='100px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,64,72)}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return EMT[e]=t}
 function dynTex(opt={}){const c=document.createElement('canvas');c.width=opt.w||256;c.height=opt.h||128;const g=c.getContext('2d');const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
