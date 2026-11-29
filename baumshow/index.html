@@ -671,13 +671,26 @@ function trigger(r){
     r.mounds[li].visible=false;burst(LX[li],1.5,LEAD_Z,'#ffffff',60,8);noise(.4,.2,500);hurt(Math.max(5,Math.ceil(G.N*.5)),'Unter der Lawine begraben.','#ffffff');
   }
 }
+
+// Selina kotzt: Bild-Einblendung, Strahl aus Brocken und Pfütze auf der Straße
+let pukeSp=null;
+function selinaPuke(){if(!pukeSp){const t=new THREE.TextureLoader().load('img/puke_selina.png');t.colorSpace=THREE.SRGBColorSpace;pukeSp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false}));pukeSp.renderOrder=20;scene.add(pukeSp)}
+  G.pukeT=1.5;const cols=['#b9c23a','#d4c040','#8fa82a','#c9a23a','#e0d45a','#9b8b2a'];
+  for(let i=0;i<46;i++){if(PT.n>=MAXP)break;const k=PT.n++;PT.x[k]=G.cx+(Math.random()-.5)*.3;PT.y[k]=3.1+Math.random()*.2;PT.z[k]=LEAD_Z-.7;
+    PT.vx[k]=(Math.random()-.5)*1.4;PT.vy[k]=1.5+Math.random()*3.2;PT.vz[k]=-(5+Math.random()*6);PT.l[k]=.75+Math.random()*.45;tmpC.set(cols[i%cols.length]);partMesh.instanceColor.setXYZ(k,tmpC.r,tmpC.g,tmpC.b)}
+  partMesh.instanceColor.needsUpdate=true;
+  const r={type:'puddle',d:G.d+4.5,done:true,grp:new THREE.Group()};const m=new THREE.Mesh(new THREE.CircleGeometry(1,22),new THREE.MeshStandardMaterial({color:'#a9b13a',roughness:.25,metalness:.1,transparent:true,opacity:.92}));
+  m.rotation.x=-Math.PI/2;m.scale.set(1.5,1.1,1);m.position.set(G.cx,.05,0);r.grp.add(m);
+  for(let j=0;j<5;j++){const c=new THREE.Mesh(new THREE.SphereGeometry(.16,6,5),new THREE.MeshLambertMaterial({color:['#d98a3a','#e0d45a','#7a9a2a'][j%3]}));c.position.set(G.cx+(Math.random()-.5)*2,.1,(Math.random()-.5)*1.4);r.grp.add(c)}
+  lvl.add(r.grp);G.rows.push(r);noise(.35,.12,260);tone(110,.35,'sawtooth',.05,null,0,70)}
 function update(dt){
   G.t+=dt;G.ice=Math.max(0,(G.ice||0)-dt);if(G.ice>0){G.cx+=(G.tx-G.cx)*Math.min(1,dt*2.1)+Math.sin(G.t*1.9+G.d*.04)*2.2*dt;G.cx=Math.max(-5,Math.min(5,G.cx))}else G.cx+=(G.tx-G.cx)*Math.min(1,dt*13);
   G.speedMul+=(1-G.speedMul)*Math.min(1,dt*2.2);
   if(G.fever>0){G.fever-=dt;if(G.fever<=0)musRate(1);if(Math.random()<.7)burst(G.cx+(Math.random()-.5)*2,1+Math.random()*2,LEAD_Z+.5,['#ffd54a','#ff9f1c','#ff5fa2'][Math.floor(Math.random()*3)],1,2)}
   G.pop=Math.max(0,G.pop-dt*5);G.kick=Math.max(0,G.kick-dt*9);
   if(G.state==='won')G.d+=G.speed*.8*dt;
-  if(me==='selina'&&G.state==='run'&&Math.random()<dt*.3){floatText(G.cx,5.2,LEAD_Z,'🤮','#9be36b',34);burst(G.cx,2.5,LEAD_Z-1.2,'#9be36b',16,4)}
+  if(me==='selina'&&G.state==='run'&&!(G.pukeT>0)&&Math.random()<dt*.28)selinaPuke();
+  if(pukeSp){const pt=G.pukeT||0;pukeSp.visible=pt>0;if(pt>0){G.pukeT-=dt;const a=1.5-pt,sc=3.3*(a<.18?a/.18*1.12:a<.3?1.12-(a-.18)/.12*.12:1);pukeSp.scale.set(sc,sc*1.03,1);pukeSp.position.set(G.cx+2.4,4.6,LEAD_Z-1.5);pukeSp.material.opacity=Math.min(1,pt/.3)}}
   if(G.state==='run'){G.d+=G.speed*G.speedMul*(G.fever>0?1.25:1)*dt;G.playMs+=dt*1000;G.lt+=dt;G.recT-=dt;if(G.recT<=0){G.recT+=.1;G.rec.push(Math.round((G.d-G.d0)*10),Math.round(G.cx*10),G.N)}
     if(ghost&&ghost.g){const i=Math.floor(G.lt*10)*3,gd=ghost.data,el=$('gap');if(i+2>=gd.length){ghost.g.visible=false;el.classList.add('hidden')}else{const rel=gd[i]/10-(G.d-G.d0);ghost.g.visible=rel>-9&&rel<70;ghost.g.position.set(gd[i+1]/10,0,LEAD_Z-rel);animChar(ghost.g,G.t*14,true,0);el.classList.remove('hidden');el.textContent='👻 '+(ghost.player===me?'Dein Geist':P[ghost.player].name)+(Math.abs(rel)<1.5?' gleichauf':rel>0?' '+Math.round(rel)+' m vor dir':' '+Math.round(-rel)+' m hinter dir');el.style.background=rel>1.5?'rgba(229,57,79,.85)':'rgba(47,191,113,.85)'}}
     for(let q=0;q<2;q++)if(PT.n<MAXP){const k=PT.n++;PT.x[k]=(Math.random()<.5?-1:1)*(6.5+Math.random()*7);PT.y[k]=1+Math.random()*5;PT.z[k]=-45-Math.random()*20;PT.vx[k]=0;PT.vy[k]=5;PT.vz[k]=G.speed*G.speedMul*3.2;PT.l[k]=1;partMesh.instanceColor.setXYZ(k,1,1,1)}
