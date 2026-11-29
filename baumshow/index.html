@@ -839,6 +839,17 @@ function maybeRecap(force){const fw=Math.min(4,(board.week||0)-1);if(!me||fw<1)r
   document.body.appendChild(el);lsSet('bb_recap',fw);
   const close=()=>el.remove();$('recapX').onclick=close;$('recapGo').onclick=()=>{close();if(!fin){audioOn();if(nx.href)location.href=nx.href+location.search;else newGame()}};
   try{if(a.length&&typeof tone==='function'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),300+i*140))}}catch(e){}}
+
+// Spielstand auf dem Server sichern und auf jedem Gerät zusammenführen (Home-Bildschirm, anderer Browser, neues Handy)
+let syncBusy=false;
+async function syncProg(){if(!me||syncBusy)return;syncBusy=true;const who=me;try{loadMeta();const fresh=!Object.keys(prog.best||{}).length;
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:who,prog:{best:prog.best,stars:prog.stars,level:prog.level,ms:prog.ms,coins,perm,wins}})});
+  const j=await r.json();if(!j.ok||!j.prog||who!==me)return;const sv=j.prog;if(G)return;
+  const before=total()+'|'+prog.level;
+  prog.best=Object.assign({},sv.best||{});prog.stars=Object.assign({},sv.stars||{});prog.level=Math.max(prog.level,sv.level||1);prog.ms=Math.max(prog.ms,sv.ms||0);
+  perm=Object.assign(perm,sv.perm||{});wins=Object.assign(wins,sv.wins||{});if(fresh)coins=Math.max(coins,sv.coins||0);
+  lsSet('bb_prog_'+SEA+me,prog);lsSet('bb_perm_'+SEA+me,perm);lsSet(winsKey(),wins);lsSet('bb_coins_'+SEA+me,coins);
+  if(before!==total()+'|'+prog.level&&!G)renderLists()}catch(e){}finally{syncBusy=false}}
 async function fetchBoard(){try{const r=await fetch(API+'?game='+GNOW,{cache:'no-store'});if(!r.ok)throw 0;board=await r.json();lsSet('bb_board',board);renderLists();try{maybeRecap()}catch(e){}return true}catch(e){return false}}
 async function submit(score,level,dur){
   const pend=lsGet('bb_pending',[]);pend.push({player:me,score,level,duration_ms:Math.round(dur),game:'run'});
@@ -849,7 +860,7 @@ async function submit(score,level,dur){
 function showScreen(id){
   for(const s of ['who','start','over','upg'])$(s).classList.toggle('hidden',s!==id);music(id?'menu':'game');if(id==='start'&&me&&!lsGet('bb_intro2',false)){$('intro').classList.remove('hidden');$('introOk').onclick=()=>{lsSet('bb_intro2',true);$('intro').classList.add('hidden');audioOn();try{maybeRecap()}catch(e){}}}if(id){$('champ').classList.add('hidden');clearGhost()}
   if(id==='start'||id==='who'||id==='over'){$('hud').classList.add('hidden');$('cnt').classList.add('hidden');$('hpLbl').classList.add('hidden');$('hint').classList.add('hidden')}
-  if(id==='start'){renderLists();fetchBoard();countdown();if(G){clearLevel();G=null}if(me)buildPlayer()}
+  if(id==='start'){renderLists();fetchBoard();syncProg();countdown();if(G){clearLevel();G=null}if(me)buildPlayer()}
   if(id==='who')renderLists();
 }
 function countdown(){
@@ -860,7 +871,7 @@ function countdown(){
 function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
 function showResult(){
   const L=G.level,ls=G.score,ratio=G.N/Math.max(1,G.nPlan),st=ratio>=.45?3:ratio>=.2?2:1;
-  const old=prog.best[L]||0,isRec=ls>old;prog.best[L]=Math.max(old,ls);prog.stars[L]=Math.max(prog.stars[L]||0,st);prog.level=Math.max(prog.level,L+1);prog.ms+=G.playMs;lsSet('bb_prog_'+SEA+me,prog);
+  const old=prog.best[L]||0,isRec=ls>old;prog.best[L]=Math.max(old,ls);prog.stars[L]=Math.max(prog.stars[L]||0,st);prog.level=Math.max(prog.level,L+1);prog.ms+=G.playMs;lsSet('bb_prog_'+SEA+me,prog);setTimeout(()=>{if(!G||G.state!=='run')syncProg()},50);
   const tot=total();myBest=tot;$('bomb').classList.add('hidden');$('hud').classList.add('hidden');$('cnt').classList.add('hidden');
   $('upgSub').textContent=P[G.base.boss].name+'s Burg in '+ORTE[(L-1)%ORTE.length]+' ist gefallen!';
   $('cards').innerHTML='<div style="font-size:64px;color:#ffd54a;letter-spacing:6px;text-shadow:0 4px 0 #b9790a" id="stars">☆☆☆</div><div class="big" style="font-size:56px" id="rScore">0</div><div class="sub">Level-Punkte'+(isRec&&old>0?' · neuer Level-Rekord':'')+'</div><div class="pill">+'+G.runCoins+' 🪙 · Gesamt: '+tot.toLocaleString('de-DE')+' Punkte</div><div class="taunt" id="rTaunt"></div><button class="btn" id="next">WEITER · Level '+(L+1)+'</button><button class="btn ghost" id="rMenu">Menü &amp; Werkstatt</button>';
