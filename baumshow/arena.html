@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>/* Saisonstart 29.11.: Testdaten auf jedem Handy einmalig löschen; persönlicher Link ?ich=name; Spiele erst ab ihrer Woche */
+<script>/* Saisonstart 29.11.: Testdaten auf jedem Handy einmalig löschen; Spiele erst ab ihrer Woche */
 (function(){try{var L=localStorage,q=new URLSearchParams(location.search),now=new Date();
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
-var ich=(q.get('ich')||'').toLowerCase();if(['henrik','alica','eric','sophia','fred','selina','jerome','moni'].indexOf(ich)>=0){L.setItem('bb_me',JSON.stringify(ich));L.setItem('bb_fixed',JSON.stringify(ich))}
-var fx=L.getItem('bb_fixed');if(fx)L.setItem('bb_me',fx);
+L.removeItem('bb_fixed');
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
 if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles'))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
