@@ -6,8 +6,9 @@
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
-if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles'))location.replace('index.html'+location.search);
+if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
+<script src="snd/track.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -221,7 +222,7 @@ function start(){
   const order=PEOPLE.slice(),sk=[.84,.88,.92,.96,1,1.04,1.08].sort(()=>Math.random()-.5),off=0;O=[];
   Hs=order.map((p,i)=>{const a=off+i/7*6.283;return {i,id:p.id,name:p.name,color:p.color,x:p.id!==me?C+Math.cos(a)*1500:C,y:p.id!==me?C+Math.sin(a)*1500:C+60,m:0,R:RAD(0),Rs:RAD(0),bot:p.id!==me,remote:false,nx:null,ny:null,skill:sk[i%7],tx:C,ty:C,tt:0,dead:0,eaten:0}});
   pl=Hs.find(h=>h.id===me);$('tags').innerHTML='';tags.length=0;Hs.forEach((h,i)=>{holeGrp[i].userData.ring.material.color.set(h.color);const d=document.createElement('div');d.className='tag'+(h.id===me?' me':'');d.innerHTML='<span></span><img src="img/h_'+h.id+'.png" style="border-color:'+h.color+'">';$('tags').appendChild(d);tags.push(d)});
-  time=DUR;prom=0;puke=0;drunk=0;stalls=0;tier=0;shake=0;jx=jy=0;dusk=0;lastTick=99;camD=420;dustN=0;state='play';T0=performance.now();
+  time=DUR;prom=0;puke=0;drunk=0;stalls=0;tier=0;shake=0;jx=jy=0;dusk=0;lastTick=99;camD=420;dustN=0;state='play';T0=performance.now();if(window.BBplay)BBplay.begin('loch',1,()=>performance.now()-T0);
   if(netStart()){state='wait';for(const h of Hs)if(h!==pl){h.bot=false;h.remote=true}toast('Verbinde …')}else{seed=Math.floor(Math.random()*2e9);buildSeeded(seed)}
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('next').classList.remove('hidden');$('mini').classList.remove('hidden');
   if(!MUTE){Xmas.rate(1);Xmas.start(1)}toast('Schluck alles, was reinpasst!','#ffd54a');
@@ -235,7 +236,7 @@ function retarget(h){
     for(let k=0;k<n;k++){const o=O[Math.floor(Math.random()*O.length)];if(o.eat||o.dead>0||o.r>=lim)continue;const d=Math.hypot(o.x-h.x,o.y-h.y),sc=TY[o.t].v/(d+90);if(sc>bs){bs=sc;t=o}}
     h.tg=t;h.tgT=3.5}
   if(t){h.tx=t.x;h.ty=t.y}else{h.tx=C+rnd(-900,900);h.ty=C+rnd(-900,900)}h.tt=.3}
-function end(){
+function end(){if(window.BBplay)BBplay.end('end');
   state='over';Xmas.stop();netEnd();const pts=Math.round(pl.m),rk=Hs.slice().sort((a,b)=>b.m-a.m).indexOf(pl)+1;
   const bk='bb_loch_best_'+me,old=lsGet(bk,0);if(pts>old)lsSet(bk,pts);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{for(const id of ['hud','next','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Größtes Loch von Delbrück!':'Zeit abgelaufen';$('oPts').textContent=pts.toLocaleString('de-DE');
@@ -318,7 +319,7 @@ requestAnimationFrame(loop);
 window.__loch={tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-01-0721',busy=false;
+(function(){var BUILD='2026-12-03-2332',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}

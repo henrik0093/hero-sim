@@ -6,8 +6,9 @@
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
-if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles'))location.replace('index.html'+location.search);
+if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
+<script src="snd/track.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -199,11 +200,11 @@ function start(){
   owner.fill(-1);trail.fill(-1);const order=PEOPLE.slice();
   E=order.map((p,i)=>({i,id:p.id,name:p.name,color:p.color,rgb:hex(p.color),bot:p.id!==me,human:false,nx:null,ny:null,alive:false,kills:0,resp:0,x:0,y:0,a:0,ta:0,cells:[],speed:p.id!==me?rnd(10,10.9):11,skill:rnd(.6,1),hunter:Math.random()<.8,grace:0}));
   pl=E.find(e=>e.id===me);const cli=netStart();if(!cli){for(const e of E)spawn(e);pl.grace=2}buildActors();
-  time=DUR;best=0;shake=0;jx=jy=0;lastTick=99;cd=3.2;PT.n=0;state='count';T0=performance.now();dirty=true;if(cli){state='wait';toast('Verbinde …')}
+  time=DUR;best=0;shake=0;jx=jy=0;lastTick=99;cd=3.2;PT.n=0;state='count';T0=performance.now();if(window.BBplay)BBplay.begin('arena',1,()=>performance.now()-T0);dirty=true;if(cli){state='wait';toast('Verbinde …')}
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('mini').classList.remove('hidden');
   if(!MUTE){Xmas.rate(1);Xmas.start(2)}
 }
-function end(){
+function end(){if(window.BBplay)BBplay.end('end');
   state='over';Xmas.stop();netEnd();const pct=Math.max(best,count(pl.i)*100/TOT),rk=E.slice().sort((a,b)=>count(b.i)-count(a.i)).indexOf(pl)+1,rb=[300,150,75][rk-1]||0,score=Math.min(1000,Math.round(pct*10)+rb+pl.kills*20);
   const bk='bb_arena_pts_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
@@ -259,7 +260,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-01-0721',busy=false;
+(function(){var BUILD='2026-12-03-2332',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}

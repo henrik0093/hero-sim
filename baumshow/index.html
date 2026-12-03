@@ -6,8 +6,9 @@
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
-if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles'))location.replace('index.html'+location.search);
+if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
+<script src="snd/track.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -510,6 +511,7 @@ function newGame(){
      shield:0,bombs:0,combo:0,freeze:0,slow:0,clean:true,runCoins:0,speedMul:.3,pop:0,kick:0,shotT:0,touched:false,why:'',hud:1,passed:false,bossT:0,atkT:0,nPlan:10,hpShow:0};
   G.old=prog.best[G.level]||0;G.tot0=total()-G.old;
   overMsg='';buildPlayer();startLevel();music('game');musRate(1);
+  {const g=G;if(window.BBplay)BBplay.begin('run',g.level,()=>g.playMs)}
   showScreen(null);$('hud').classList.remove('hidden');$('cnt').classList.remove('hidden');
   if(!lsGet('bb_seenhint3',false))$('hint').classList.remove('hidden');
 }
@@ -858,7 +860,7 @@ function modesHTML(){const done=PEOPLE.filter(p=>p.id!==me).reduce((a,p)=>a+Math
   const m2=all||done>=14,m3=all||lsGet('bb_arena_best_'+me,0)>=25;
   return '<h3><span>Weitere Spielmodi</span><span></span></h3><a class="mode'+(m2?'':' lock')+'" '+(m2?'href="arena.html'+location.search+'"':'')+'>'+(m2?'⚔️':'🔒')+' <b>Modus 2: Delbrück erobern</b><br><small>'+(m2?'Arena gegen die anderen 7':'Erst jede Burg 2x erobern ('+done+'/14)')+'</small></a><a class="mode'+(m3?'':' lock')+'" '+(m3?'href="loch.html'+location.search+'"':'')+'>'+(m3?'🕳️':'🔒')+' <b>Modus 3: Schneeloch</b><br><small>'+(m3?'Schluck alles, was kleiner ist':'Erst in der Arena 25 % der Karte erobern')+'</small></a>'}
 const WEEKS=[{from:'2026-11-29',t:'Wichtel-Sturm',ic:'🏃',d:'Laufen, schießen, Burg stürmen'},{from:'2026-12-06',t:'Schneeloch',ic:'🕳️',d:'Schluck alles, was kleiner ist',href:'loch.html'},{from:'2026-12-13',t:'Delbrück erobern',ic:'⚔️',d:'Arena gegen die anderen 7',href:'arena.html'},{from:'2026-12-20',t:'Farbschlacht',ic:'🎨',d:'Färbe Delbrück in deiner Farbe',href:'paint.html'}];
-function weekNow(){const t=new Date();let w=-1;WEEKS.forEach((x,i)=>{if(t>=new Date(x.from+'T00:00:00'))w=i});return w}
+function weekNow(){if(window.BB_TEST)return window.BB_TEST-1;const t=new Date();let w=-1;WEEKS.forEach((x,i)=>{if(t>=new Date(x.from+'T00:00:00'))w=i});return w}
 function adv(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),i=['2026-11-29','2026-12-6','2026-12-13','2026-12-20'].indexOf(k);return i<0?'':'🕯️ Frohen '+(i+1)+'. Advent! · '}
 const GNOW=['run','loch','arena','paint'][Math.max(0,weekNow())];
 function weeksHTML(){const w=weekNow(),all=location.search.includes('alles'),cw=Math.max(0,w);
@@ -966,7 +968,7 @@ function countdown(){
 function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
 function showResult(){
   const L=G.level,ls=G.score,ratio=G.N/Math.max(1,G.nPlan),st=ratio>=.45?3:ratio>=.2?2:1;
-  const old=prog.best[L]||0,isRec=ls>old;prog.best[L]=Math.max(old,ls);prog.stars[L]=Math.max(prog.stars[L]||0,st);prog.level=Math.max(prog.level,L+1);prog.ms+=G.playMs;lsSet('bb_prog_'+SEA+me,prog);setTimeout(()=>{if(!G||G.state!=='run')syncProg()},50);
+  const old=prog.best[L]||0,isRec=ls>old;prog.best[L]=Math.max(old,ls);prog.stars[L]=Math.max(prog.stars[L]||0,st);prog.level=Math.max(prog.level,L+1);prog.ms+=G.playMs;if(window.BBplay)BBplay.end('win',G.playMs);lsSet('bb_prog_'+SEA+me,prog);setTimeout(()=>{if(!G||G.state!=='run')syncProg()},50);
   const tot=total();myBest=tot;$('bomb').classList.add('hidden');$('hud').classList.add('hidden');$('cnt').classList.add('hidden');
   $('upgSub').textContent=P[G.base.boss].name+'s Burg in '+ORTE[(L-1)%ORTE.length]+' ist gefallen!';
   $('cards').innerHTML='<div style="font-size:64px;color:#ffd54a;letter-spacing:6px;text-shadow:0 4px 0 #b9790a" id="stars">☆☆☆</div><div class="big" style="font-size:56px" id="rScore">0</div><div class="sub">Level-Punkte'+(isRec&&old>0?' · neuer Level-Rekord':'')+'</div><div class="pill">+'+G.runCoins+' 🪙 · Gesamt: '+tot.toLocaleString('de-DE')+' Punkte</div><div class="taunt" id="rTaunt"></div><button class="btn" id="next">WEITER · Level '+(L+1)+'</button><button class="btn ghost" id="rMenu">Menü &amp; Werkstatt</button>';
@@ -977,7 +979,7 @@ function showResult(){
 }
 function gameOver(){
   G.state='over';G.hold=false;musRate(1);for(const a of ATK){a.on=false;a.mk.visible=false;a.ball.visible=false}$('champ').classList.add('hidden');
-  const why=G.why,L=G.level;prog.ms+=G.playMs;lsSet('bb_prog_'+SEA+me,prog);
+  const why=G.why,L=G.level;prog.ms+=G.playMs;if(window.BBplay)BBplay.end('lose',G.playMs);lsSet('bb_prog_'+SEA+me,prog);
   const gc=addCoins(G.score/15);G.runCoins+=gc;$('bomb').classList.add('hidden');
   banner('KNAPP DANEBEN',why);
   setTimeout(()=>{
@@ -995,7 +997,7 @@ function taunt(score){
   const a=r[i-1];return 'Noch '+(a.s-Math.max(score,mine)+1).toLocaleString('de-DE')+' Punkte bis '+P[a.id].name+' (Platz '+i+').';
 }
 function refreshAvatars(){scene.traverse(o=>{if(o.isSprite&&o.userData.av)o.material.map=avatarTexture(o.userData.av[0],o.userData.av[1])})}
-$('play').onclick=()=>{audioOn();if(GNOW==='run')newGame();else location.href=WEEKS[Math.max(0,weekNow())].href};$('play2').onclick=()=>{audioOn();newGame()};
+$('play').onclick=()=>{audioOn();if(GNOW==='run')newGame();else location.href=WEEKS[Math.max(0,weekNow())].href+(window.BB_TEST?'?test='+window.BB_TEST:'')};$('play2').onclick=()=>{audioOn();newGame()};
 const mb=$('mute');const mset=()=>mb.textContent=MUTE?'🔇 Ton ist aus':'🔊 Ton ist an';mset();mb.onclick=()=>{MUTE=!MUTE;lsSet('bb_mute',MUTE);mset();if(MUTE)stopMus();else{audioOn();music(wantMus||'menu')}};
 $('again').onclick=()=>{audioOn();newGame()};
 $('toMenu').onclick=()=>showScreen('start');
@@ -1012,7 +1014,7 @@ window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();re
 
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-01-0721',busy=false;
+(function(){var BUILD='2026-12-03-2332',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
