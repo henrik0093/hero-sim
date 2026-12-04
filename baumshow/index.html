@@ -9,6 +9,7 @@ var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12
 if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
 <script src="snd/track.js"></script>
+<script src="snd/ico.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -171,6 +172,7 @@ html,body{height:100%;overflow:hidden;background:#7fb6ef;font-family:'Fredoka',s
 </div>
 
 <script type="module">
+await (window.EMO_READY||Promise.resolve());
 import * as THREE from 'three';
 
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';
@@ -1014,7 +1016,7 @@ window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();re
 
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-04-0931',busy=false;
+(function(){var BUILD='2026-12-04-0947',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
