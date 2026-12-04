@@ -262,7 +262,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-04-0947',busy=false;
+(function(){var BUILD='2026-12-04-1020',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
