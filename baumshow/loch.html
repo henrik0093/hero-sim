@@ -190,7 +190,7 @@ function buildModels(){const W='#ffffff',RED='#d42a35',WOOD='#9a6238';
 // ---------- Spiel ----------
 let prom=0,puke=0,drunk=0,stalls=0,O=[],Hs=null,pl,time,state='menu',shake=0,jx=0,jy=0,down=false,ox0=0,oy0=0,tier=0,hudT=0,tT=0,lastTick=99,dusk=0,camD=420;
 let omgT=0;function omg(o){const k=TY[o.t].k,mine=TY[o.t].own===me;let txt,ic=['w_'+k];
-  if(k==='katze'){if(mine)txt='OMG! Du hast deine eigene Katze gegessen!';else{catsEaten++;if(catsEaten>=2){txt='OMG! Jetzt hast du auch Monis zweite Katze gegessen!';ic=['w_katze','w_katze']}else txt='OMG! Du hast eine von Monis Katzen gegessen!'}}
+  if(k==='katze'){if(mine)txt='OMG! Du hast deine eigene Katze gegessen!';else{catsEaten++;if(catsEaten>=2){txt='OMG! Du hast beide Katzen von Moni gegessen!';ic=['w_katze','w_katze']}else txt='OMG! Du hast eine von Monis Katzen gegessen!'}}
   else if(k==='ferkel')txt=mine?'OMG! Du hast dein eigenes Ferkel gegessen!':'OMG! Du hast Freds Ferkel gegessen!';
   else if(k==='kartoffel')txt=mine?'OMG! Du hast deine eigenen Kartoffeln gegessen!':'OMG! Du hast Henriks Kartoffeln gegessen!';
   else if(k==='schrott')txt=mine?'OMG! Du hast deinen eigenen Schrott gegessen!':'OMG! Du hast Erics Schrott gegessen! Rechnung kommt!';
@@ -307,7 +307,7 @@ function update(dt){
         if(h===pl){pop(o.x,o.y,(v>=0?'+':'')+v,GR[o.t]>=1);const n=performance.now();if(n-lastTone>45){lastTone=n;tone(320+Math.min(900,v*16)+Math.random()*40,.08,'sine',.06,200)}if(GR[o.t]>=2){shake=1.2;if(o.t!==9||(prom<2&&puke<=0))toast('+'+v+' '+TY[o.t].n.replace(/^(die|das|der) /,''),'#ffd54a');tone(90,.7,'sawtooth',.1,35);tone(60,.9,'sine',.12,30)}else if(GR[o.t]>=1)shake=Math.max(shake,.25)}break}}
   }
   for(let k=0;k<dustN;k++){DP.vy[k]-=260*dt;DP.x[k]+=DP.vx[k]*dt;DP.y[k]+=DP.vy[k]*dt;DP.z[k]+=DP.vz[k]*dt;if(DP.y[k]<2){DP.y[k]=2;DP.vy[k]*=-.3}DP.l[k]-=dt*1.3;if(DP.l[k]<=0){const l=--dustN;for(const a of ['x','y','z','vx','vy','vz','l'])DP[a][k]=DP[a][l];k--}}
-  const lim=pl.R*.8;let ni=ORD.findIndex(i=>TY[i].r>=lim);if(ni<0)ni=ORD.length;if(ni>tier){if(tier>0){const t=TY[ORD[ni-1]];toast('Jetzt passen '+t.n+' rein!','#7dffb0');tone(600,.25,'triangle',.08,1300)}tier=ni}
+  const lim=pl.R*.8;let ni=ORD.findIndex(i=>TY[i].r>=lim);if(ni<0)ni=ORD.length;if(ni>tier){if(tier>0){const t=TY[ORD[ni-1]];tone(600,.25,'triangle',.08,1300)}tier=ni}
   netTick(dt);
   hudT-=dt;if(hudT<=0){hudT=.2;const rk=Hs.slice().sort((a,b)=>b.m-a.m);$('pts').innerHTML=Math.round(pl.m).toLocaleString('de-DE')+(prom>=1?' <img src="img/w_mug.png" style="height:1em;vertical-align:-.12em">'+Math.floor(prom):'');$('time').innerHTML='<img src="img/w_uhr.png" style="height:1em;vertical-align:-.12em"> '+Math.ceil(time);$('time').classList.toggle('hot',time<=10);
     $('top3').innerHTML=rk.slice(0,3).map((h,i)=>(h===pl?'<b>':'')+(i+1)+'. '+h.name+' '+Math.round(h.m)+(h===pl?'</b>':'')).join('<br>')+(rk.indexOf(pl)>2?'<br><b>'+(rk.indexOf(pl)+1)+'. '+pl.name+' '+Math.round(pl.m)+'</b>':'');
@@ -349,7 +349,7 @@ requestAnimationFrame(loop);
 window.__loch={map(){return MAPI},look(k,d){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0);if(!o)return null;pl.x=o.x;pl.y=o.y+(d||260);for(let i=0;i<3;i++)update(.02);return [o.x,o.y]},eat(k){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0&&!o.eat);if(!o)return null;if(pl.m<600){pl.m=600;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;update(.02);return $('omg').textContent},tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-04-0930',busy=false;
+(function(){var BUILD='2026-12-04-0931',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
