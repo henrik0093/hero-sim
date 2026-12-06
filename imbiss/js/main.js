@@ -8,7 +8,7 @@ let acc = 0, lastT = 0, prevSpeed = 1;
 
 function onMsg(m) {
   if (!document.getElementById('app') || $('#app').classList.contains('hidden')) return;
-  const good = m.mission || /fertig|bestanden|erreicht|Übernahme|Goldene|Willkommen in/.test(m.t);
+  const good = m.mission || m.ach || /fertig|bestanden|erreicht|Übernahme|Goldene|Willkommen in/.test(m.t);
   const bad = /pleite|Insolvenz|durchgefallen|gekündigt|Minus|Streik|Kritisch|Preiskampf/.test(m.t);
   if (S && S.speed >= 3 && !good && !bad) return; // bei Vollgas nur Wichtiges
   toast(m.i, m.t, m.b, good ? 'good' : bad ? 'bad' : '');

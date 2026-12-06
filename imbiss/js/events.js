@@ -134,7 +134,7 @@ function eventsDaily(ctx) {
   const di = ctx.di;
   if (di.month === 9 && di.dom === 15 && ownStores().length) {
     const bt = bestTaste();
-    if (bt >= 58) { for (const c of ownCities()) S.aw.p[c] = Math.min(100, (S.aw.p[c] || 0) + 6); S.cash += 10000; msg('🏆', 'Die Goldene Fritte!', 'Dein bestes Gericht (Geschmack ' + Math.round(bt) + ') gewinnt den Branchenpreis „Goldene Fritte“: 10.000 € Preisgeld und +6 % Bekanntheit überall!'); }
+    if (bt >= 58) { S.stats.awards = (S.stats.awards || 0) + 1; for (const c of ownCities()) S.aw.p[c] = Math.min(100, (S.aw.p[c] || 0) + 6); S.cash += 10000; msg('🏆', 'Die Goldene Fritte!', 'Dein bestes Gericht (Geschmack ' + Math.round(bt) + ') gewinnt den Branchenpreis „Goldene Fritte“: 10.000 € Preisgeld und +6 % Bekanntheit überall!'); }
     else msg('🏆', 'Goldene Fritte verliehen', 'Leider ging der Preis an jemand anderen. Für eine Chance brauchst du ein Gericht mit Geschmack 58+.');
   }
   // Spieltag-Hinweis

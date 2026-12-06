@@ -91,6 +91,7 @@ function newGame(opt) {
   genWeather(); refreshCandidates(true);
   msg('🎉', 'Willkommen, ' + S.company.name + '!', 'Du hast ' + fmtMoney(S.cash) + ' Startkapital und einen Traum: das größte Imbiss-Imperium des Landes. Fang klein an – mit einer Imbissbude in Neustadt. Tipp: Tippe auf der Karte auf einen Stadtteil.');
   recalcProducts();
+  if (typeof applyLegacy === 'function') applyLegacy();
   return S;
 }
 function uid() { return S.nextId++; }
@@ -113,7 +114,7 @@ function prodRaw(p) {
   return { cost, t, h: clamp(h, 0, 100), s: clamp(sp, 0, 100), tags: [...tags], gc };
 }
 function groupCostMul(g, city) {
-  let m = SUPPLIERS[S.suppliers[g]].cost;
+  let m = SUPPLIERS[S.suppliers[g]].cost * (1 - perk('einkauf') * 0.03);
   for (const pk in S.prod) if (PRODUCTION[pk].g === g) m *= PRODUCTION[pk].mul;
   if (city && S.zk[city]) m *= 0.9;
   for (const e of S.effects) if (e.kind === 'cost' && e.g === g) m *= e.mul;
@@ -162,7 +163,7 @@ function logsum(arr, k = 1.3) { if (!arr.length) return -9; let m = -1e9; for (c
 /* ---------- Filialen ---------- */
 function addStore(owner, loc, fmt, silent, extra) {
   const F = FORMATS[fmt];
-  const st = Object.assign({ id: uid(), owner, loc, fmt, eq: {}, hours: 'normal', rep: owner === 'p' ? 50 : 45 + (S.comps[owner] ? S.comps[owner].q * 0.2 : 0), hyg: 70, closed: 0, built: S.day, hist: [], t: null, name: LOCS[loc].name, inv: F.cost, franchise: false }, extra || {});
+  const st = Object.assign({ id: uid(), owner, loc, fmt, eq: {}, hours: 'normal', rep: owner === 'p' ? 50 + perk('charme') * 3 : 45 + (S.comps[owner] ? S.comps[owner].q * 0.2 : 0), hyg: 70, closed: 0, built: S.day, hist: [], t: null, name: LOCS[loc].name, inv: F.cost, franchise: false }, extra || {});
   for (const k of EQ_KEYS) st.eq[k] = F.start[k] || 0;
   S.stores.push(st);
   return st;
@@ -403,6 +404,7 @@ function simulateDay() {
   S.quarter.profit += day.profit;
   S.stats.totalRev += day.rev;
   S.stats.maxCust = Math.max(S.stats.maxCust, day.cust);
+  S.stats.totalCust = (S.stats.totalCust || 0) + day.cust; S.stats.maxDeliv = Math.max(S.stats.maxDeliv || 0, day.deliv); S.stats.maxDebt = Math.max(S.stats.maxDebt || 0, S.debt);
   S.stats.maxProfit = Math.max(S.stats.maxProfit, day.profit);
   // Konkurrenz
   compDaily(ctx);
@@ -432,13 +434,14 @@ function simulateDay() {
   S.yday = day;
   // Aktienkurs
   if (S.ipo.done) { S.ipo.price = val / 1e6 * S.ipo.sent; S.ipo.sent = clamp(S.ipo.sent + (1 - S.ipo.sent) * 0.05 + rnd(-0.02, 0.02), 0.6, 1.5); }
+  if (typeof extrasDaily === 'function') extrasDaily(day, ctx);
   checkMissions();
 }
 
 /* ---------- Personal ---------- */
 function fairWage(skill) { return 55 + skill * 1.1; }
 function genCandidate(role, hh) {
-  const skill = Math.round(hh ? rnd(55, 88) : Math.pow(Math.random(), 1.3) * 50 + 18);
+  const skill = Math.min(95, Math.round((hh ? rnd(55, 88) : Math.pow(Math.random(), 1.3) * 50 + 18) + perk('personal') * 4));
   const traits = []; const pool = Object.keys(TRAITS);
   const nT = chance(0.35) ? 0 : chance(0.7) ? 1 : 2;
   while (traits.length < nT) {
@@ -491,7 +494,7 @@ function awarenessDaily() {
   }
   for (const c of CITY_KEYS) {
     let a = S.aw.p[c] || 0;
-    a = a * 0.995 + (pres['p|' + c] || 0) * (1 - a / 100);
+    a = a * (0.995 + perk('bekanntheit') * 0.0006) + (pres['p|' + c] || 0) * (1 - a / 100);
     S.aw.p[c] = clamp(a, 0, 100);
     for (const ck in S.comps) {
       const cs = S.comps[ck]; if (!cs.alive) continue;
@@ -535,7 +538,7 @@ function startResearch(k) {
 }
 function researchDaily() {
   const c = S.research.cur; if (!c) return;
-  c.left -= 1 + S.lab * 0.5;
+  c.left -= (1 + S.lab * 0.5) * (1 + perk('forschung') * 0.2);
   if (c.left <= 0) {
     S.research.done[c.id] = S.day; S.research.cur = null; const R = RESEARCH[c.id];
     msg(R.i, 'Forschung fertig: ' + R.n, R.d);
@@ -591,7 +594,7 @@ function compDaily(ctx) {
     const mine = S.stores.filter(s => s.owner === ck);
     // Pleite?
     if (cs.cash < -60000 || (mine.length === 0 && cs.cash < 20000)) {
-      cs.alive = false; S.stores = S.stores.filter(s => s.owner !== ck);
+      cs.alive = false; S.stores = S.stores.filter(s => s.owner !== ck); S.stats.compBankrupt = (S.stats.compBankrupt || 0) + 1;
       msg('💥', C.n + ' ist pleite!', 'Alle Filialen von ' + C.n + ' schließen. Die Standorte sind frei.' + (cs.own > 0 ? ' Deine Aktien sind leider wertlos.' : ''));
       continue;
     }
@@ -766,7 +769,7 @@ function franchiseFee(locId) { const aw = S.aw.p[LOCS[locId].city] || 0; return 
 /* ---------- Speichern ---------- */
 function save() { if (!S) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function load() {
-  try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; S = JSON.parse(raw); S._sold = {}; S._royalty = 0; recalcProducts(); return S; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; S = JSON.parse(raw); S._sold = {}; S._royalty = 0; if (typeof migrate === 'function') migrate(); recalcProducts(); return S; } catch (e) { return null; }
 }
 function exportSave() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
-function importSave(str) { try { const o = JSON.parse(decodeURIComponent(escape(atob(str.trim())))); if (!o || !o.company) return false; S = o; S._sold = {}; S._royalty = 0; recalcProducts(); save(); return true; } catch (e) { return false; } }
+function importSave(str) { try { const o = JSON.parse(decodeURIComponent(escape(atob(str.trim())))); if (!o || !o.company) return false; S = o; S._sold = {}; S._royalty = 0; if (typeof migrate === 'function') migrate(); recalcProducts(); save(); return true; } catch (e) { return false; } }

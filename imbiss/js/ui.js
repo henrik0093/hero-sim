@@ -422,11 +422,11 @@ function sAssign(storeId) {
    FIRMA
    ============================================================ */
 function vFirm() {
-  const tabs = { marketing: '📣 Marketing', research: '🔬 Forschung', supply: '🚛 Lieferkette', expansion: '🗺️ Expansion', bank: '🏦 Bank', stock: '📈 Börse', settings: '⚙️ Optionen' };
+  const tabs = { marketing: '📣 Marketing', research: '🔬 Forschung', supply: '🚛 Lieferkette', expansion: '🗺️ Expansion', bank: '🏦 Bank', stock: '📈 Börse', legacy: '👑 Vermächtnis', settings: '⚙️ Optionen' };
   let h = `<div class="chips scroll" style="margin-bottom:12px">`;
   for (const k in tabs) h += `<button class="chip ${UI.firm === k ? 'on' : ''}" data-a="firm" data-s="${k}">${tabs[k]}</button>`;
   h += `</div>`;
-  return h + { marketing: fMarketing, research: fResearch, supply: fSupply, expansion: fExpansion, bank: fBank, stock: fStock, settings: fSettings }[UI.firm]();
+  return h + { marketing: fMarketing, research: fResearch, supply: fSupply, expansion: fExpansion, bank: fBank, stock: fStock, legacy: fLegacy, settings: fSettings }[UI.firm]();
 }
 function fMarketing() {
   const cities = CITY_KEYS.filter(c => S.cities[c]); if (!S.cities[UI.city]) UI.city = 'neustadt';
@@ -528,11 +528,11 @@ function fSettings() {
    ZAHLEN
    ============================================================ */
 function vNums() {
-  const tabs = { overview: '📊 Übersicht', market: '🥊 Markt', goals: '🎯 Ziele', news: '📰 Nachrichten' };
+  const tabs = { overview: '📊 Übersicht', market: '🥊 Markt', goals: '🎯 Ziele', ach: '🏅 Erfolge', news: '📰 Nachrichten' };
   let h = `<div class="chips scroll" style="margin-bottom:12px">`;
   for (const k in tabs) h += `<button class="chip ${UI.nums === k ? 'on' : ''}" data-a="nums" data-s="${k}">${tabs[k]}</button>`;
   h += `</div>`;
-  return h + { overview: nOverview, market: nMarket, goals: nGoals, news: nNews }[UI.nums]();
+  return h + { overview: nOverview, market: nMarket, goals: nGoals, ach: nAch, news: nNews }[UI.nums]();
 }
 function nOverview() {
   const y = S.yday || { rev: 0, cogs: 0, wages: 0, rent: 0, util: 0, other: 0, profit: 0, cust: 0, royalty: 0, retail: 0 };
