@@ -879,6 +879,7 @@ function esc(t){return String(t).replace(/[<>&"]/g,'')}
 function socialHTML(){const r=ranking().filter(x=>x.s>0),t=board.taunt,top=r[0];let h='';
   if(overMsg)h+='<div class="over2">'+overMsg+'</div>';
   if(t&&t.text&&P[t.player])h+='<div class="taunt2">'+avHTML(t.player)+'<span>„'+esc(t.text)+'“<br><small>'+P[t.player].name+', Platz 1</small></span></div>';
+  if(top&&top.id===me)h+='<div style="margin:4px 0 8px;padding:10px 12px;border-radius:14px;background:#ffd54a;color:#5a3500;font-weight:700;text-align:left;animation:pulse 1s infinite alternate">🏆 Du bist Platz 1 der Woche!<br><span style="font-weight:600;font-size:14px">'+(t&&t.player===me?'Dein Spruch steht bei allen. Du kannst ihn jederzeit ändern:':'Schreib jetzt einen Spruch. Alle sehen ihn mit deinem Gesicht, bis dich jemand überholt:')+'</span></div>';
   if(top&&top.id===me)h+='<div class="tset"><input id="tIn" maxlength="70" placeholder="Dein Spruch als Platz 1 …"><button id="tBtn">Senden</button></div>';
   return h}
 function checkLead(){const r=ranking().filter(x=>x.s>0),top=r[0],k='bb_lead_'+SEA+me,prev=lsGet(k,null);if(!top||!me)return;
@@ -1016,7 +1017,7 @@ window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();re
 
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1806',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1855',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
