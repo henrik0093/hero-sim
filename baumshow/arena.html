@@ -266,7 +266,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1247',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1256',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

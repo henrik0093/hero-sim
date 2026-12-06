@@ -114,7 +114,7 @@ const TY=[{k:'cookie',r:9,v:1,n:'Plätzchen'},{k:'wurst',r:11,v:2,n:'Bratwurst'}
   {k:'tree',r:26,v:8,n:'Tannenbäume'},{k:'sled',r:32,v:12,n:'Schlitten'},{k:'deer',r:40,v:18,n:'Rentiere'},{k:'stall',r:58,v:36,n:'Glühweinbuden'},{k:'church',r:85,v:70,n:'die Kirche'},{k:'wheel',r:105,v:120,n:'das Riesenrad'},
   {k:'katze',r:15,v:25,n:'Monis Katzen',m:1,own:'moni'},{k:'ferkel',r:14,v:6,n:'Freds Ferkel',m:1,own:'fred'},{k:'kartoffel',r:12,v:4,n:'Henriks Kartoffeln',m:1,own:'henrik'},
   {k:'baer',r:18,v:8,n:'Alicas Kuschelbären',m:1,own:'alica'},{k:'giraffe',r:24,v:10,n:'Sophias Giraffen',m:1,own:'sophia'},{k:'schrott',r:22,v:9,n:'Erics Schrott',m:1,own:'eric'},
-  {k:'fachwerk',r:64,v:42,n:'die Fachwerkhäuser',m:1},{k:'speicher',r:62,v:40,n:'der Speicher von 1577',m:1},{k:'monas',r:74,v:58,n:'Monas Familienservice',m:1},
+  {k:'lakmann',r:74,v:55,n:'Lakmanns Hof',m:1},{k:'speicher',r:62,v:40,n:'der Speicher von 1577',m:1},{k:'monas',r:74,v:58,n:'Monas Familienservice',m:1},
   {k:'regett',r:82,v:70,n:'das Autohaus Regett',m:1},{k:'mueck',r:96,v:95,n:'der Schrottplatz Mückenhaupt',m:1},{k:'dkchurch',r:100,v:110,n:'St. Johannes Baptist',m:1},
   {k:'whchurch',r:100,v:110,n:'St. Joseph',m:1},{k:'koeck',r:112,v:150,n:'Köckerling',m:1},
   {k:'korn',r:12,v:5,n:'Selinas Korn-Eistee',m:1,own:'selina'},{k:'filet',r:13,v:5,n:'Jeromes Filet',m:1,own:'jerome'},
@@ -240,7 +240,7 @@ function buildWorld(){O=[];glowList=[];
   for(const a of LINES)for(const b of LINES){if(a===C&&b===C)continue;for(let i=0;i<3;i++){const an=i/3*6.283+rnd(0,1);stallSet(a+Math.cos(an)*175,b+Math.sin(an)*175,3)}}
   // Eine gemeinsame Karte: Delbrück und Westenholz zusammen, Gebäude jede Runde neu verteilt
   {const SL=[[1450,330],[C,330],[3750,330],[1300,WS-330],[C,WS-340],[3900,WS-330],[330,1300],[330,C],[330,3900],[WS-330,1300],[WS-330,C],[WS-330,3900]],
-    BL=[11,23,24,22,25,20,21,18,18,18,19,19];
+    BL=[11,23,24,22,25,20,21,18,19,19];
    for(let i=SL.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SL[i],SL[j]]=[SL[j],SL[i]]}
    BL.forEach((t,i)=>add(t,SL[i][0],SL[i][1]))}
   for(let i=0;i<290;i++){let x,y,k=0;do{x=rnd(70,WS-70);y=rnd(70,WS-70)}while(k++<30&&(street(x,y,130)||Math.hypot(x-C,y-C)<600||inZone(x,y)));add(6,x,y)}
@@ -393,7 +393,7 @@ requestAnimationFrame(loop);
 window.__loch={map(){return MAPI},church(){pl.m=1500;pl.R=RAD(pl.m);const o=O.find(o=>TY[o.t].k==='whchurch');if(!o)return 'no church';pl.x=o.x;pl.y=o.y+5;for(let i=0;i<30;i++)update(.05);return [chT.toFixed(1),Math.round(pl.x),Math.round(pl.y),O.filter(o=>o.inn).length]},chLeft(){return O.filter(o=>o.inn&&o.dead<=0).length},look(k,d){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0);if(!o)return null;pl.x=o.x;pl.y=o.y+(d||260);for(let i=0;i<3;i++)update(.02);return [o.x,o.y]},eat(k){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0&&!o.eat);if(!o)return null;if(pl.m<600){pl.m=600;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;update(.02);return $('omg').textContent},tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1247',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1256',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
