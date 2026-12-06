@@ -220,6 +220,9 @@ function gerdEnd(caught){if(!gerd)return;gerd=null;if(gerdGrp)gerdGrp.visible=fa
 function gerdTick(dt){if(!gerd)return;gerd.t-=dt;gerd.R+=(Math.max(70,pl.R*1.15)-gerd.R)*Math.min(1,dt*2);
   const dx=pl.x-gerd.x,dy=pl.y-gerd.y,d=Math.hypot(dx,dy)||1,sp=(225+pl.R*.5)*(chT>0?0:.93)*dt;if(chT<=0){gerd.x+=dx/d*Math.min(sp,d);gerd.y+=dy/d*Math.min(sp,d)}
   if(chT<=0&&d<gerd.R*.55+pl.R*.35){gerdEnd(true);return}if(gerd.t<=0)gerdEnd(false)}
+function popFace(src){let d=document.getElementById('popFace');if(!d){d=document.createElement('img');d.id='popFace';document.body.appendChild(d)}
+  d.src=src;d.style.cssText='position:fixed;left:50%;bottom:12%;width:min(62vw,300px);z-index:9;pointer-events:none;transform:translate(-50%,120%) rotate(-8deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform='translate(-50%,0) rotate(0deg)'}));clearTimeout(d._t);d._t=setTimeout(()=>{d.style.transform='translate(-50%,130%) rotate(8deg)'},1700)}
 let omgT=0;function omg(o){const k=TY[o.t].k,mine=TY[o.t].own===me;let txt,ic=['w_'+k];
   if(k==='katze'){if(mine)txt='OMG! Du hast deine eigene Katze gegessen!';else{catsEaten++;if(catsEaten>=2){txt='OMG! Du hast beide Katzen von Moni gegessen!';ic=['w_katze','w_katze']}else txt='OMG! Du hast eine von Monis Katzen gegessen!'}}
   else if(k==='ferkel')txt=mine?'OMG! Du hast dein eigenes Ferkel gegessen!':'OMG! Du hast Freds Ferkel gegessen!';
@@ -228,7 +231,7 @@ let omgT=0;function omg(o){const k=TY[o.t].k,mine=TY[o.t].own===me;let txt,ic=['
   else if(k==='baer'){if(o.rev){txt='Bäri hat sich gerächt! −10 Punkte';ic=['w_rache']}else txt='OMG! Du hast Alicas Bäri gegessen! Endlich ist er weg!'}
   else if(k==='giraffe')txt='OMG! Du hast Sophia die Giraffe gegessen!';
   else if(k==='korn')txt='Achtung! Selina will Korn-Eistee mit dir trinken!';
-  else if(k==='filet'){if(me==='jerome'){boost=5;txt='Jeromes Filet! Turbo für 5 Sekunden!'}else txt='OMG! Du hast Jeromes Filet gegessen!'}
+  else if(k==='filet'){if(me==='jerome'){boost=5;txt='Jeromes Filet! Turbo für 5 Sekunden!'}else{txt='OMG! Du hast Jeromes Filet gegessen! Jerome ist stinksauer!';popFace('img/j_sauer.png')}}
   else if(k==='salat')txt='Oh mein Gott, Eric hat dir einen Kühlmann Kartoffelsalat angedreht! −10 Punkte!';
   else if(k==='gyros'){boost=5;txt='Pavlos verleiht dir Gyros-Metaxa-Power! 5 Sekunden extra schnell!'}
   else if(k==='hof'){txt='Du hast Schormanns Hof gegessen. Gerd rastet aus und verfolgt dich!';ic=['w_hof','w_gerd'];startGerd(o)}
@@ -394,7 +397,7 @@ requestAnimationFrame(loop);
 window.__loch={map(){return MAPI},church(){pl.m=1500;pl.R=RAD(pl.m);const o=O.find(o=>TY[o.t].k==='whchurch');if(!o)return 'no church';pl.x=o.x;pl.y=o.y+5;for(let i=0;i<30;i++)update(.05);return [chT.toFixed(1),Math.round(pl.x),Math.round(pl.y),O.filter(o=>o.inn).length]},chLeft(){return O.filter(o=>o.inn&&o.dead<=0).length},look(k,d){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0);if(!o)return null;pl.x=o.x;pl.y=o.y+(d||260);for(let i=0;i<3;i++)update(.02);return [o.x,o.y]},eat(k){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0&&!o.eat);if(!o)return null;if(pl.m<600){pl.m=600;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;update(.02);return $('omg').textContent},tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1605',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1806',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
