@@ -71,7 +71,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="toast"></div><div id="omg"></div><div id="chT" class="hidden"></div>
 <div id="menu" class="screen">
   <div class="logo">Schnee<span>LOCH</span></div>
-  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Du bist ein Loch, einen Tag in Delbrück, am nächsten in Westenholz. Zieh mit dem Finger, wohin du willst, und schluck alles, was reinpasst. Je mehr du schluckst, desto größer wirst du.<br><br><b>Punkte:</b> Jedes Teil zählt, große Sachen zählen mehr, bis hin zu Köckerling. Aber Vorsicht vor Monis Katzen, Freds Ferkeln und Co. Jede Glühweinbude macht dich betrunkener: Ab zwei Buden kurz hintereinander torkelst du und alles zählt mehr, mit jeder weiteren noch mehr. Bei zehn musst du kotzen und verlierst die Hälfte deiner Punkte. Der Rausch lässt mit der Zeit nach. Größere Löcher schlucken kleinere. Es zählt dein Stand nach 90 Sekunden.<br><br><b>Tageskarte:</b> Jeden Tag gibt es eine neue Karte, für alle gleich. Die beste Runde des Tages macht dich zum Tagessieger.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Du bist ein Loch in Delbrück und Westenholz. Zieh mit dem Finger, wohin du willst, und schluck alles, was reinpasst. Je mehr du schluckst, desto größer wirst du.<br><br><b>Punkte:</b> Jedes Teil zählt, große Sachen zählen mehr, bis hin zu Köckerling. Aber Vorsicht vor Monis Katzen, Freds Ferkeln und Co. Jede Glühweinbude macht dich betrunkener: Ab zwei Buden kurz hintereinander torkelst du und alles zählt mehr, mit jeder weiteren noch mehr. Bei zehn musst du kotzen und verlierst die Hälfte deiner Punkte. Der Rausch lässt mit der Zeit nach. Größere Löcher schlucken kleinere. Es zählt dein Stand nach 90 Sekunden.<br><br><b>Tageskarte:</b> Jeden Tag gibt es eine neue Karte, für alle gleich. Die beste Runde des Tages macht dich zum Tagessieger.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
   <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -105,7 +105,7 @@ async function sendScore(game,score){try{const r=await fetch(API,{method:'POST',
 async function loadDay(){try{const b=await (await fetch(API+'?game=loch&t='+Date.now(),{cache:'no-store'})).json();const d=b&&b.day;if(!d)return;
   const nm=id=>(PEOPLE.find(p=>p.id===id)||{}).name||id,f=v=>Number(v).toLocaleString('de-DE')+' P.',av=id=>'<img src="img/h_'+id+'.png" style="width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid '+((PEOPLE.find(p=>p.id===id)||{}).color||'#fff')+'">';
   const y=d.yday||[],t=d.today||[],dt=dayStr().split('-');let h='<div style="margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:rgba(255,213,74,.16);border:1px solid rgba(255,213,74,.5);text-align:left;font-size:15px;color:#fff">';
-  h+='<div style="font-size:12px;opacity:.8;margin-bottom:4px">Heute: '+(Math.round(Date.parse(dayStr())/864e5)%2?'Westenholz':'Delbrück')+' · Tageskarte vom '+(+dt[2])+'.'+(+dt[1])+'. · für alle gleich</div>';
+  h+='<div style="font-size:12px;opacity:.8;margin-bottom:4px">Tageskarte vom '+(+dt[2])+'.'+(+dt[1])+'. · für alle gleich</div>';
   h+=y.length?'<div style="margin:4px 0">🏅 <b>Tagessieger gestern:</b><br>'+av(y[0].player)+'<b>'+nm(y[0].player)+'</b> mit '+f(y[0].score)+'</div>':'<div style="margin:4px 0;opacity:.85">🏅 Gestern gab es noch keinen Tagessieger.</div>';
   if(t.length){const mi=t.findIndex(x=>x.player===me);h+='<div style="margin-top:6px">🔥 <b>Heute vorn:</b> '+nm(t[0].player)+' mit '+f(t[0].score)+(t[0].player===me?' (du!)':mi>0?'<br><span style="opacity:.85">Du bist heute Platz '+(mi+1)+' von '+t.length+'</span>':'<br><span style="opacity:.85">Du hast heute noch nicht gespielt.</span>')+'</div>'}
   else h+='<div style="margin-top:6px">🔥 Heute hat noch niemand gespielt. Hol dir den Tagessieg!</div>';
@@ -214,7 +214,7 @@ function buildModels(){const W='#ffffff',RED='#d42a35',WOOD='#9a6238';
 // ---------- Spiel ----------
 let prom=0,puke=0,drunk=0,stalls=0,O=[],Hs=null,pl,time,state='menu',shake=0,jx=0,jy=0,down=false,ox0=0,oy0=0,tier=0,hudT=0,tT=0,lastTick=99,dusk=0,camD=420;
 function enterChurch(){chT=10;if(snow)snow.visible=false;pl.x=IX0+IW/2;pl.y=IY0+IH-420;shake=1;const el=$('omg');el.innerHTML='<div><img src="img/w_segen.png" alt=""></div><div>Wilhelm Dierkes segnet dich mit Punkten!</div>';el.classList.add('on');clearTimeout(omgT);omgT=setTimeout(()=>el.classList.remove('on'),2600);$('chT').classList.remove('hidden');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.07),i*120))}
-function leaveChurch(){chT=0;if(snow)snow.visible=true;$('chT').classList.add('hidden');if(chRet){pl.x=chRet.x;pl.y=chRet.y}shake=.8;toast('Zurück in Westenholz','#7dffb0','img/w_whchurch.png')}
+function leaveChurch(){chT=0;if(snow)snow.visible=true;$('chT').classList.add('hidden');if(chRet){pl.x=chRet.x;pl.y=chRet.y}shake=.8;toast('Zurück auf der Karte','#7dffb0','img/w_whchurch.png')}
 let omgT=0;function omg(o){const k=TY[o.t].k,mine=TY[o.t].own===me;let txt,ic=['w_'+k];
   if(k==='katze'){if(mine)txt='OMG! Du hast deine eigene Katze gegessen!';else{catsEaten++;if(catsEaten>=2){txt='OMG! Du hast beide Katzen von Moni gegessen!';ic=['w_katze','w_katze']}else txt='OMG! Du hast eine von Monis Katzen gegessen!'}}
   else if(k==='ferkel')txt=mine?'OMG! Du hast dein eigenes Ferkel gegessen!':'OMG! Du hast Freds Ferkel gegessen!';
@@ -232,8 +232,11 @@ function buildWorld(){O=[];glowList=[];
   for(let i=0;i<12;i++){const a=i/12*6.283+.26;stallSet(C+Math.cos(a)*410,C+Math.sin(a)*410,4)}
   for(const a of LINES)for(const b of LINES){if(a===C&&b===C)continue;for(let i=0;i<3;i++){const an=i/3*6.283+rnd(0,1);stallSet(a+Math.cos(an)*175,b+Math.sin(an)*175,3)}}
   add(11,WS-330,C);
-  if(MAPI===0){add(23,C,330);add(18,C-380,330);add(18,C+380,330);add(18,330,1850);add(18,330,3350);add(22,1850,WS-330);add(20,3350,WS-330);add(19,WS-330,1300)}
-  else{add(24,C,330);add(21,C+420,340);add(19,C-380,330);add(19,330,1850);add(25,1850,WS-340);add(18,3350,WS-330);add(18,330,3350)}
+  // Eine gemeinsame Karte: Delbrück und Westenholz zusammen
+  add(23,1450,330);add(18,C,330);add(24,3750,330);
+  add(22,1300,WS-330);add(25,C,WS-340);add(20,3900,WS-330);
+  add(18,330,1300);add(19,330,C);add(18,330,3900);
+  add(19,WS-330,1300);add(21,WS-330,3900);
   for(let i=0;i<290;i++){let x,y,k=0;do{x=rnd(70,WS-70);y=rnd(70,WS-70)}while(k++<30&&(street(x,y,130)||Math.hypot(x-C,y-C)<600||inZone(x,y)));add(6,x,y)}
   for(const [a,b] of PADS)for(let i=0;i<20;i++)add(8,a+rnd(-320,320),b+rnd(-240,240),{mv:'deer',ax:a-380,ay:b-300,bx:a+380,by:b+300,tt:0});
   for(const [a,b] of RINKS)for(let i=0;i<14;i++)add(7,a+rnd(-300,300),b+rnd(-200,200),{mv:'sled',vx:rnd(60,130)*(Math.random()<.5?-1:1),ax:a-330,bx:a+330});
@@ -259,7 +262,7 @@ const tags=[];
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dayStr(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'})}
 function daySeed(map){let h=2166136261;for(const c of 'loch'+dayStr()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (Math.abs(h)%500000000)*2+map}
-function buildSeeded(sd){MAPI=((sd%2)+2)%2;catsEaten=0;const mr=Math.random;Math.random=mulberry(sd);try{buildWorld()}finally{Math.random=mr}setTimeout(()=>toast(MAPI?'Westenholz':'Delbrück','#7dffb0','img/w_pin.png'),1250)}
+function buildSeeded(sd){MAPI=1;catsEaten=0;const mr=Math.random;Math.random=mulberry(sd);try{buildWorld()}finally{Math.random=mr}setTimeout(()=>toast('Delbrück & Westenholz','#7dffb0','img/w_pin.png'),1250)}
 let net=null,joinRoom=new URLSearchParams(location.search).get('room'),netT=0,lastSt=0,pendInv=[],eatQ=[],seed=0;
 const R1=v=>Math.round(v);
 function applyHoles(arr){for(const [i,x,y,m,dd] of arr){const h=Hs[i];if(!h)continue;if(h===pl){if(net&&!net.host&&!net.got){pl.x=x;pl.y=y;net.got=true}continue}if(net.host&&!h.remote)continue;if(h.nx==null){h.x=x;h.y=y}h.nx=x;h.ny=y;h.m=m;h.R=RAD(m);h.dead=dd?1:0}}
@@ -283,7 +286,7 @@ function netTick(dt){if(!net)return;netT-=dt;if(netT>0)return;netT=.1;
   else{if(state!=='wait')net.ch.send('p',[pl.i,R1(pl.x),R1(pl.y),pl.m,pl.dead>0?1:0]);if(performance.now()-lastSt>6000){if(state==='wait'){const c=net.ch;net=null;c.leave();toast('Runde nicht gefunden. Du startest eine eigene.');start();return}toast('Verbindung zur Runde verloren','#ff8a9a');end()}}}
 function netEnd(){if(!net)return;const n=net;net=null;if(n.host)n.ch.send('end',Hs.map(h=>h.m));setTimeout(()=>n.ch.leave(),600);if(window.MP)MP.setStatus({playing:false,room:null})}
 function start(){
-  const nmap=Math.round(Date.parse(dayStr())/864e5)%2,dsd=daySeed(nmap),skr=mulberry(dsd+7),order=PEOPLE.slice(),sk=[.84,.88,.92,.96,1,1.04,1.08].map(v=>[v,skr()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]),off=0;O=[];
+  const dsd=daySeed(1),skr=mulberry(dsd+7),order=PEOPLE.slice(),sk=[.84,.88,.92,.96,1,1.04,1.08].map(v=>[v,skr()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]),off=0;O=[];
   Hs=order.map((p,i)=>{const a=off+i/7*6.283;return {i,id:p.id,name:p.name,color:p.color,x:p.id!==me?C+Math.cos(a)*1500:C,y:p.id!==me?C+Math.sin(a)*1500:C+60,m:0,R:RAD(0),Rs:RAD(0),bot:p.id!==me,remote:false,nx:null,ny:null,skill:sk[i%7],tx:C,ty:C,tt:0,dead:0,eaten:0}});
   pl=Hs.find(h=>h.id===me);$('tags').innerHTML='';tags.length=0;Hs.forEach((h,i)=>{holeGrp[i].userData.ring.material.color.set(h.color);const d=document.createElement('div');d.className='tag'+(h.id===me?' me':'');d.innerHTML='<span></span><img src="img/h_'+h.id+'.png" style="border-color:'+h.color+'">';$('tags').appendChild(d);tags.push(d)});
   time=DUR;prom=0;puke=0;boost=0;chT=0;if(snow)snow.visible=true;$('chT').classList.add('hidden');chPend=0;chRet=null;drunk=0;stalls=0;tier=0;shake=0;jx=jy=0;dusk=0;lastTick=99;camD=420;dustN=0;state='play';T0=performance.now();if(window.BBplay)BBplay.begin('loch',1,()=>performance.now()-T0);
@@ -303,7 +306,7 @@ function retarget(h){
 function end(){if(window.BBplay)BBplay.end('end');
   state='over';Xmas.stop();netEnd();const pts=Math.round(pl.m),rk=Hs.slice().sort((a,b)=>b.m-a.m).indexOf(pl)+1;
   const bk='bb_loch_best_'+me,old=lsGet(bk,0);if(pts>old)lsSet(bk,pts);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
-  setTimeout(()=>{for(const id of ['hud','next','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('over').classList.remove('hidden');$('oWhy').innerHTML=rk===1?'<img src="img/w_pokal.png" style="height:1.3em;vertical-align:-.3em"> Größtes Loch von '+(MAPI?'Westenholz':'Delbrück')+'!':'Zeit abgelaufen';$('oPts').textContent=pts.toLocaleString('de-DE');
+  setTimeout(()=>{for(const id of ['hud','next','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('over').classList.remove('hidden');$('oWhy').innerHTML=rk===1?'<img src="img/w_pokal.png" style="height:1.3em;vertical-align:-.3em"> Größtes Loch von Delbrück und Westenholz!':'Zeit abgelaufen';$('oPts').textContent=pts.toLocaleString('de-DE');
     $('oSub').textContent='Platz '+rk+' von 8 · '+pl.eaten+' Löcher geschluckt'+(pts>old?' · neuer Rekord!':' · dein Rekord: '+old.toLocaleString('de-DE'));$('oBest').textContent=''},800);
   sendScore('loch',pts).then(m=>{loadDay();setTimeout(()=>{if(m)$('oBest').innerHTML=m},1000)});
 }
@@ -383,7 +386,7 @@ requestAnimationFrame(loop);
 window.__loch={map(){return MAPI},church(){pl.m=1500;pl.R=RAD(pl.m);const o=O.find(o=>TY[o.t].k==='whchurch');if(!o)return 'no church';pl.x=o.x;pl.y=o.y+5;for(let i=0;i<30;i++)update(.05);return [chT.toFixed(1),Math.round(pl.x),Math.round(pl.y),O.filter(o=>o.inn).length]},chLeft(){return O.filter(o=>o.inn&&o.dead<=0).length},look(k,d){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0);if(!o)return null;pl.x=o.x;pl.y=o.y+(d||260);for(let i=0;i<3;i++)update(.02);return [o.x,o.y]},eat(k){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0&&!o.eat);if(!o)return null;if(pl.m<600){pl.m=600;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;update(.02);return $('omg').textContent},tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-0916',busy=false;
+(function(){var BUILD='2026-12-06-0920',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
