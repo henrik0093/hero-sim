@@ -119,9 +119,9 @@ const TY=[{k:'cookie',r:9,v:1,n:'Plätzchen'},{k:'wurst',r:11,v:2,n:'Bratwurst'}
   {k:'whchurch',r:100,v:110,n:'St. Joseph',m:1},{k:'koeck',r:112,v:150,n:'Köckerling',m:1},
   {k:'korn',r:12,v:5,n:'Selinas Korn-Eistee',m:1,own:'selina'},{k:'filet',r:13,v:5,n:'Jeromes Filet',m:1,own:'jerome'},
   {k:'bank',r:55,v:24,n:'die Kirchenbänke',m:1},{k:'altar',r:95,v:120,n:'der Hochaltar',m:1},{k:'orgel',r:100,v:140,n:'die Orgel',m:1},{k:'josef',r:24,v:18,n:'der heilige Josef',m:1},{k:'osterkerze',r:16,v:10,n:'die Osterkerze',m:1},{k:'beicht',r:44,v:30,n:'der Beichtstuhl',m:1},
-  {k:'salat',r:15,v:-10,n:'Kühlmann Kartoffelsalat',m:1,own:'eric'},{k:'hof',r:92,v:85,n:'Schormanns Hof',m:1,fx:1},{k:'gyros',r:16,v:6,n:'Gyros Metaxa Spezial',m:1,fx:1}];
+  {k:'salat',r:15,v:-10,n:'Kühlmann Kartoffelsalat',m:1,own:'eric'},{k:'hof',r:92,v:85,n:'Schormanns Hof',m:1,fx:1},{k:'gyros',r:16,v:6,n:'Gyros Metaxa Spezial',m:1,fx:1},{k:'tulpen',r:84,v:72,n:'der Tulpenweg',m:1,fx:1}];
 const IX0=WS+1500,IY0=600,IW=1000,IH=3000;let chT=0,chPend=0,chRet=null;
-const GR=TY.map((t,i)=>i<6?0:i<9?1:i<12?2:t.r>=60?2:1);let ORD=[],MAPI=0,catsEaten=0,boost=0,prot=0;
+const GR=TY.map((t,i)=>i<6?0:i<9?1:i<12?2:t.r>=60?2:1);let ORD=[],MAPI=0,catsEaten=0,boost=0,prot=0,koPend=0,koT=0;
 const OWN={katze:1,ferkel:1,kartoffel:1,baer:1,giraffe:1,schrott:1,korn:1,filet:1,salat:1,hof:1,gyros:1};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const LINES=[C-RING,C,C+RING],street=(x,y,w)=>LINES.some(l=>Math.abs(x-l)<w||Math.abs(y-l)<w);
@@ -190,7 +190,7 @@ const B=(w,h,d,x,y,z,c,rz)=>{const g=new THREE.BoxGeometry(w,h,d);if(rz)g.rotate
 const Cy=(rt,rb,h,sg,x,y,z,c,rz)=>{const g=new THREE.CylinderGeometry(rt,rb,h,sg);if(rz)g.rotateZ(rz);g.translate(x,y,z);return tint(g,c)};
 const Sp=(r,x,y,z,c)=>{const g=new THREE.SphereGeometry(r,10,8);g.translate(x,y,z);return tint(g,c)};
 const Pr=(len,r,x,y,z,c,sy,ry)=>{const g=new THREE.CylinderGeometry(r,r,len,3);g.rotateZ(PI/2);g.rotateX(-PI/2);g.scale(1,sy,1);if(ry)g.rotateY(ry);g.translate(x,y,z);return tint(g,c)};
-const MS=[1,1,1,1,1,1,1.15,1,1,.8,.75,.55,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+const MS=[1,1,1,1,1,1,1.15,1,1,.8,.75,.55,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 function buildModels(){const W='#ffffff',RED='#d42a35',WOOD='#9a6238';
   const wheel=[B(.2,3.4,.2,-.75,1.7,.25,'#c9ced8',-.22),B(.2,3.4,.2,.75,1.7,.25,'#c9ced8',.22),B(.2,3.4,.2,-.75,1.7,-.25,'#c9ced8',-.22),B(.2,3.4,.2,.75,1.7,-.25,'#c9ced8',.22),B(2.4,.3,1.2,0,.15,0,RED),Sp(.3,0,3.4,0,'#ffd54a')];
   {const tg=new THREE.TorusGeometry(2.2,.1,6,28);tg.translate(0,3.4,0);wheel.push(tint(tg,RED));const cs=['#e5394f','#2f7ff0','#2fbf71','#ffd54a','#a04fe0','#ff8a3c','#20b8c8','#ff5fa2'];for(let i=0;i<4;i++)wheel.push(B(4.4,.07,.07,0,3.4,0,'#eef2f8',i*PI/4));for(let i=0;i<8;i++){const a=i/8*6.283;wheel.push(B(.55,.5,.55,Math.cos(a)*2.2,3.4+Math.sin(a)*2.2-.3,0,cs[i]))}}
@@ -235,6 +235,7 @@ let omgT=0;function omg(o){const k=TY[o.t].k,mine=TY[o.t].own===me;let txt,ic=['
   else if(k==='giraffe')txt='OMG! Du hast Sophia die Giraffe gegessen!';
   else if(k==='korn')txt='Achtung! Selina will Korn-Eistee mit dir trinken!';
   else if(k==='filet'){if(me==='jerome'){boost=5;txt='Jeromes Filet! Turbo für 5 Sekunden!'}else{txt='OMG! Du hast Jeromes Filet gegessen! Jerome ist stinksauer!';popFace('img/j_sauer.png','Mein Filet?! Spinnst du?!')}}
+  else if(k==='tulpen'){boost=8;koPend=8;koT=0;txt=me==='selina'?'Du hast deinen eigenen Tulpenweg gegessen! Ab zum Laufen!':'Du hast den Tulpenweg gegessen! Selina fordert dich zum Laufen heraus!';popFace('img/s_jog.png','Komm, lauf mit mir! Mal sehen, wer schneller ist!')}
   else if(k==='mueck'){txt=me==='eric'?'Du hast deinen eigenen Schrottplatz gegessen!':'Du hast den Schrottplatz Mückenhaupt gegessen!';popFace('img/e_schock.png','Dieses Jahr wohl doch kein Schrottwichteln …')}
   else if(k==='regett'){txt=me==='fred'?'Juhu! Dein Autohaus ist weg, du hast frei!':'Du hast Autohaus Regett gegessen! Fred jubelt: „Juhu, ich hab frei!“';popFace('img/f_frei.png','Juhu, ich hab frei!')}
   else if(k==='salat')txt='Oh mein Gott, Eric hat dir einen Kühlmann Kartoffelsalat angedreht! −10 Punkte!';
@@ -249,7 +250,7 @@ function buildWorld(){O=[];glowList=[];
   for(const a of LINES)for(const b of LINES){if(a===C&&b===C)continue;for(let i=0;i<3;i++){const an=i/3*6.283+rnd(0,1);stallSet(a+Math.cos(an)*175,b+Math.sin(an)*175,3)}}
   // Eine gemeinsame Karte: Delbrück und Westenholz zusammen, Gebäude jede Runde neu verteilt
   {const SL=[[1450,330],[C,330],[3750,330],[1300,WS-330],[C,WS-340],[3900,WS-330],[330,1300],[330,C],[330,3900],[WS-330,1300],[WS-330,C],[WS-330,3900]],
-    BL=[11,23,24,22,25,20,21,18,19,19];
+    BL=[11,23,24,22,25,20,21,18,19,19,37];
    for(let i=SL.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SL[i],SL[j]]=[SL[j],SL[i]]}
    BL.forEach((t,i)=>add(t,SL[i][0],SL[i][1]))}
   for(let i=0;i<290;i++){let x,y,k=0;do{x=rnd(70,WS-70);y=rnd(70,WS-70)}while(k++<30&&(street(x,y,130)||Math.hypot(x-C,y-C)<600||inZone(x,y)));add(6,x,y)}
@@ -303,7 +304,7 @@ function netEnd(){if(!net)return;const n=net;net=null;try{if(window.MP)MP.last={
 function start(){
   const dsd=Math.floor(Math.random()*1e9),skr=Math.random,order=PEOPLE.slice(),sk=[.84,.88,.92,.96,1,1.04,1.08].map(v=>[v,skr()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]),off=0;O=[];
   Hs=order.map((p,i)=>{const a=off+i/7*6.283;return {i,id:p.id,name:p.name,color:p.color,x:p.id!==me?C+Math.cos(a)*1500:(joinRoom?C+Math.cos(a)*150:C),y:p.id!==me?C+Math.sin(a)*1500:(joinRoom?C+Math.sin(a)*150:C+60),m:0,R:RAD(0),Rs:RAD(0),bot:p.id!==me,remote:false,nx:null,ny:null,skill:sk[i%7],tx:C,ty:C,tt:0,dead:0,eaten:0}});
-  pl=Hs.find(h=>h.id===me);gerd=null;gerdTag=null;$('tags').innerHTML='';tags.length=0;Hs.forEach((h,i)=>{holeGrp[i].userData.ring.material.color.set(h.color);const d=document.createElement('div');d.className='tag'+(h.id===me?' me':'');d.innerHTML='<span></span><img src="img/h_'+h.id+'.png" style="border-color:'+h.color+'">';$('tags').appendChild(d);tags.push(d)});
+  pl=Hs.find(h=>h.id===me);koPend=0;koT=0;gerd=null;gerdTag=null;$('tags').innerHTML='';tags.length=0;Hs.forEach((h,i)=>{holeGrp[i].userData.ring.material.color.set(h.color);const d=document.createElement('div');d.className='tag'+(h.id===me?' me':'');d.innerHTML='<span></span><img src="img/h_'+h.id+'.png" style="border-color:'+h.color+'">';$('tags').appendChild(d);tags.push(d)});
   time=DUR;prom=0;puke=0;boost=0;chT=0;if(snow)snow.visible=true;$('chT').classList.add('hidden');chPend=0;chRet=null;drunk=0;stalls=0;tier=0;shake=0;jx=jy=0;dusk=0;lastTick=99;camD=420;dustN=0;state='play';T0=performance.now();if(window.BBplay)BBplay.begin('loch',1,()=>performance.now()-T0);
   if(netStart()){state='wait';for(const h of Hs)if(h!==pl){h.bot=false;h.remote=true}toast('Verbinde …')}else{seed=dsd;buildSeeded(seed)}
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('next').classList.remove('hidden');$('mini').classList.remove('hidden');
@@ -331,7 +332,7 @@ function pop(x,z,t,big){const [sx,sy]=scr(x,30,z);const el=document.createElemen
 function update(dt){
   if(state==='wait'){netTick(dt);return}
   if(state!=='play')return;
-  time-=dt;prom=Math.max(0,prom-dt/15);puke=Math.max(0,puke-dt);boost=Math.max(0,boost-dt);prot=Math.max(0,prot-dt);gerdTick(dt);if(chPend>0){chPend-=dt;if(chPend<=0)enterChurch()}if(chT>0){chT-=dt;$('chT').textContent='In St. Joseph: noch '+Math.max(0,Math.ceil(chT))+' s';if(chT<=0)leaveChurch()}drunk=prom>=2?Math.min(1.6,(prom-1)/3):0;dusk=Math.max(0,Math.min(1,(45-time)/35));
+  time-=dt;prom=Math.max(0,prom-dt/15);puke=Math.max(0,puke-dt);boost=Math.max(0,boost-dt);prot=Math.max(0,prot-dt);koT=Math.max(0,koT-dt);if(koPend>0){koPend-=dt;if(koPend<=0){koT=5;toast('Selina war schneller. Du bist k.o.!','#ff8a9a','img/w_tulpen.png');popFace('img/s_jog.png','Zu langsam! Ich war schneller!')}}gerdTick(dt);if(chPend>0){chPend-=dt;if(chPend<=0)enterChurch()}if(chT>0){chT-=dt;$('chT').textContent='In St. Joseph: noch '+Math.max(0,Math.ceil(chT))+' s';if(chT<=0)leaveChurch()}drunk=prom>=2?Math.min(1.6,(prom-1)/3):0;dusk=Math.max(0,Math.min(1,(45-time)/35));
   if(time<=10){const c=Math.ceil(time);if(c!==lastTick&&c>0){lastTick=c;tone(900,.08,'square',.05);Xmas.rate(1.22)}}
   if(time<=0){time=0;if(net&&!net.host){netTick(dt);return}end();return}
   for(const h of Hs){
@@ -339,7 +340,7 @@ function update(dt){
     if(h.dead>0){h.dead-=dt;if(h.dead<=0){const a=Math.random()*6.283;h.x=C+Math.cos(a)*rnd(700,2000);h.y=C+Math.sin(a)*rnd(700,2000);h.Rs=6}continue}
     let mx=0,my=0;
     if(h.bot){h.tt-=dt;if(h.tt<=0)retarget(h);const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy)||1;mx=dx/d*h.skill;my=dy/d*h.skill}else{mx=jx;my=jy;if(puke>0){mx=my=0}if(drunk>0){const a=Math.sin(performance.now()*.004)*.7*Math.min(1,drunk),c=Math.cos(a),s=Math.sin(a);[mx,my]=[mx*c-my*s,mx*s+my*c]}}
-    const sp=(225+h.R*.5)*dt*(h===pl&&boost>0?1.9:1),ic=h===pl&&chT>0,x0=ic?IX0:0,x1=ic?IX0+IW:WS,y0=ic?IY0:0,y1=ic?IY0+IH:WS;h.x=Math.max(x0+h.R*.5,Math.min(x1-h.R*.5,h.x+mx*sp));h.y=Math.max(y0+h.R*.5,Math.min(y1-h.R*.5,h.y+my*sp));h.Rs+=(h.R-h.Rs)*Math.min(1,dt*6);
+    const sp=(225+h.R*.5)*dt*(h===pl&&boost>0?1.9:1)*(h===pl&&koT>0?.5:1),ic=h===pl&&chT>0,x0=ic?IX0:0,x1=ic?IX0+IW:WS,y0=ic?IY0:0,y1=ic?IY0+IH:WS;h.x=Math.max(x0+h.R*.5,Math.min(x1-h.R*.5,h.x+mx*sp));h.y=Math.max(y0+h.R*.5,Math.min(y1-h.R*.5,h.y+my*sp));h.Rs+=(h.R-h.Rs)*Math.min(1,dt*6);
   }
   for(const a of Hs){if(a.dead>0)continue;for(const b of Hs){if(a===b||b.dead>0||b.remote||a.R<b.R*1.12||(b===pl&&prot>0))continue;if(Math.hypot(a.x-b.x,a.y-b.y)<a.R-b.R*.3){const g=Math.round(b.m*.35)+5;if(!a.remote){grow(a,g);a.eaten++}if(net)net.ch.send('he',[a.i,b.i,g]);b.m=Math.floor(b.m*.4);b.R=RAD(b.m);b.dead=2.6;puff(b.x,b.y,30,160,60);
     if(a===pl){toast(b.name+' geschluckt! +'+g,'#ffd54a','img/h_'+b.id+'.png');shake=1;tone(200,.4,'sawtooth',.09,60)}else if(b===pl){toast(a.name+' hat dich geschluckt!','#ff8a9a','img/h_'+a.id+'.png');shake=1.4;tone(300,.5,'sawtooth',.09,50);jx=jy=0}}}}
@@ -402,7 +403,7 @@ requestAnimationFrame(loop);
 window.__loch={map(){return MAPI},church(){pl.m=1500;pl.R=RAD(pl.m);const o=O.find(o=>TY[o.t].k==='whchurch');if(!o)return 'no church';pl.x=o.x;pl.y=o.y+5;for(let i=0;i<30;i++)update(.05);return [chT.toFixed(1),Math.round(pl.x),Math.round(pl.y),O.filter(o=>o.inn).length]},chLeft(){return O.filter(o=>o.inn&&o.dead<=0).length},look(k,d){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0);if(!o)return null;pl.x=o.x;pl.y=o.y+(d||260);for(let i=0;i<3;i++)update(.02);return [o.x,o.y]},eat(k){const o=O.find(o=>TY[o.t].k===k&&o.dead<=0&&!o.eat);if(!o)return null;if(pl.m<600){pl.m=600;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;update(.02);return $('omg').textContent},tp(){const o=O.filter(o=>o.t===9&&!o.eat&&o.dead<=0).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(!o)return null;if(pl.m<4000){pl.m=4000;pl.R=RAD(pl.m)}pl.x=o.x;pl.y=o.y;for(let i=0;i<12;i++)update(.05);return {prom:+prom.toFixed(2),puke:+puke.toFixed(2),drunk:+drunk.toFixed(2),m:Math.round(pl.m)}},ff(n){for(let i=0;i<n&&state==='play';i++)update(.05);return Hs.map(h=>h.name+':'+Math.round(h.m)).join(' ')},get net(){return net?{host:net.host,code:net.code,hum:Hs.filter(h=>!h.bot).map(h=>h.id),rem:Hs.filter(h=>h.remote).length,objs:O.length,alive:O.filter(o=>o.dead<=0).length,ms:Hs.map(h=>Math.round(h.m))}:null},get s(){return {state,time,m:pl?pl.m:0}},joy(x,y){jx=x;jy=y},get near(){if(!pl)return null;let b=null,bd=1e9;for(const o of O){if(o.eat||o.dead>0||o.r>=pl.R*.8)continue;const d=Math.hypot(o.x-pl.x,o.y-pl.y)-TY[o.t].v*8;if(d<bd){bd=d;b=o}}return b?[b.x-pl.x,b.y-pl.y]:null}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1915',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1938',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
