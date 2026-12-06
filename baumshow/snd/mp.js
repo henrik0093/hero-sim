@@ -3,6 +3,13 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const SB=createClient('https://qkhtgqiqctndckvomzrz.supabase.co','sb_publishable_VGk3romqRke14Xef0-F54A_hBbUNJsp',{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:40}}});
 const GN={paint:'Farbschlacht',loch:'Schneeloch',arena:'Delbrück erobern'};
 let me=null,lobby=null,online=[];const names={},status={game:null,room:null,playing:false},cbs=[];
+const BOX='position:fixed;left:12px;right:12px;z-index:99;background:#12285c;border:3px solid #ffd54a;border-radius:18px;padding:14px;color:#fff;font-family:Fredoka,system-ui,sans-serif;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+const BTN='display:block;width:100%;border:none;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:17px;margin-top:8px;';
+const face=id=>'<img src="img/h_'+id+'.png" style="width:34px;height:34px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid #fff">';
+function notice(txt,id){let d=document.getElementById('mpNote');if(!d){d=document.createElement('div');d.id='mpNote';document.body.appendChild(d)}
+  d.style.cssText=BOX+';top:calc(env(safe-area-inset-top) + 12px);padding:10px 14px;font-size:17px;font-weight:700;pointer-events:none;transition:opacity .4s;opacity:1';
+  d.innerHTML=(id?face(id):'')+txt;clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity=0},3500)}
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function showInvite(p){if(document.getElementById('mpInv'))return;const d=document.createElement('div');d.id='mpInv';
   d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99;background:#12285c;border:3px solid #ffd54a;border-radius:18px;padding:14px;color:#fff;font-family:Fredoka,system-ui,sans-serif;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)';
   d.innerHTML='<div style="font-weight:700;font-size:18px">🎮 '+(names[p.from]||p.from)+' lädt dich ein</div><div style="opacity:.9;margin:4px 0 12px">'+(GN[p.game]||p.game)+', die Runde läuft schon.</div><button id="mpYes" style="border:none;border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;font-size:18px;background:#ffd54a;color:#5a3500;margin-right:8px">Annehmen</button><button id="mpNo" style="border:none;border-radius:12px;padding:12px 18px;font:inherit;font-weight:600;font-size:16px;background:rgba(255,255,255,.18);color:#fff">Später</button>';
@@ -13,13 +20,21 @@ const MP={ready:false,
     lobby.on('presence',{event:'sync'},()=>{const st=lobby.presenceState();online=Object.keys(st).map(k=>Object.assign({},st[k][st[k].length-1],{id:k}));cbs.forEach(f=>{try{f(online)}catch(e){}})})
       .on('broadcast',{event:'invite'},({payload})=>{if(payload&&payload.to===me)showInvite(payload)})
       .subscribe(s=>{if(s==='SUBSCRIBED'){MP.ready=true;lobby.track(Object.assign({t:Date.now()},status))}})},
-  setStatus(s){Object.assign(status,s);if(MP.ready)lobby.track(Object.assign({t:Date.now()},status))},
+  notice,
+  // Beim Starten fragen: laufendem Spiel beitreten oder solo spielen
+  choose(game,onJoin,onSolo){const rooms={};for(const x of online){if(x.id===me||!x.playing||!x.room||x.game!==game||x.room===me)continue;const r=rooms[x.room]||(rooms[x.room]={room:x.room,host:x.room,since:0,n:0});r.n++;if(x.id===x.room)r.since=x.since||0}
+    const list=Object.values(rooms).filter(r=>names[r.host]);if(!list.length){onSolo();return}
+    const old=document.getElementById('mpCh');if(old)old.remove();const d=document.createElement('div');d.id='mpCh';d.style.cssText=BOX+';bottom:calc(env(safe-area-inset-bottom) + 14px)';
+    d.innerHTML='<div style="font-weight:700;font-size:18px;margin-bottom:4px">🎮 Gerade läuft schon ein Spiel</div>'+list.map(r=>'<button data-r="'+r.room+'" style="'+BTN+'background:#ffd54a;color:#5a3500">'+face(r.host)+'Spiel von '+names[r.host]+' beitreten'+(r.since?'<br><small style="font-weight:600">läuft seit '+fmtT(Date.now()-r.since)+(r.n>1?' · '+r.n+' Spieler':'')+'</small>':'')+'</button>').join('')+
+      '<button id="mpSolo" style="'+BTN+'background:rgba(255,255,255,.18);color:#fff">Solo neues Spiel</button>';
+    document.body.appendChild(d);d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{d.remove();onJoin(b.dataset.r)});d.querySelector('#mpSolo').onclick=()=>{d.remove();onSolo()}},
+  setStatus(s){if(s.playing&&!status.playing)s.since=Date.now();if(s.playing===false)s.since=0;Object.assign(status,s);if(MP.ready)lobby.track(Object.assign({t:Date.now()},status))},
   get online(){return online},get me(){return me},
   onLobby(f){cbs.push(f);f(online)},
   invite(to,game,room){if(lobby)lobby.send({type:'broadcast',event:'invite',payload:{to,from:me,game,room}})},
-  room(code,h){const ch=SB.channel('bb-room-'+code,{config:{presence:{key:me},broadcast:{self:false}}});let mem=[];
+  room(code,h){const ch=SB.channel('bb-room-'+code,{config:{presence:{key:me},broadcast:{self:false}}});let mem=[],first=true;
     ch.on('broadcast',{event:'m'},({payload})=>{const f=h[payload.k];if(f){try{f(payload.d,payload.f)}catch(e){console.error(e)}}})
-      .on('presence',{event:'sync'},()=>{mem=Object.keys(ch.presenceState());if(h.members)h.members(mem)})
+      .on('presence',{event:'sync'},()=>{const nw=Object.keys(ch.presenceState());if(!first&&nw.includes(me)){for(const id of nw)if(id!==me&&!mem.includes(id))notice((names[id]||id)+(code===me?' ist deinem Spiel beigetreten':' ist dabei'),id);for(const id of mem)if(id!==me&&!nw.includes(id))notice((names[id]||id)+' hat das Spiel verlassen',id)}if(nw.includes(me))first=false;mem=nw;if(h.members)h.members(mem)})
       .subscribe(s=>{if(s==='SUBSCRIBED'){ch.track({id:me});if(h.ready)h.ready()}});
     return {send(k,d){ch.send({type:'broadcast',event:'m',payload:{k,d,f:me}})},get members(){return mem},leave(){try{SB.removeChannel(ch)}catch(e){}}}},
   mount(el,game,opt){if(!el)return;opt=opt||{};MP.onLobby(list=>{const o=list.filter(x=>x.id!==me&&names[x.id]);
