@@ -134,9 +134,12 @@ function claim(e){for(const c of e.cells){trail[c]=-1;owner[c]=e.i}e.cells=[];ma
   dirty=true;if(e===pl&&got>3){tone(520,.2,'triangle',.08,1100);if(got>120){toast('+'+(got*100/TOT).toFixed(1).replace('.',',')+' %','#7dffb0');shake=.5}}}
 // Persönliche Gegenstände: aufsammeln durch Drüberfahren
 const IT=[{k:'gyros',n:'Gyros Metaxa'},{k:'salat',n:'Kühlmann Kartoffelsalat'},{k:'baer',n:'Bäri'},{k:'katze',n:'Monis Katze'},{k:'korn',n:'Korn-Eistee'},{k:'giraffe',n:'Sophia die Giraffe'},{k:'filet',n:'Jeromes Filet'},{k:'ferkel',n:'Freds Ferkel'}];
-function popFace(src){let d=document.getElementById('popFace');if(!d){d=document.createElement('img');d.id='popFace';document.body.appendChild(d)}
-  d.src=src;d.style.cssText='position:fixed;left:50%;bottom:12%;width:min(62vw,300px);z-index:9;pointer-events:none;transform:translate(-50%,120%) rotate(-8deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform='translate(-50%,0) rotate(0deg)'}));clearTimeout(d._t);d._t=setTimeout(()=>{d.style.transform='translate(-50%,130%) rotate(8deg)'},1700)}
+function popFace(src,say){let d=document.getElementById('popFace');if(!d){d=document.createElement('div');d.id='popFace';d.innerHTML='<img><div></div>';document.body.appendChild(d)}
+  const im=d.firstChild,b=d.lastChild;im.src=src;
+  d.style.cssText='position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(42vw,210px);z-index:9;pointer-events:none;transform:translateY(130%) rotate(-8deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1)';
+  im.style.cssText='width:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))';
+  b.style.cssText='position:absolute;left:88%;bottom:62%;width:min(52vw,250px);background:#fff;color:#14244a;font:700 17px/1.25 Fredoka,system-ui,sans-serif;padding:10px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:'+(say?'block':'none');b.textContent=say||'';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform='translateY(0) rotate(0deg)'}));clearTimeout(d._t);d._t=setTimeout(()=>{d.style.transform='translateY(130%) rotate(8deg)'},2600)}
 function omgMsg(txt,ic){const el=$('omg');el.innerHTML=(ic?'<img src="img/w_'+ic+'.png" alt=""><br>':'')+txt;el.classList.add('on');clearTimeout(omgT);omgT=setTimeout(()=>el.classList.remove('on'),2300);tone(880,.12,'square',.06);setTimeout(()=>tone(660,.18,'square',.06),130)}
 function itemSpawn(){let x,y,k=0,ok;do{x=rnd(6,N-6);y=rnd(6,N-6);ok=!E.some(e=>e.alive&&Math.hypot(e.x-x,e.y-y)<10)&&!ITM.some(q=>Math.hypot(q.x-x,q.y-y)<12)}while(!ok&&k++<40);
   const w=[3,2,2,2,2,1,2,2],tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=0;for(;t<w.length-1;t++){r-=w[t];if(r<0)break}ITM.push({id:++iid,x,y,t})}
@@ -150,10 +153,10 @@ function applyItem(e,t){const k=IT[t].k,mine=e===pl;
   if(k==='gyros')txt='Pavlos verleiht dir Gyros-Metaxa-Power! 4 Sekunden extra schnell!';
   else if(k==='salat')txt=me==='eric'?'Du hast deinen eigenen Kühlmann Kartoffelsalat gegessen. 3 Sekunden langsam!':'Oh mein Gott, Eric hat dir einen Kühlmann Kartoffelsalat angedreht! 3 Sekunden langsam!';
   else if(k==='baer')txt=me==='alica'?'Bäri beschützt dich 4 Sekunden!':'Alicas Bäri beschützt dich 4 Sekunden. Niemand kann dich erwischen!';
-  else if(k==='katze')txt=me==='moni'?'Deine Katze markiert ihr Revier für dich!':'Monis Katze markiert ihr Revier für dich! Gratis-Gebiet!';
+  else if(k==='katze'){const cn=Math.random()<.5?'Nugget':'Pimps';txt=me==='moni'?cn+' markiert ihr Revier für dich!':'Du hast '+cn+' geklaut! Monis Katze schenkt dir Gebiet!';if(me!=='moni')popFace('img/m_sauer.png','Gib mir '+cn+' zurück, sofort!')}
   else if(k==='korn')txt='Selina will Korn-Eistee mit dir trinken! 3 Sekunden alles verkehrt herum!';
   else if(k==='giraffe')txt='Sophia die Giraffe lässt dich über alles drüberschauen!';
-  else if(k==='filet'){txt=me==='jerome'?'Dein Filet! Turbo für 5 Sekunden!':'Jeromes Filet geklaut! Jerome ist stinksauer!';if(me!=='jerome')popFace('img/j_sauer.png')}
+  else if(k==='filet'){txt=me==='jerome'?'Dein Filet! Turbo für 5 Sekunden!':'Jeromes Filet geklaut! Jerome ist stinksauer!';if(me!=='jerome')popFace('img/j_sauer.png','Mein Filet?! Spinnst du?!')}
   else if(k==='ferkel')txt=me==='fred'?'Dein Ferkel quiekt dich nach vorn!':'Freds Ferkel quiekt dich nach vorn!';
   if(k==='giraffe')zoomT=5;if(k==='korn')shake=.6;omgMsg(txt,k)}
 function stepCell(e,c){const t=trail[c];
@@ -303,7 +306,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-1900',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-06-1915',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
