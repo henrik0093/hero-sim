@@ -13,4 +13,10 @@ window.BBday=async function(game,me,P,ids){try{
   if(t.length){const mi=t.findIndex(x=>x.player===me);h+='<div style="margin-top:6px">🔥 <b>Heute vorn:</b> '+nm(t[0].player)+' mit '+f(t[0].score)+(t[0].player===me?' (du!)':mi>0?'<br><span style="opacity:.85">Du bist heute Platz '+(mi+1)+' von '+t.length+'</span>':'<br><span style="opacity:.85">Du hast heute noch nicht gespielt.</span>')+'</div>'}
   else h+='<div style="margin-top:6px">🔥 Heute hat noch niemand gespielt. Hol dir den Tagessieg!</div>';
   h+='<div style="margin-top:6px;font-size:12px;opacity:.75">👑 Wer bis zum 27.12. die meisten Tagessiege sammelt, wird bei der Baumshow als Tageskönig geehrt.</div></div>';
-  set(h)}catch(e){}};
+  // Spruch von Platz 1 der Woche: anzeigen, und Platz 1 darf ihn setzen
+  const top=(b.best||[])[0],tt=b.taunt,esc=x=>String(x).replace(/[<>&"]/g,'');
+  if(tt&&tt.text&&P.find(p=>p.id===tt.player))h+='<div style="margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);text-align:left;font-style:italic;color:#fff">'+av(tt.player)+'„'+esc(tt.text)+'“<br><small style="font-style:normal;opacity:.8">'+nm(tt.player)+', Platz 1 der Woche</small></div>';
+  if(top&&top.player===me)h+='<div style="display:flex;gap:8px;margin:6px 0"><input data-tin maxlength="70" placeholder="Dein Spruch als Platz 1 …" style="flex:1;min-width:0;border:none;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px"><button data-tbtn style="border:none;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:#ffd54a;color:#5a3500">Senden</button></div>';
+  set(h);
+  ids.forEach(id=>{const e=document.getElementById(id);if(!e)return;const bt=e.querySelector('[data-tbtn]');if(!bt)return;bt.onclick=async()=>{const v=e.querySelector('[data-tin]').value.trim();if(!v)return;bt.disabled=true;
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,game,taunt:v})});const j=await r.json();if(j.ok){window.BBday(game,me,P,ids)}else{bt.textContent=j.error==='not_leader'?'Nur für Platz 1':'Fehler';bt.disabled=false}}catch(x){bt.disabled=false}}})}catch(e){}};
