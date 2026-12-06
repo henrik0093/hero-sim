@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="bg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#14161c"/></radialGradient>
+<linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0473d"/><stop offset="1" stop-color="#b8241c"/></linearGradient>
+<linearGradient id="fry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f0a92a"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(256 70)">
+<path d="M-60 -20 L-18 -48 L8 -24 L40 -44 L64 -18" fill="none"/>
+<polygon points="-12,-58 -4,-70 4,-58" fill="#ffd76a"/>
+<polygon points="-40,-46 -30,-60 -20,-46" fill="#ffd76a"/>
+<polygon points="20,-52 30,-66 40,-52" fill="#ffd76a"/>
+</g>
+<g fill="url(#fry)" stroke="#c98118" stroke-width="3">
+<rect x="160" y="120" width="30" height="190" rx="6" transform="rotate(-14 175 215)"/>
+<rect x="200" y="96" width="30" height="210" rx="6" transform="rotate(-6 215 200)"/>
+<rect x="240" y="84" width="30" height="220" rx="6"/>
+<rect x="280" y="96" width="30" height="210" rx="6" transform="rotate(6 295 200)"/>
+<rect x="320" y="120" width="30" height="190" rx="6" transform="rotate(14 335 215)"/>
+<rect x="222" y="130" width="28" height="170" rx="6" transform="rotate(-2 236 215)"/>
+<rect x="262" y="128" width="28" height="170" rx="6" transform="rotate(3 276 215)"/>
+</g>
+<path d="M136 236 L376 236 L346 446 Q256 470 166 446 Z" fill="url(#box)"/>
+<path d="M136 236 L376 236 L372 262 L140 262 Z" fill="#ff6b5f" opacity=".6"/>
+<text x="256" y="372" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="92" fill="#ffe7a8">II</text>
+<circle cx="256" cy="345" r="62" fill="none" stroke="#ffe7a8" stroke-width="8" opacity=".9"/>
+</svg>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imbiss-Imperium">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Imbiss-Imperium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+  <header id="top">
+    <div class="tb-row">
+      <button class="tb-cash" data-a="tab" data-t="nums">
+        <div class="brand" id="brand"></div>
+        <b id="cash"></b>
+        <small id="cashSub"></small>
+      </button>
+      <button class="tb-date" data-a="weather">
+        <span id="wxIcon"></span>
+        <div><b id="dateTxt"></b><small id="wxTxt"></small></div>
+      </button>
+      <button class="tb-bell" data-a="inbox">🔔<i id="bellN"></i></button>
+    </div>
+    <div class="tb-row2">
+      <div class="speed" id="speed">
+        <button data-a="speed" data-v="0" aria-label="Pause">❚❚</button>
+        <button data-a="speed" data-v="1" aria-label="Normal">▶</button>
+        <button data-a="speed" data-v="2" aria-label="Schnell">▶▶</button>
+        <button data-a="speed" data-v="3" aria-label="Sehr schnell">▶▶▶</button>
+      </div>
+      <div class="mission" id="mission" data-a="tab" data-t="nums" data-s="goals"></div>
+    </div>
+    <div class="dayprog"><i id="dayBar"></i></div>
+  </header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button data-a="tab" data-t="map"><span>🗺️</span>Karte</button>
+    <button data-a="tab" data-t="stores"><span>🏪</span>Filialen</button>
+    <button data-a="tab" data-t="menu"><span>🍟</span>Menü</button>
+    <button data-a="tab" data-t="team"><span>👥</span>Team</button>
+    <button data-a="tab" data-t="firm"><span>🏢</span>Firma</button>
+    <button data-a="tab" data-t="nums"><span>📊</span>Zahlen</button>
+  </nav>
+</div>
+
+<div id="sheetWrap" class="hidden" data-a="closeSheet">
+  <div id="sheet" data-stop="1"><div class="grab" data-a="closeSheet"></div><div id="sheetBody"></div></div>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+<div id="start" class="hidden"></div>
+
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/events.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

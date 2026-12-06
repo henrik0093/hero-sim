@@ -13,3 +13,11 @@ Mit Sternen, Skins, Missionen, Tagesbonus und Zonen. Läuft offline im Browser, 
 
 Erdöl-Bohrspiel fürs Handy: Bohrer mit dem Finger durch die Erdschichten lenken, Ölblasen anbohren, Felsen und Gas meiden.
 Erlös in Werkstatt-Upgrades (Tank, Bohrkopf, Motor, Pumpe, Scheinwerfer) und Pferdekopfpumpen stecken, die auch offline fördern.
+
+## Imbiss-Imperium (`imbiss/`)
+
+Wirtschaftssimulation fürs Handy: von der Pommesbude zum Fast-Food-Konzern. Läuft in Tagen (Pause, ▶, ▶▶, ▶▶▶).
+Stadtkarte mit Standorten (Laufkundschaft, Miete, Zielgruppen), Imbissbude/Foodtruck/Schnellrestaurant/Großrestaurant/Drive-in,
+Rezept-Baukasten mit Preisfindung, Personal mit Können/Moral/Eigenschaften, Wetter & Jahreszeiten, Ereignisse,
+Forschung, Marketing, Lieferanten & eigene Produktion, 4 Städte, KI-Konkurrenz mit Preiskämpfen, Kredite, Franchise,
+Supermarkt-Linie, Börse mit Übernahmen und eigenem Börsengang. Spielstand im `localStorage`, übertragbar per Code.
