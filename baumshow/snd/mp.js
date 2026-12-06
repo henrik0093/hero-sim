@@ -20,7 +20,20 @@ const MP={ready:false,
     lobby.on('presence',{event:'sync'},()=>{const st=lobby.presenceState();online=Object.keys(st).map(k=>Object.assign({},st[k][st[k].length-1],{id:k}));cbs.forEach(f=>{try{f(online)}catch(e){}})})
       .on('broadcast',{event:'invite'},({payload})=>{if(payload&&payload.to===me)showInvite(payload)})
       .subscribe(s=>{if(s==='SUBSCRIBED'){MP.ready=true;lobby.track(Object.assign({t:Date.now()},status))}})},
-  notice,
+  notice,last:null,
+  // NOCHMAL nach einer gemeinsamen Runde: 3-2-1 und automatisch wieder zusammen spielen
+  again(game,onJoin,onSolo){const L=MP.last;MP.last=null;const host=L.code,mine=host===me;let n=3,done=false,iv=null,wt=null;
+    const old=document.getElementById('mpCh');if(old)old.remove();const d=document.createElement('div');d.id='mpCh';d.style.cssText=BOX+';bottom:calc(env(safe-area-inset-bottom) + 14px)';
+    const fin=f=>{if(done)return;done=true;clearInterval(iv);clearInterval(wt);d.remove();f()};
+    const draw=(t,big)=>{d.innerHTML='<div style="font-weight:700;font-size:18px">'+face(host)+t+'</div>'+(big!=null?'<div style="font-size:64px;font-weight:700;color:#ffd54a;line-height:1.1;margin:4px 0">'+big+'</div>':'')+
+      (mine?'<div style="opacity:.85;font-size:14px;margin-top:4px">Die anderen kommen mit NOCHMAL automatisch wieder dazu.</div>':'<button id="mpSolo" style="'+BTN+'background:rgba(255,255,255,.18);color:#fff">Lieber solo spielen</button>');
+      const b=d.querySelector('#mpSolo');if(b)b.onclick=()=>fin(onSolo)};
+    const title=mine?'Neue Runde mit euch startet in':'Nächste Runde mit '+(names[host]||host)+' in';
+    draw(title,n);document.body.appendChild(d);
+    iv=setInterval(()=>{n--;if(n>0){draw(title,n);return}clearInterval(iv);if(mine){fin(onSolo);return}
+      const t0=Date.now();const look=()=>{const h=online.find(x=>x.id===host);if(h&&h.playing&&h.room===host&&h.game===game){fin(()=>onJoin(host));return true}
+        if(Date.now()-t0>20000){fin(()=>{onSolo();notice((names[host]||host)+' hat keine neue Runde gestartet, du spielst solo',host)});return true}return false};
+      if(!look()){draw('Warte auf '+(names[host]||host)+' …',null);wt=setInterval(look,400)}},1000)},
   // Beim Starten fragen: laufendem Spiel beitreten oder solo spielen
   choose(game,onJoin,onSolo){const rooms={};for(const x of online){if(x.id===me||!x.playing||!x.room||x.game!==game||x.room===me)continue;const r=rooms[x.room]||(rooms[x.room]={room:x.room,host:x.room,since:0,n:0});r.n++;if(x.id===x.room)r.since=x.since||0}
     const list=Object.values(rooms).filter(r=>names[r.host]);if(!list.length){onSolo();return}
