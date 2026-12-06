@@ -251,19 +251,22 @@ requestAnimationFrame(loop);
 (function mpI(){if(!window.MP){setTimeout(mpI,400);return}MP.init(me,PEOPLE);MP.mount($('mpBox'),'paint',{invite(id){if(net)MP.invite(id,'paint',net.code);else{pendInv.push(id);if(state==='menu'||state==='over'){audioOn();start()}}},join(r){joinRoom=r;audioOn();start()}});if(joinRoom)$('go').textContent='BEITRETEN'})();
 window.__paint={get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>!e.bot).map(e=>e.id),rem:E.filter(e=>e.remote).length}:null},get s(){return {state,time,pct:cnt?cnt[pl.i]*100/FREE:0,all:cnt?Array.from(cnt):[]}},joy(x,y){jx=x;jy=y}};
 </script>
-<script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-1215',busy=false;
-function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
-if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
-var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
-function show(v){if(document.getElementById('bbUpd'))return;var d=document.createElement('div');d.id='bbUpd';
-d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(10,20,50,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 18px system-ui,sans-serif;text-align:center;padding:24px';
-d.innerHTML='<div style="font-size:54px">🎄</div><div style="margin:12px 0 6px;font-size:22px">Neue Version da!</div><div style="opacity:.8;font-weight:400;margin-bottom:22px">Damit alle dieselbe Rangliste sehen, bitte kurz aktualisieren.</div><button style="font:700 20px system-ui;padding:16px 34px;border:0;border-radius:14px;background:#2ecc71;color:#fff">Jetzt aktualisieren</button>';
-d.querySelector('button').onclick=function(){hard(v)};document.body.appendChild(d)}
-function check(){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==BUILD)show(j.v)}).catch(function(){}).then(function(){busy=false})}
-window.addEventListener('load',check);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+<script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
+(function(){var BUILD='2026-12-06-1219',busy=false;window.BBV=BUILD;
+function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
+window.bbUrl=function(u){return url(u)};
+function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+location.replace(url(location.href,v||Date.now()))}
+function busyNow(){if(/ehrung\.html/.test(location.pathname))return true;var h=document.getElementById('hud');return !!(h&&!h.classList.contains('hidden'))}
+function check(first){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v)return;window.BBV=j.v;if(j.v===BUILD)return;
+  var k='bb_upd_'+j.v;try{if(sessionStorage.getItem(k))return;}catch(e){}
+  if(first!==true&&busyNow())return;try{sessionStorage.setItem(k,'1')}catch(e){}hard(j.v)}).catch(function(){}).then(function(){busy=false})}
+// interne Links immer mit der neuesten Version öffnen, damit kein alter Stand aus dem Zwischenspeicher kommt
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a)a.href=url(a.getAttribute('href'))},true);
+window.addEventListener('load',function(){check(true)});document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 window.addEventListener('pageshow',function(e){if(e.persisted)check()});setInterval(check,120000);
-window.bbHardReload=hard})();</script>
+window.bbHardReload=hard})();
+</script>
 
 </body>
 </html>

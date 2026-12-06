@@ -936,7 +936,7 @@ function maybeRecap(force){const fw=Math.min(4,(board.week||0)-1);if(!me||fw<1)r
     '<div class="note" style="max-width:340px;margin:12px auto">'+(fin?'Der Pokal wird bei der Baumshow am 28.12. überreicht. 🏆':'Jetzt läuft der '+(fw+1)+'. Advent: <b>'+nx.ic+' '+nx.t+'</b>. Neue Woche, neue Chance!')+'</div>'+
     '<button class="btn" id="recapGo" style="margin:6px auto 0">'+(fin?'SCHLIESSEN':nx.t.toUpperCase()+' SPIELEN')+'</button><button class="btn ghost" id="recapX" style="margin:10px auto 0;font-size:16px">Zum Menü</button>';
   document.body.appendChild(el);lsSet('bb_recap',fw);
-  const close=()=>el.remove();$('recapX').onclick=close;$('recapGo').onclick=()=>{close();if(!fin){audioOn();if(nx.href)location.href=nx.href+location.search;else newGame()}};
+  const close=()=>el.remove();$('recapX').onclick=close;$('recapGo').onclick=()=>{close();if(!fin){audioOn();if(nx.href)location.href=(window.bbUrl||(u=>u))(nx.href+location.search);else newGame()}};
   try{if(a.length&&typeof tone==='function'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),300+i*140))}}catch(e){}}
 
 // Spielstand auf dem Server sichern und auf jedem Gerät zusammenführen (Home-Bildschirm, anderer Browser, neues Handy)
@@ -999,7 +999,7 @@ function taunt(score){
   const a=r[i-1];return 'Noch '+(a.s-Math.max(score,mine)+1).toLocaleString('de-DE')+' Punkte bis '+P[a.id].name+' (Platz '+i+').';
 }
 function refreshAvatars(){scene.traverse(o=>{if(o.isSprite&&o.userData.av)o.material.map=avatarTexture(o.userData.av[0],o.userData.av[1])})}
-$('play').onclick=()=>{audioOn();if(GNOW==='run')newGame();else location.href=WEEKS[Math.max(0,weekNow())].href+(window.BB_TEST?'?test='+window.BB_TEST:'')};$('play2').onclick=()=>{audioOn();newGame()};
+$('play').onclick=()=>{audioOn();if(GNOW==='run')newGame();else location.href=(window.bbUrl||(u=>u))(WEEKS[Math.max(0,weekNow())].href+(window.BB_TEST?'?test='+window.BB_TEST:''))};$('play2').onclick=()=>{audioOn();newGame()};
 const mb=$('mute');const mset=()=>mb.textContent=MUTE?'🔇 Ton ist aus':'🔊 Ton ist an';mset();mb.onclick=()=>{MUTE=!MUTE;lsSet('bb_mute',MUTE);mset();if(MUTE)stopMus();else{audioOn();music(wantMus||'menu')}};
 $('again').onclick=()=>{audioOn();newGame()};
 $('toMenu').onclick=()=>showScreen('start');
@@ -1015,19 +1015,22 @@ requestAnimationFrame(loop);
 window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();return {L,plan:G.nPlan,hp:G.base.hp,len:Math.round(G.dEnd-G.d0),rows:G.rows.map(r=>r.type[0]+(r.var?r.var[0]:'')).join('')}}};
 
 </script>
-<script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-1215',busy=false;
-function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
-if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
-var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
-function show(v){if(document.getElementById('bbUpd'))return;var d=document.createElement('div');d.id='bbUpd';
-d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(10,20,50,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 18px system-ui,sans-serif;text-align:center;padding:24px';
-d.innerHTML='<div style="font-size:54px">🎄</div><div style="margin:12px 0 6px;font-size:22px">Neue Version da!</div><div style="opacity:.8;font-weight:400;margin-bottom:22px">Damit alle dieselbe Rangliste sehen, bitte kurz aktualisieren.</div><button style="font:700 20px system-ui;padding:16px 34px;border:0;border-radius:14px;background:#2ecc71;color:#fff">Jetzt aktualisieren</button>';
-d.querySelector('button').onclick=function(){hard(v)};document.body.appendChild(d)}
-function check(){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==BUILD)show(j.v)}).catch(function(){}).then(function(){busy=false})}
-window.addEventListener('load',check);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+<script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
+(function(){var BUILD='2026-12-06-1219',busy=false;window.BBV=BUILD;
+function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
+window.bbUrl=function(u){return url(u)};
+function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+location.replace(url(location.href,v||Date.now()))}
+function busyNow(){if(/ehrung\.html/.test(location.pathname))return true;var h=document.getElementById('hud');return !!(h&&!h.classList.contains('hidden'))}
+function check(first){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v)return;window.BBV=j.v;if(j.v===BUILD)return;
+  var k='bb_upd_'+j.v;try{if(sessionStorage.getItem(k))return;}catch(e){}
+  if(first!==true&&busyNow())return;try{sessionStorage.setItem(k,'1')}catch(e){}hard(j.v)}).catch(function(){}).then(function(){busy=false})}
+// interne Links immer mit der neuesten Version öffnen, damit kein alter Stand aus dem Zwischenspeicher kommt
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a)a.href=url(a.getAttribute('href'))},true);
+window.addEventListener('load',function(){check(true)});document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 window.addEventListener('pageshow',function(e){if(e.persisted)check()});setInterval(check,120000);
-window.bbHardReload=hard})();</script>
+window.bbHardReload=hard})();
+</script>
 
 </body>
 </html>

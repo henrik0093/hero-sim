@@ -21,7 +21,7 @@
     b.onclick=()=>{s.classList.add('on');window.__paused=true};
     s.querySelector('#qGo').onclick=close;
     const e=s.querySelector('#qEnd');if(e)e.onclick=()=>{location.href=location.pathname};
-    s.querySelector('#qHome').onclick=()=>{if(runner)location.reload();else location.href='index.html'};
+    s.querySelector('#qHome').onclick=()=>{if(runner)location.reload();else location.href=(window.bbUrl||(u=>u))('index.html')};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
