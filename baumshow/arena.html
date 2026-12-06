@@ -67,6 +67,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="menu" class="screen">
   <div class="logo">Delbrück<span>EROBERN</span></div>
   <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 300, 150 oder 75 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
   <div id="mpBox" style="margin-top:16px;width:100%;max-width:340px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1)"></div>
@@ -75,6 +76,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
   <div class="sub" id="oWhy"></div>
   <div class="big" id="oPct"></div>
   <div class="sub" id="oSub"></div>
+  <div id="oDay" style="width:300px;max-width:100%"></div>
   <div id="oBest"></div>
   <button class="btn" id="again">NOCHMAL</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -82,6 +84,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <script type="module" src="snd/mp.js"></script>
 <script src="snd/xmas.js"></script>
 <script src="snd/board.js"></script>
+<script src="snd/day.js"></script>
 <script src="snd/quit.js"></script>
 <script type="module">
 await (window.EMO_READY||Promise.resolve());
@@ -93,6 +96,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let me=lsGet('bb_me','henrik');if(!PEOPLE.find(p=>p.id===me))me='henrik';
 const MUTE=lsGet('bb_mute',false);
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';let T0=performance.now();
+if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);
 async function sendScore(game,score){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:1,duration_ms:Math.round(performance.now()-T0),game})});const j=await r.json();let b=j.board;if(!b)b=await (await fetch(API+'?game='+game,{cache:'no-store'})).json();
   return BB.html(b,me,PEOPLE,game)}catch(e){return ''}}
 let AC=null;
@@ -211,7 +215,7 @@ function end(){if(window.BBplay)BBplay.end('end');
   const bk='bb_arena_pts_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
     $('oSub').innerHTML='Größtes Gebiet '+pct.toFixed(1).replace('.',',')+' % = '+Math.round(pct*10)+' P.<br>Am Ende Platz '+rk+' von 8 = +'+rb+' P.<br>'+pl.kills+' Rauswürfe = +'+pl.kills*20+' P.<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');$('oBest').textContent=''},800);
-  sendScore('arena',score).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},1000));
+  sendScore('arena',score).then(r=>{if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);return r}).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},1000));
 }
 function partTick(dt){
   for(let k=0;k<PT.n;k++){PT.vy[k]-=30*dt;PT.x[k]+=PT.vx[k]*dt;PT.y[k]+=PT.vy[k]*dt;PT.z[k]+=PT.vz[k]*dt;PT.l[k]-=dt*1.2;if(PT.l[k]<=0||PT.y[k]<0){const l=--PT.n;for(const a of ['x','y','z','vx','vy','vz','l'])PT[a][k]=PT[a][l];pGeo.attributes.color.setXYZ(k,pGeo.attributes.color.getX(l),pGeo.attributes.color.getY(l),pGeo.attributes.color.getZ(l));k--}}
@@ -262,7 +266,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-0920',busy=false;
+(function(){var BUILD='2026-12-06-0926',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}

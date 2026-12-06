@@ -71,7 +71,7 @@ const WEEKS=[{t:'Wichtel-Sturm',ic:'🏃'},{t:'Schneeloch',ic:'🕳️'},{t:'Del
 const DEMO=location.search.includes('demo');
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('de-DE');
-let W={},scenes=[],cur=-1,timers=[],MUTE=false,final=new Date()>=new Date('2026-12-28T00:00:00');
+let W={},K={},KD=0,scenes=[],cur=-1,timers=[],MUTE=false,final=new Date()>=new Date('2026-12-28T00:00:00');
 
 // ---------- Ton ----------
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -101,6 +101,14 @@ function scWeek(i){const a=(W[i+1]||[]).slice(0,3),g=WEEKS[i],ord=[1,0,2],med=['
   const pod=a.length?'<div class="pod">'+ord.map(k=>{const x=a[k];if(!x)return '<div class="pc" style="width:22vh"></div>';const p=P[x.player]||{name:x.player,color:'#888'};
     return '<div class="pc p'+(k+1)+'" style="transition-delay:'+(.3+.5*(2-k))+'s"><div class="med">'+med[k]+'</div><img src="img/h_'+x.player+'.png" style="background:'+p.color+';border-color:'+p.color+'"><div class="nm">'+p.name+'</div><div class="sc">'+fmt(x.score)+' Punkte</div><div class="blk" style="height:'+hg[k]+';background:linear-gradient(180deg,'+col[k]+',rgba(255,255,255,.12))">'+(k+1)+'</div></div>'}).join('')+'</div>':'<div class="empty">Diese Woche hat niemand gespielt.</div>';
   return {html:'<div class="kicker">'+(i+1)+'. ADVENT</div><div class="title">'+g.ic+' '+g.t+'</div>'+pod,on(){if(a.length){ding(.3);ding(.8);ding(1.3)}}}}
+function scKing(){const r=Object.entries(K).sort((a,b)=>b[1]-a[1]);
+  if(!r.length)return {html:'<div class="kicker">SONDERPREIS</div><div class="title">👑 Tageskönig</div><div class="empty">Noch keine Tagessiege vergeben.</div>'};
+  const top=r.filter(x=>x[1]===r[0][1]).map(x=>x[0]),rest=r.filter(x=>!top.includes(x[0])).slice(0,4);
+  const figs=top.slice(0,3).map(id=>'<img class="fig'+(top.length>1?' two':'')+'" src="img/f_'+id+'.png" style="height:'+(top.length>1?'38vh':'46vh')+'">').join('');
+  return {html:'<div class="kicker">SONDERPREIS · '+KD+' TAGE GEWERTET</div><div class="title">👑 '+(top.length>1?'Die Tageskönige':'Der Tageskönig')+'</div>'+
+    '<div class="win" style="margin-top:2vh">'+figs+'<div class="txt"><div class="big" style="font-size:9vh">'+top.map(id=>P[id].name).join(' & ')+'</div><div class="sm">'+r[0][1]+(r[0][1]===1?' Tagessieg':' Tagessiege')+'</div></div></div>'+
+    (rest.length?'<div style="margin-top:2vh;font-size:2.6vh;opacity:.85">'+rest.map(x=>P[x[0]].name+' '+x[1]).join(' · ')+'</div>':''),
+    on(){fanfare();confetti(140)}}}
 function scTable(){const r=standings();
   if(!r.length)return {html:'<div class="title">Noch keine Pokal-Punkte</div><div class="empty">Sobald gespielt wird, steht hier die Wertung.</div>'};
   let first=r.filter(x=>same(x,r[0]));const rest=r.slice(first.length);
@@ -116,26 +124,26 @@ function scWinner(){const r=standings();if(!r.length)return {html:'<div class="t
     on(){fanfare();confetti(300);timers.push(setTimeout(()=>confetti(200),1500));timers.push(setTimeout(()=>confetti(200),3200))}}}
 function scEnd(){const r=standings();return {html:'<div class="logo" style="font-size:7vh">Frohe<span style="font-size:9vh">Weihnachten!</span></div><div class="title" style="font-size:4vh;margin-top:4vh;text-shadow:none">Danke fürs Mitspielen 🎄</div><div style="display:flex;gap:2vh;justify-content:center;margin-top:4vh">'+PEOPLE.map(p=>'<img src="img/h_'+p.id+'.png" style="width:10vh;height:10vh;border-radius:50%;border:.4vh solid '+p.color+';background:'+p.color+'">').join('')+'</div>'}}
 
-function build(){scenes=[scIntro(),scWeek(0),scWeek(1),scWeek(2),scWeek(3),scTable(),scDrum(),scWinner(),scEnd()];$('stage').innerHTML=scenes.map((s,i)=>'<div class="scene" id="s'+i+'">'+s.html+'</div>').join('');go(0)}
+function build(){scenes=[scIntro(),scWeek(0),scWeek(1),scWeek(2),scWeek(3),scKing(),scTable(),scDrum(),scWinner(),scEnd()];$('stage').innerHTML=scenes.map((s,i)=>'<div class="scene" id="s'+i+'">'+s.html+'</div>').join('');go(0)}
 function go(i){if(i<0||i>=scenes.length)return;timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
   if(cur>=0)$('s'+cur).classList.remove('on');const el=$('s'+i);el.querySelectorAll('.tr').forEach(e=>e.classList.remove('show'));
   cur=i;void el.offsetWidth;el.classList.add('on');if(scenes[i].on)scenes[i].on(el);$('hint').style.opacity=i===scenes.length-1?0:''}
-function next(){ac();if(scenes[cur]&&cur===5){const hid=$('s5').querySelectorAll('.tr:not(.show)');if(hid.length){hid.forEach(e=>e.classList.add('show'));timers.forEach(t=>clearTimeout(t));timers=[];return}}if(cur===6)return;go(cur+1)}
+function next(){ac();if(scenes[cur]&&cur===6){const hid=$('s6').querySelectorAll('.tr:not(.show)');if(hid.length){hid.forEach(e=>e.classList.add('show'));timers.forEach(t=>clearTimeout(t));timers=[];return}}if(cur===7)return;go(cur+1)}
 addEventListener('click',e=>{if(e.target.closest('#ctrl'))return;next()});
-addEventListener('keydown',e=>{if([' ','ArrowRight','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(Math.max(0,cur===7?5:cur-1))}});
-$('bBack').onclick=()=>go(Math.max(0,cur===7?5:cur-1));
+addEventListener('keydown',e=>{if([' ','ArrowRight','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(Math.max(0,cur===8?6:cur-1))}});
+$('bBack').onclick=()=>go(Math.max(0,cur===8?6:cur-1));
 $('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 $('bSnd').onclick=()=>{MUTE=!MUTE;$('bSnd').textContent=MUTE?'🔇':'🔊'};
 
 async function load(){
-  if(DEMO){final=true;W={1:[{player:'fred',score:18400},{player:'henrik',score:17250},{player:'alica',score:9900}],2:[{player:'sophia',score:2400},{player:'henrik',score:2100},{player:'moni',score:1300}],3:[{player:'selina',score:420},{player:'jerome',score:380},{player:'fred',score:300}],4:[{player:'henrik',score:510},{player:'eric',score:450},{player:'fred',score:420}]};return build()}
+  if(DEMO){final=true;K={moni:7,eric:5,henrik:5,fred:3,alica:1,jerome:1};KD=22;W={1:[{player:'fred',score:18400},{player:'henrik',score:17250},{player:'alica',score:9900}],2:[{player:'sophia',score:2400},{player:'henrik',score:2100},{player:'moni',score:1300}],3:[{player:'selina',score:420},{player:'jerome',score:380},{player:'fred',score:300}],4:[{player:'henrik',score:510},{player:'eric',score:450},{player:'fred',score:420}]};return build()}
   $('stage').innerHTML='<div class="title" style="font-size:4vh">Lade Ergebnisse …</div>';
-  for(let k=0;k<3;k++){try{const r=await fetch(API+'?game=run',{cache:'no-store'});if(r.ok){const b=await r.json();W=b.weeks||{};return build()}}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+  for(let k=0;k<3;k++){try{const r=await fetch(API+'?game=run',{cache:'no-store'});if(r.ok){const b=await r.json();W=b.weeks||{};K=b.kings||{};KD=b.kingdays||0;return build()}}catch(e){}await new Promise(r=>setTimeout(r,1500))}
   $('stage').innerHTML='<div class="title" style="font-size:4vh">Keine Verbindung zum Server.<br><small style="font-size:2.6vh;opacity:.8">Bitte Internet prüfen und neu laden.</small></div>'}
 load();
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-0920',busy=false;
+(function(){var BUILD='2026-12-06-0926',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}

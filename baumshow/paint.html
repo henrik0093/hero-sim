@@ -62,6 +62,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="menu" class="screen">
   <div class="logo">Farb<span>SCHLACHT</span></div>
   <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Du bist ein Pinsel und färbst Delbrück in deiner Farbe. Zieh mit dem Finger, wohin du laufen willst. Die anderen sieben übermalen dich. Sammle Extras: 🎨 Farbbombe, ⚡ Tempo, 🖌️ Riesenpinsel, ❄️ Einfrieren, 🚀 Farbrakete. Wer einen anderen Pinsel rammt, ist 5 Sekunden langsam.<br><br><b>Punkte:</b> 10 Punkte pro Prozent Fläche nach 60 Sekunden. Dazu 300, 150 oder 75 Punkte für Platz 1, 2 oder 3 in der Runde und 50 Punkte, wenn du ohne Unfall durchkommst.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
   <div id="mpBox" style="margin-top:16px;width:100%;max-width:340px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1)"></div>
@@ -71,6 +72,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
   <div class="big" id="oPct"></div>
   <div class="sub" id="oSub"></div>
   <div id="oList" style="margin-top:12px;width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <div id="oDay" style="width:300px;max-width:100%"></div>
   <div id="oBest"></div>
   <button class="btn" id="again">NOCHMAL</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -78,6 +80,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <script type="module" src="snd/mp.js"></script>
 <script src="snd/xmas.js"></script>
 <script src="snd/board.js"></script>
+<script src="snd/day.js"></script>
 <script src="snd/quit.js"></script>
 <script>
 const PEOPLE=[{id:'henrik',name:'Henrik',color:'#e5394f'},{id:'alica',name:'Alica',color:'#ff5fa2'},{id:'eric',name:'Eric',color:'#f2851c'},{id:'sophia',name:'Sophia',color:'#f2b705'},{id:'fred',name:'Fred',color:'#2f7ff0'},{id:'selina',name:'Selina',color:'#17b5c9'},{id:'jerome',name:'Jerome',color:'#7a52f0'},{id:'moni',name:'Moni',color:'#c25ef0'}];
@@ -87,6 +90,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let me=lsGet('bb_me','henrik');if(!PEOPLE.find(p=>p.id===me))me='henrik';
 const MUTE=lsGet('bb_mute',false);
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';let T0=performance.now();
+if(window.BBday)BBday('paint',me,PEOPLE,['dayBox','oDay']);
 async function sendScore(game,score){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:1,duration_ms:Math.round(performance.now()-T0),game})});const j=await r.json();let b=j.board;if(!b)b=await (await fetch(API+'?game='+game,{cache:'no-store'})).json();
   return BB.html(b,me,PEOPLE,game)}catch(e){return ''}}
 // ---------- Audio ----------
@@ -172,7 +176,7 @@ function end(){if(window.BBplay)BBplay.end('end');
   setTimeout(()=>{$('hud').classList.add('hidden');$('over').classList.remove('hidden');$('oWhy').textContent=r===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
     $('oSub').innerHTML=pct.toFixed(1).replace('.',',')+' % Fläche = '+Math.round(pct*10)+' P.<br>Platz '+r+' von 8 = +'+rb+' P.<br>'+(crashed?'Unfall gebaut = +0 P.':'Ohne Unfall = +50 P.')+'<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');
     $('oList').innerHTML=rk.map((e,i)=>'<div class="row'+(e===pl?' mine':'')+'"><b>'+(i+1)+'</b><i style="background:'+e.color+'"></i><span>'+e.name+'</span><b>'+(cnt[e.i]*100/FREE).toFixed(1).replace('.',',')+' %</b></div>').join('');$('oBest').textContent=''},700);
-  sendScore('paint',score).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},900));
+  sendScore('paint',score).then(r=>{if(window.BBday)BBday('paint',me,PEOPLE,['dayBox','oDay']);return r}).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},900));
 }
 function update(dt){
   if(state==='count'){cd-=dt;const c=Math.ceil(cd-.2);if(c!==lastTick){lastTick=c;if(c>0){toast(String(c));tone(440,.15,'square',.06)}else{toast('LOS!','#ffd54a');tone(880,.3,'square',.08)}}if(cd<=.2){state='play';lastTick=99}netTick(dt);return}
@@ -247,7 +251,7 @@ requestAnimationFrame(loop);
 window.__paint={get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>!e.bot).map(e=>e.id),rem:E.filter(e=>e.remote).length}:null},get s(){return {state,time,pct:cnt?cnt[pl.i]*100/FREE:0,all:cnt?Array.from(cnt):[]}},joy(x,y){jx=x;jy=y}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json auf dem Server */
-(function(){var BUILD='2026-12-06-0920',busy=false;
+(function(){var BUILD='2026-12-06-0926',busy=false;
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}catch(e){}
 var u=new URL(location.href);u.searchParams.set('v',v||Date.now());setTimeout(function(){location.replace(u.toString())},300)}
