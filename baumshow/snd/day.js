@@ -8,7 +8,7 @@ window.BBday=async function(game,me,P,ids){try{
   const av=id=>'<img src="img/h_'+id+'.png" style="width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid '+col(id)+';background:'+col(id)+'">';
   const y=d.yday||[],t=d.today||[],dt=String(d.date||'').split('-');
   let h='<div style="margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:rgba(255,213,74,.16);border:1px solid rgba(255,213,74,.5);text-align:left;font-size:15px;color:#fff">';
-  h+='<div style="font-size:12px;opacity:.8;margin-bottom:4px">Tageswertung vom '+(+dt[2])+'.'+(+dt[1])+'.'+(game==='loch'?' · Tageskarte, für alle gleich':'')+'</div>';
+  h+='<div style="font-size:12px;opacity:.8;margin-bottom:4px">Tageswertung vom '+(+dt[2])+'.'+(+dt[1])+'.'+'</div>';
   h+=y.length?'<div style="margin:4px 0">🏅 <b>Tagessieger gestern:</b><br>'+av(y[0].player)+'<b>'+nm(y[0].player)+'</b> mit '+f(y[0].score)+'</div>':'<div style="margin:4px 0;opacity:.85">🏅 Gestern gab es noch keinen Tagessieger.</div>';
   if(t.length){const mi=t.findIndex(x=>x.player===me);h+='<div style="margin-top:6px">🔥 <b>Heute vorn:</b> '+nm(t[0].player)+' mit '+f(t[0].score)+(t[0].player===me?' (du!)':mi>0?'<br><span style="opacity:.85">Du bist heute Platz '+(mi+1)+' von '+t.length+'</span>':'<br><span style="opacity:.85">Du hast heute noch nicht gespielt.</span>')+'</div>'}
   else h+='<div style="margin-top:6px">🔥 Heute hat noch niemand gespielt. Hol dir den Tagessieg!</div>';
