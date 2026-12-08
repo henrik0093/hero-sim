@@ -68,7 +68,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="toast"></div><div id="omg"></div>
 <div id="menu" class="screen">
   <div class="logo">Delbrück<span>EROBERN</span></div>
-  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 300, 150 oder 75 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 300, 150 oder 75 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas, fast doppelt so schnell wie mit Metaxa.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
   <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -133,7 +133,7 @@ function claim(e){for(const c of e.cells){trail[c]=-1;owner[c]=e.i}e.cells=[];ma
   for(const o of E)if(o!==e&&o.alive){const c=Math.floor(o.y)*N+Math.floor(o.x);if(owner[c]===e.i&&!mark[c]&&o.cells.length&&got>0){}}
   dirty=true;if(e===pl&&got>3){tone(520,.2,'triangle',.08,1100);if(got>120){toast('+'+(got*100/TOT).toFixed(1).replace('.',',')+' %','#7dffb0');shake=.5}}}
 // Persönliche Gegenstände: aufsammeln durch Drüberfahren
-const IT=[{k:'gyros',n:'Gyros Metaxa'},{k:'salat',n:'Kühlmann Kartoffelsalat'},{k:'baer',n:'Bäri'},{k:'katze',n:'Monis Katze'},{k:'korn',n:'Korn-Eistee'},{k:'giraffe',n:'Sophia die Giraffe'},{k:'filet',n:'Jeromes Filet'},{k:'ferkel',n:'Freds Ferkel'}];
+const IT=[{k:'gyros',n:'Gyros Metaxa'},{k:'salat',n:'Kühlmann Kartoffelsalat'},{k:'baer',n:'Bäri'},{k:'katze',n:'Monis Katze'},{k:'korn',n:'Korn-Eistee'},{k:'giraffe',n:'Sophia die Giraffe'},{k:'filet',n:'Jeromes Filet'},{k:'ferkel',n:'Freds Ferkel'},{k:'m5',n:'Henriks M5'}];
 function popFace(src,say){let d=document.getElementById('popFace');if(!d){d=document.createElement('div');d.id='popFace';d.innerHTML='<img><div></div>';document.body.appendChild(d)}
   const im=d.firstChild,b=d.lastChild;im.src=src;
   d.style.cssText='position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(42vw,210px);z-index:9;pointer-events:none;transform:translateY(130%) rotate(-8deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1)';
@@ -142,12 +142,13 @@ function popFace(src,say){let d=document.getElementById('popFace');if(!d){d=docu
   requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform='translateY(0) rotate(0deg)'}));clearTimeout(d._t);d._t=setTimeout(()=>{d.style.transform='translateY(130%) rotate(8deg)'},2600)}
 function omgMsg(txt,ic){const el=$('omg');el.innerHTML=(ic?'<img src="img/w_'+ic+'.png" alt=""><br>':'')+txt;el.classList.add('on');clearTimeout(omgT);omgT=setTimeout(()=>el.classList.remove('on'),2300);tone(880,.12,'square',.06);setTimeout(()=>tone(660,.18,'square',.06),130)}
 function itemSpawn(){let x,y,k=0,ok;do{x=rnd(6,N-6);y=rnd(6,N-6);ok=!E.some(e=>e.alive&&Math.hypot(e.x-x,e.y-y)<10)&&!ITM.some(q=>Math.hypot(q.x-x,q.y-y)<12)}while(!ok&&k++<40);
-  const w=[3,2,2,2,2,1,2,2],tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=0;for(;t<w.length-1;t++){r-=w[t];if(r<0)break}ITM.push({id:++iid,x,y,t})}
+  const w=[3,2,2,2,2,1,2,2,1],tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=0;for(;t<w.length-1;t++){r-=w[t];if(r<0)break}ITM.push({id:++iid,x,y,t})}
 function itemTick(dt){itT-=dt;if(itT<=0&&ITM.length<6){itT=rnd(2.5,4.5);itemSpawn()}
-  for(const e of E){if(!e.alive)continue;e.boost=Math.max(0,e.boost-dt);e.slow=Math.max(0,e.slow-dt);e.inv=Math.max(0,e.inv-dt);
+  for(const e of E){if(!e.alive)continue;e.boost=Math.max(0,e.boost-dt);e.m5=Math.max(0,(e.m5||0)-dt);if(e.m5>0&&Math.random()<.7)boom(e.x-Math.cos(e.a)*1.2,e.y-Math.sin(e.a)*1.2,Math.random()<.5?'#4db8ff':'#ffffff',2);e.slow=Math.max(0,e.slow-dt);e.inv=Math.max(0,e.inv-dt);
     for(let q=ITM.length-1;q>=0;q--){const it=ITM[q];if(Math.hypot(it.x-e.x,it.y-e.y)<2.1){ITM.splice(q,1);applyItem(e,it.t);if(net&&net.host)net.ch.send('pk',[it.id,e.i,it.t])}}}}
+function spF(e){return(e.m5>0?2.6:e.boost>0?1.45:1)*(e.slow>0&&!(e.m5>0)?.6:1)}
 function applyItem(e,t){const k=IT[t].k,mine=e===pl;
-  if(k==='gyros')e.boost=4;else if(k==='salat')e.slow=3;else if(k==='baer')e.grace=Math.max(e.grace,4);else if(k==='korn')e.inv=3;else if(k==='filet')e.boost=e.id==='jerome'?5:2;else if(k==='ferkel')e.boost=Math.max(e.boost,1.5);
+  if(k==='gyros')e.boost=4;else if(k==='salat')e.slow=3;else if(k==='baer')e.grace=Math.max(e.grace,4);else if(k==='korn')e.inv=3;else if(k==='filet')e.boost=e.id==='jerome'?5:2;else if(k==='ferkel')e.boost=Math.max(e.boost,1.5);else if(k==='m5'){e.m5=3;e.slow=0}
   else if(k==='katze'&&(!net||net.host)){const cx=Math.floor(e.x),cy=Math.floor(e.y);for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(i*i+j*j<=26){const x=cx+i,y=cy+j;if(x<0||y<0||x>=N||y>=N)continue;const c=y*N+x;if(trail[c]<0)owner[c]=e.i}if(e.cells.length)claim(e);dirty=true}
   if(!mine)return;let txt='';
   if(k==='gyros')txt='Pavlos verleiht dir Gyros-Metaxa-Power! 4 Sekunden extra schnell!';
@@ -157,6 +158,7 @@ function applyItem(e,t){const k=IT[t].k,mine=e===pl;
   else if(k==='korn')txt='Selina will Korn-Eistee mit dir trinken! 3 Sekunden alles verkehrt herum!';
   else if(k==='giraffe')txt='Sophia die Giraffe lässt dich über alles drüberschauen!';
   else if(k==='filet'){txt=me==='jerome'?'Dein Filet! Turbo für 5 Sekunden!':'Jeromes Filet geklaut! Jerome ist stinksauer!';if(me!=='jerome')popFace('img/j_sauer.png','Mein Filet?! Spinnst du?!')}
+  else if(k==='m5'){txt=me==='henrik'?'Dein M5! 3 Sekunden Vollgas, 727 PS!':'Du hast dir Henriks M5 geschnappt! 3 Sekunden Vollgas, 727 PS!';shake=1.2;zoomT=Math.max(zoomT,3);tone(70,1.2,'sawtooth',.14,260);setTimeout(()=>tone(140,.9,'sawtooth',.1,420),250);if(navigator.vibrate)navigator.vibrate([60,40,120])}
   else if(k==='ferkel')txt=me==='fred'?'Dein Ferkel quiekt dich nach vorn!':'Freds Ferkel quiekt dich nach vorn!';
   if(k==='giraffe')zoomT=5;if(k==='korn')shake=.6;omgMsg(txt,k)}
 function stepCell(e,c){const t=trail[c];
@@ -237,13 +239,13 @@ function netTick(dt){if(!net)return;netT-=dt;if(netT>0)return;netT=.1;gTick++;
 function netEnd(){if(!net)return;const n=net;net=null;try{if(window.MP)MP.last={game:'arena',code:n.code,n:n.ch.members.length}}catch(e){}if(n.host)n.ch.send('end',0);setTimeout(()=>n.ch.leave(),600);if(window.MP)MP.setStatus({playing:false,room:null})}
 function clientUpdate(dt){
   if(state==='count'){cd-=dt;const c=Math.ceil(cd-.2);if(c!==lastTick){lastTick=c;if(c>0){toast(String(c));tone(440,.15,'square',.06)}}}
-  time-=dt;pl.boost=Math.max(0,pl.boost-dt);pl.slow=Math.max(0,pl.slow-dt);pl.inv=Math.max(0,pl.inv-dt);if(Math.hypot(jx,jy)>.15)pl.ta=Math.atan2(pl.inv>0?-jy:jy,pl.inv>0?-jx:jx);
-  if(pl.alive&&state==='play'){let da=pl.ta-pl.a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;pl.a+=Math.max(-12*dt,Math.min(12*dt,da));const ps=pl.speed*(pl.boost>0?1.45:1)*(pl.slow>0?.6:1);pl.x=Math.max(.6,Math.min(N-.6,pl.x+Math.cos(pl.a)*ps*dt));pl.y=Math.max(.6,Math.min(N-.6,pl.y+Math.sin(pl.a)*ps*dt));if(net.hx!=null){pl.x+=(net.hx-pl.x)*Math.min(1,dt*3);pl.y+=(net.hy-pl.y)*Math.min(1,dt*3)}}
+  time-=dt;pl.boost=Math.max(0,pl.boost-dt);pl.slow=Math.max(0,pl.slow-dt);pl.m5=Math.max(0,(pl.m5||0)-dt);pl.inv=Math.max(0,pl.inv-dt);if(Math.hypot(jx,jy)>.15)pl.ta=Math.atan2(pl.inv>0?-jy:jy,pl.inv>0?-jx:jx);
+  if(pl.alive&&state==='play'){let da=pl.ta-pl.a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;pl.a+=Math.max(-12*dt,Math.min(12*dt,da));const ps=pl.speed*spF(pl);pl.x=Math.max(.6,Math.min(N-.6,pl.x+Math.cos(pl.a)*ps*dt));pl.y=Math.max(.6,Math.min(N-.6,pl.y+Math.sin(pl.a)*ps*dt));if(net.hx!=null){pl.x+=(net.hx-pl.x)*Math.min(1,dt*3);pl.y+=(net.hy-pl.y)*Math.min(1,dt*3)}}
   for(const e of E)if(e!==pl&&e.nx!=null){const k=Math.min(1,dt*12);e.x+=(e.nx-e.x)*k;e.y+=(e.ny-e.y)*k}
   partTick(dt);netTick(dt);if(net&&state==='play')hudTick(dt)}
 function start(){
   owner.fill(-1);trail.fill(-1);const order=PEOPLE.slice();
-  E=order.map((p,i)=>({i,id:p.id,name:p.name,color:p.color,rgb:hex(p.color),bot:p.id!==me,human:false,nx:null,ny:null,alive:false,kills:0,resp:0,x:0,y:0,a:0,ta:0,cells:[],speed:p.id!==me?rnd(10,10.9):11,boost:0,slow:0,inv:0,pts:[],skill:rnd(.6,1),hunter:Math.random()<.8,grace:0}));
+  E=order.map((p,i)=>({i,id:p.id,name:p.name,color:p.color,rgb:hex(p.color),bot:p.id!==me,human:false,nx:null,ny:null,alive:false,kills:0,resp:0,x:0,y:0,a:0,ta:0,cells:[],speed:p.id!==me?rnd(10,10.9):11,boost:0,m5:0,slow:0,inv:0,pts:[],skill:rnd(.6,1),hunter:Math.random()<.8,grace:0}));
   pl=E.find(e=>e.id===me);const cli=netStart();if(!cli){for(const e of E)spawn(e);pl.grace=2}buildActors();
   ITM=[];iid=0;itT=2;zoomT=0;time=DUR;best=0;shake=0;jx=jy=0;lastTick=99;cd=3.2;PT.n=0;state='count';T0=performance.now();if(window.BBplay)BBplay.begin('arena',1,()=>performance.now()-T0);dirty=true;if(cli){state='wait';toast('Verbinde …')}
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('mini').classList.remove('hidden');
@@ -269,7 +271,7 @@ function update(dt){
     e.grace-=dt;
     if(e.bot)botAI(e,dt);else if(e===pl&&Math.hypot(jx,jy)>.15)e.ta=Math.atan2(e.inv>0?-jy:jy,e.inv>0?-jx:jx);
     let da=e.ta-e.a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const tr=e.bot?7:12;e.a+=Math.max(-tr*dt,Math.min(tr*dt,da));
-    const steps=3,sp=e.speed*(e.boost>0?1.45:1)*(e.slow>0?.6:1)*dt/steps;for(let s=0;s<steps&&e.alive;s++){const pc=Math.floor(e.y)*N+Math.floor(e.x);e.x=Math.max(.6,Math.min(N-.6,e.x+Math.cos(e.a)*sp));e.y=Math.max(.6,Math.min(N-.6,e.y+Math.sin(e.a)*sp));const c=Math.floor(e.y)*N+Math.floor(e.x);if(c!==pc)stepCell(e,c)}
+    const steps=e.m5>0?6:3,sp=e.speed*spF(e)*dt/steps;for(let s=0;s<steps&&e.alive;s++){const pc=Math.floor(e.y)*N+Math.floor(e.x);e.x=Math.max(.6,Math.min(N-.6,e.x+Math.cos(e.a)*sp));e.y=Math.max(.6,Math.min(N-.6,e.y+Math.sin(e.a)*sp));const c=Math.floor(e.y)*N+Math.floor(e.x);if(c!==pc)stepCell(e,c)}
   }
   itemTick(dt);partTick(dt);
   let danger=0;if(pl.alive&&pl.cells.length)for(const o of E){if(o===pl||!o.alive)continue;for(let q=0;q<pl.cells.length;q+=3){const c=pl.cells[q];if(Math.hypot(c%N-o.x,Math.floor(c/N)-o.y)<7){danger=1;break}}if(danger)break}
@@ -287,7 +289,7 @@ function render(now){
   if(E){if(dirty)paintMap();const t=now/1000;
     if(pl.alive){const ck=1-Math.exp(-rdt*8);camX+=(pl.x-camX)*ck;camZ+=(pl.y-camZ)*ck}const sh=shake;shake*=Math.pow(.9,rdt*60);
     zoomT=Math.max(0,zoomT-rdt);zoomK+=((zoomT>0?1.7:1)-zoomK)*Math.min(1,rdt*3);camera.position.set(camX+(Math.random()-.5)*sh,50*zoomK+(Math.random()-.5)*sh,camZ+30*zoomK);camera.lookAt(camX,0,camZ-3);
-    for(let q=0;q<Math.max(ITM.length,ISP.length);q++){const it=ITM[q];if(!it){if(ISP[q])ISP[q].visible=false;continue}const sp=itSprite(q);sp.visible=state==='play'||state==='count';sp.material.map=itTex(IT[it.t].k);sp.material.needsUpdate=sp.userData.k!==it.t;sp.userData.k=it.t;sp.position.set(it.x,1.7+.35*Math.sin(t*3+it.id),it.y)}
+    for(let q=0;q<Math.max(ITM.length,ISP.length);q++){const it=ITM[q];if(!it){if(ISP[q])ISP[q].visible=false;continue}const sp=itSprite(q);sp.visible=state==='play'||state==='count';sp.material.map=itTex(IT[it.t].k);sp.material.needsUpdate=sp.userData.k!==it.t;sp.userData.k=it.t;const sc=IT[it.t].k==='m5'?4.2:3;sp.scale.set(sc,sc,1);sp.position.set(it.x,1.7+.35*Math.sin(t*3+it.id),it.y)}
     E.forEach((e,i)=>{const a=ACT[i];if(!a)return;a.g.visible=e.alive;if(!e.alive){a.tag.style.display='none';return}if(!e.cells.length)e.pts.length=0;else{const lp=e.pts[e.pts.length-1];if(!lp||Math.hypot(lp[0]-e.x,lp[1]-e.y)>.35)e.pts.push([e.x,e.y])}drawRibbon(e);a.g.position.set(e.x,.06*Math.sin(t*7+i),e.y);a.g.children[0].rotation.y=a.g.children[1].rotation.y=-e.a;const bl=e.grace>0&&Math.sin(t*22)>0;a.sp.material.opacity=a.ring.material.opacity=bl?.35:1;a.sp.material.transparent=a.ring.material.transparent=true;
       v3.set(e.x,5,e.y).project(camera);const sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;if(v3.z>1||state==='over'||sx<-40||sx>innerWidth+40||sy<0||sy>innerHeight){a.tag.style.display='none'}else{if(a.nm!==e.name){a.nm=e.name;a.tag.textContent=e.name}a.tag.style.display='';a.tag.style.transform='translate3d('+(Math.round(sx*2)/2)+'px,'+(Math.round(sy*2)/2)+'px,0) translate(-50%,-100%)'}});
     const pp=pGeo.attributes.position;for(let k=0;k<PT.n;k++)pp.setXYZ(k,PT.x[k],PT.y[k],PT.z[k]);pp.needsUpdate=true;pGeo.setDrawRange(0,PT.n);
@@ -306,7 +308,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-06-2056',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-08-2147',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
