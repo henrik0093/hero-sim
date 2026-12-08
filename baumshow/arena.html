@@ -68,7 +68,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="toast"></div><div id="omg"></div>
 <div id="menu" class="screen">
   <div class="logo">Delbrück<span>EROBERN</span></div>
-  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 300, 150 oder 75 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas, fast doppelt so schnell wie mit Metaxa.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 150, 75 oder 30 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas, fast doppelt so schnell wie mit Metaxa.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
   <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -252,7 +252,7 @@ function start(){
   if(!MUTE){Xmas.rate(1);Xmas.start(2)}
 }
 function end(){if(window.BBplay)BBplay.end('end');
-  state='over';Xmas.stop();netEnd();const pct=Math.max(best,count(pl.i)*100/TOT),rk=E.slice().sort((a,b)=>count(b.i)-count(a.i)).indexOf(pl)+1,rb=[300,150,75][rk-1]||0,score=Math.min(1000,Math.round(pct*10)+rb+pl.kills*20);
+  state='over';Xmas.stop();netEnd();const pct=Math.max(best,count(pl.i)*100/TOT),rk=E.slice().sort((a,b)=>count(b.i)-count(a.i)).indexOf(pl)+1,rb=[150,75,30][rk-1]||0,score=Math.round(pct*10)+rb+pl.kills*20;
   const bk='bb_arena_pts_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
     $('oSub').innerHTML='Größtes Gebiet '+pct.toFixed(1).replace('.',',')+' % = '+Math.round(pct*10)+' P.<br>Am Ende Platz '+rk+' von 8 = +'+rb+' P.<br>'+pl.kills+' Rauswürfe = +'+pl.kills*20+' P.<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');$('oBest').textContent=''},800);
@@ -308,7 +308,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-08-2147',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-08-2205',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
