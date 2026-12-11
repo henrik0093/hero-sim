@@ -127,7 +127,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="say"><img alt=""><span></span></div>
 <div id="menu" class="screen hidden">
   <div class="logo">Baum<span>WACHE</span></div>
-  <div class="sub" style="text-align:left"><b>Das Spiel:</b> Wichtel, Rentiere, Krampusse, Schneemänner und am Ende Gerd höchstpersönlich wollen den Baum für die Baumshow klauen. Stellt euch an den Weg und haltet sie auf.<br><br><b>So geht’s:</b> Tipp auf einen Steinplatz und stell jemanden aus der Clique hin. Jeder kann nur einmal stehen, also überleg dir gut, wer wohin kommt. Mit den Münzen der besiegten Gegner baust du mehr oder machst deine Leute stärker.</div>
+  <div class="sub" style="text-align:left"><b>Das Spiel:</b> Wichtel, Rentiere, Krampusse, Schneemänner und am Ende Gerd höchstpersönlich wollen den Baum für die Baumshow klauen. Stellt euch an den Weg und haltet sie auf.<br><br><b>So geht’s:</b> Tipp irgendwo neben den Weg und stell dort jemanden aus der Clique hin. Jeder kann nur einmal stehen, also überleg dir gut, wer wohin kommt. Mit den Münzen der besiegten Gegner baust du mehr oder machst deine Leute stärker.</div>
   <div class="crew" id="crew"></div>
   <div class="sub" style="text-align:left"><b>Joker:</b> Henriks M5 brettert über den Weg und räumt alles ab. Die Glühweinbude macht Gegner betrunken, sie laufen dann rückwärts. Gyros Metaxa lässt alle doppelt so schnell werfen.<br><br><b>Punkte:</b> Besiegte Gegner bringen Punkte, späte Wellen mehr, und wer schnell hintereinander trifft, bekommt Kombo-Bonus. Wer eine Welle früher startet, kassiert extra. Nach 20 Wellen ist der Baum gerettet (+3.000), danach geht es in die Verlängerung, so weit du kommst.<br><br><b>Jeden Tag neu:</b> Nach jeder 3. Welle wählst du eine von drei Verstärkungen. Ereignisse wie Schneesturm oder Goldregen und die Auswahl der Verstärkungen sind an einem Tag für alle gleich. Es zählt nur deine beste einzelne Runde, nicht wie lange du spielst.</div>
   <button class="btn" id="go">LOS</button>
@@ -249,7 +249,12 @@ const SEG=[];let PLEN=0;
 for(let i=0;i<WP.length-1;i++){const [ax,az]=WP[i],[bx,bz]=WP[i+1],l=Math.hypot(bx-ax,bz-az);SEG.push({ax,az,bx,bz,l,s:PLEN,dx:(bx-ax)/l,dz:(bz-az)/l});PLEN+=l}
 function posAt(d){d=Math.max(0,Math.min(PLEN,d));for(const s of SEG)if(d<=s.s+s.l){const t=d-s.s;return {x:s.ax+s.dx*t,z:s.az+s.dz*t,dx:s.dx,dz:s.dz}}const s=SEG[SEG.length-1];return {x:s.bx,z:s.bz,dx:s.dx,dz:s.dz}}
 function nearestD(x,z){let best=1e9,bd=0;for(const s of SEG){let t=(x-s.ax)*s.dx+(z-s.az)*s.dz;t=Math.max(0,Math.min(s.l,t));const px=s.ax+s.dx*t,pz=s.az+s.dz*t,dd=Math.hypot(x-px,z-pz);if(dd<best){best=dd;bd=s.s+t}}return {dist:best,d:bd}}
-const PADS=[[-9.5,-19],[-3.5,-19.5],[-1.5,-11.5],[3.5,-11.5],[9.6,-11.5],[-9.1,-4.5],[0.5,-4.5],[4.5,-4.5],[-2.5,2.5],[2.5,2.5],[9.6,2.5],[-8.1,9.5],[0,9.5],[4.5,9.5],[-3,16.6],[3,16]].map(([x,z],i)=>({i,x,z,t:null}));
+const PADS=[];
+function padAt(i){const sp=SPOTS[i];return PADS.find(p=>p.x===sp.x&&p.z===sp.z)||mkPad(sp.x,sp.z)}
+function mkPad(x,z){return {x,z,t:null,base:{visible:true},top:{visible:true}}}
+// Frei bauen: genug Abstand zum Weg, zu anderen Figuren, zum Baum und im Spielfeld
+function spotOk(x,z,skip){if(Math.abs(x)>11.6||z<-23.5||z>20)return 'Zu weit draußen';if(nearestD(x,z).dist<2.15)return 'Nicht auf den Weg';if(Math.hypot(END.x-x,END.z+1.3-z)<2.8)return 'Zu nah am Baum';for(const t of T)if(t.pad!==skip&&Math.hypot(t.x-x,t.z-z)<2.5)return 'Zu nah an '+t.D.n;return ''}
+const SPOTS=[[-9.5,-19],[-3.5,-19.5],[-1.5,-11.5],[3.5,-11.5],[9.6,-11.5],[-9.1,-4.5],[0.5,-4.5],[4.5,-4.5],[-2.5,2.5],[2.5,2.5],[9.6,2.5],[-8.1,9.5],[0,9.5],[4.5,9.5],[-3,16.6],[3,16]].map(([x,z],i)=>({i,x,z}));
 // Für jeden Platz: Wegstrecke in Reichweite (für Ferkel/Kotze)
 // ---------------- Szene ----------------
 const cv=$('gl');let R=null;
@@ -285,10 +290,11 @@ for(const s of SEG){const ang=Math.atan2(s.dx,s.dz);
 for(const [x,z] of WP){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.1,24),roadM);c.position.set(x,.05,z);scene.add(c);const e=new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.65,.08,24),edgeM);e.position.set(x,.03,z);scene.add(e)}
 // Steinplätze
 const padM=new THREE.MeshLambertMaterial({color:'#8d96a8'}),padTop=new THREE.MeshLambertMaterial({color:'#b9c1cf'});
-for(const p of PADS){const b=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,.3,28),padM);b.position.set(p.x,.15,p.z);scene.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.06,28),padTop);t.position.set(p.x,.32,p.z);scene.add(t);p.top=t;p.base=b}
+// (keine festen Steinplätze mehr)
 // Reichweiten-Kreis
 const rangeM=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:'#ffd54a',transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));rangeM.rotation.x=-Math.PI/2;rangeM.position.y=.2;rangeM.visible=false;scene.add(rangeM);
 const rangeF=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:'#ffd54a',transparent:true,opacity:.13,depthWrite:false}));rangeF.rotation.x=-Math.PI/2;rangeF.position.y=.19;rangeF.visible=false;scene.add(rangeF);
+const placeM=new THREE.Mesh(new THREE.CircleGeometry(1.05,32),new THREE.MeshBasicMaterial({color:'#7dffb0',transparent:true,opacity:.55,depthWrite:false}));placeM.rotation.x=-Math.PI/2;placeM.position.y=.21;placeM.visible=false;scene.add(placeM);
 function showRange(x,z,r){if(!r){rangeM.visible=rangeF.visible=false;return}rangeM.visible=rangeF.visible=true;rangeM.position.x=rangeF.position.x=x;rangeM.position.z=rangeF.position.z=z;rangeM.scale.set(r,r,1);rangeF.scale.set(r,r,1)}
 // Der Baum am Ende + Startpunkt
 const END=posAt(PLEN);
@@ -298,8 +304,9 @@ const gate=sprite('w_berg',2.6);gate.position.set(WP[0][0],0,WP[0][1]-1.5);
 const DECO=[['koeck',-14.5,-9],['mueck',14.5,-16],['regett',14.5,9],['monas',-14.5,4],['dkchurch',-1,-25.5],['whchurch',12.5,-24],['speicher',-14.5,15],['tulpen',8,15.5],['lakmann',-14.5,-20],['hof',14.5,-3]];
 const BLD_NAME={koeck:'Köckerling',mueck:'Schrottplatz Mückenhaupt',regett:'Autohaus Regett',monas:'Monas',dkchurch:'St. Johannes Baptist',whchurch:'St. Joseph',speicher:'Speicher',tulpen:'Tulpenweg',lakmann:'Lakmanns Hof',hof:'Schormanns Hof'};
 function loadDeco(){const L=new GLTFLoader();for(const [k,x,z] of DECO)L.load('img/m_'+k+'.glb',g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),sc=4.6/Math.max(sz.x,sz.z);o.scale.setScalar(sc);const b2=new THREE.Box3().setFromObject(o),c=b2.getCenter(new THREE.Vector3());o.position.set(x-c.x,-b2.min.y,z-c.z);o.rotation.y=x<0?Math.PI/2:-Math.PI/2;scene.add(o)},undefined,()=>{})}
+const DTREES=[];
 // Bäumchen verteilen (nicht auf Weg und Plätzen)
-for(let i=0;i<70;i++){const x=rnd(-24,24),z=rnd(-34,26);if(nearestD(x,z).dist<2.6)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.z-z)<2))continue;if(DECO.some(([k,dx,dz])=>Math.hypot(dx-x,dz-z)<3.4))continue;if(Math.hypot(END.x-x,END.z-z)<3)continue;const t=sprite('w_tree',rnd(1.6,2.8));t.position.set(x,0,z)}
+for(let i=0;i<70;i++){const x=rnd(-24,24),z=rnd(-34,26);if(nearestD(x,z).dist<2.6)continue;if(DECO.some(([k,dx,dz])=>Math.hypot(dx-x,dz-z)<3.4))continue;if(Math.hypot(END.x-x,END.z-z)<3)continue;const t=sprite('w_tree',rnd(1.6,2.8));t.position.set(x,0,z);DTREES.push(t)}
 // Schneeflocken
 let flakes=null;if(!SIM){const n=500,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=rnd(-30,30);a[i*3+1]=rnd(0,30);a[i*3+2]=rnd(-40,30)}g.setAttribute('position',new THREE.BufferAttribute(a,3));flakes=new THREE.Points(g,new THREE.PointsMaterial({color:'#fff',size:.16,transparent:true,opacity:.85,depthWrite:false}));scene.add(flakes)}
 
@@ -321,7 +328,7 @@ let st='menu',gold=0,lives=20,score=0,wave=0,spawnQ=[],spawnT=0,waveOn=false,cdT
 const AB_CD={m5:40,gw:34,mx:45};const abCD=k=>AB_CD[k]*(k==='m5'?M.m5cd:k==='gw'?M.gwCD:1);
 let spawnWv=0,clearedW=0,combo=0,comboT=0,bestCombo=0,curEv=null,evWave=0,won=false,goals=[],goalI=0,myBest=0,recShown=false,perkOpen=false;
 function resetGame(){for(const e of E)kill3(e);for(const p of P){scene.remove(p.s);if(p.sh)scene.remove(p.sh)}for(const f of FX)f.o&&scene.remove(f.o);for(const t of T){scene.remove(t.s);if(t.aura)scene.remove(t.aura);if(t.glow)scene.remove(t.glow);if(t.up)scene.remove(t.up);if(t.sh)scene.remove(t.sh);for(const o of t.stars)scene.remove(o)}for(const p of parts)scene.remove(p.o);parts.length=0;for(const s of stalls)scene.remove(s.s);
-  E=[];P=[];FX=[];T=[];stalls=[];PADS.forEach(p=>{p.t=null;p.base.visible=p.top.visible=true});gold=260;lives=20;score=0;wave=0;spawnQ=[];waveOn=false;cdT=0;speed=1;clock=0;metaT=0;ab={m5:18,gw:10,mx:25};resetM();combo=0;comboT=0;bestCombo=0;curEv=null;clearedW=0;spawnWv=0;evWave=0;won=false;recShown=false;perkOpen=false;$('perk').classList.add('hidden');$('combo').classList.remove('on');$('evp').classList.add('hidden');gwArm=false;kills=0;gerdDown=0;ended=false;earlyPts=0;lostLives=0;$('spd').textContent='1x';$('spd').classList.remove('on')}
+  E=[];P=[];FX=[];T=[];stalls=[];PADS.length=0;for(const tr of DTREES)tr.visible=true;gold=260;lives=20;score=0;wave=0;spawnQ=[];waveOn=false;cdT=0;speed=1;clock=0;metaT=0;ab={m5:18,gw:10,mx:25};resetM();combo=0;comboT=0;bestCombo=0;curEv=null;clearedW=0;spawnWv=0;evWave=0;won=false;recShown=false;perkOpen=false;$('perk').classList.add('hidden');$('combo').classList.remove('on');$('evp').classList.add('hidden');gwArm=false;kills=0;gerdDown=0;ended=false;earlyPts=0;lostLives=0;$('spd').textContent='1x';$('spd').classList.remove('on')}
 function kill3(e,anim){if(anim&&!SIM){FX.push({k:'die',o:e.s,t:0,d:.5,x:e.x,z:e.z,sy:e.D.s,sx:e.s.scale.x,vx:rnd(-2.5,2.5),r:rnd(-9,9)})}else scene.remove(e.s);scene.remove(e.hb);scene.remove(e.hf);if(e.sh)scene.remove(e.sh);if(e.st){e.st.forEach(o=>scene.remove(o));e.st=null}}
 // Gegner
 function spawn(type,d0){const D=EN[type],hp=Math.round(D.hp*hpMul(wave)*(D.boss&&wave<=5?.6:1)*(wave>NW?Math.pow(1.17,wave-NW):1));
@@ -361,7 +368,7 @@ function die(e,src){if(e.dead)return;e.dead=true;kills++;let g=Math.round(e.D.g*
   else tone(520+Math.random()*200,.07,'triangle',.04,300);
   kill3(e,1)}
 // Türme
-function build(pad,id){const D=TW[id];if(gold<D.cost||pad.t||T.some(t=>t.id===id))return false;gold-=D.cost;
+function build(pad,id){const D=TW[id];if(gold<D.cost||pad.t||T.some(t=>t.id===id))return false;if(spotOk(pad.x,pad.z))return false;gold-=D.cost;if(!PADS.includes(pad))PADS.push(pad);for(const tr of DTREES)if(tr.visible&&Math.hypot(tr.position.x-pad.x,tr.position.z-pad.z)<2.2){tr.visible=false;puff(tr.position.x,.8,tr.position.z,4)}
   const s=sprite(TIMG(id),TH);s.position.set(pad.x,0,pad.z+.35);pad.base.visible=pad.top.visible=false;
   const t={id,D,pad,x:pad.x,z:pad.z,lv:1,inv:D.cost,cd:.4,s,range:D.range*M.range*(M.rng[id]||1)*(curEv==='sturm'?.8:1),dealt:0,turbo:0,hop:0,kills:0,fx:0,kick:0,face:pad.x>0?-1:1,ph:rnd(0,6),lean:0,stars:[],sh:shadow(2.6)};
   if(t.sh){t.sh.position.set(pad.x,.14,pad.z+.35);t.sh.scale.set(3.2,1.8,1)}
@@ -376,7 +383,7 @@ function statLine(t){const s='★'.repeat(Math.min(5,t.lv))+'<span style="color:
   const nd=t.id==='jerome'?'mehr Turbo für die Nachbarn':'Schaden '+Math.round(dmgOf(t))+' → '+Math.round(t.D.dmg*DMUL[t.lv+1])+', schneller und weiter';return s+'<br><b style="color:#7dffb0">Nächste Stufe:</b> '+nd}
 function upCost(t){return t.lv>=MAXLV?0:Math.round(t.D.cost*UPG[t.lv]*M.upDisc)}
 function upgrade(t){const c=upCost(t);if(!c||gold<c)return;gold-=c;t.inv+=c;t.lv++;t.range=rangeOf(t);if(t.aura)t.aura.scale.set(t.range,t.range,1);setStars(t);puff(t.x,1,t.z,8,'#ffe9a8',1);flash(t.x,1.8,t.z,'#ffd54a',2.5);t.hop=1;shock(t.x,t.z+.35,2.6,'#ffd54a');for(let n=0;n<18;n++)part(t.x+rnd(-1,1),rnd(.2,1),t.z+.35+rnd(-.6,.6),{col:'#ffd54a',sz:rnd(.25,.45),vy:rnd(3,6),g:0,life:.8,add:1});say(t.id,'Stufe '+t.lv+'!');EV('stufe'+t.lv+'_'+t.id);burst(t.x,1.4,t.z,22,'#ffd54a');tone(784,.15,'triangle',.08,1175)}
-function sell(t){gold+=Math.round(t.inv*.6);scene.remove(t.s);if(t.aura)scene.remove(t.aura);scene.remove(t.glow);if(t.up)scene.remove(t.up);if(t.sh)scene.remove(t.sh);for(const o of t.stars)scene.remove(o);puff(t.x,.8,t.z,10);t.pad.t=null;t.pad.base.visible=t.pad.top.visible=true;T.splice(T.indexOf(t),1)}
+function sell(t){gold+=Math.round(t.inv*.6);scene.remove(t.s);if(t.aura)scene.remove(t.aura);scene.remove(t.glow);if(t.up)scene.remove(t.up);if(t.sh)scene.remove(t.sh);for(const o of t.stars)scene.remove(o);puff(t.x,.8,t.z,10);t.pad.t=null;PADS.splice(PADS.indexOf(t.pad),1);T.splice(T.indexOf(t),1)}
 function dmgOf(t){return t.D.dmg*DMUL[t.lv]*(M.dmg[t.id]||1)}
 function rangeOf(t){return t.D.range*(1+.07*(t.lv-1))*M.range*(M.rng[t.id]||1)*(curEv==='sturm'?.8:1)}
 function rangesUpd(){for(const t of T){t.range=rangeOf(t);if(t.aura)t.aura.scale.set(t.range,t.range,1)}}
@@ -541,8 +548,9 @@ function hud(){const h=score+'|'+wave+'|'+lives+'|'+gold;if(h!==lastHud){lastHud
   if(openPad)refreshSheet()}
 // ---------------- Bedienung ----------------
 let openPad=null,sheetKey='';
-function closeSheet(){openPad=null;sheetKey='';$('sheet').classList.add('hidden');showRange(0,0,0)}
-function openSheet(pad){openPad=pad;sheetKey='';refreshSheet();const [sx,sy]=scr(pad.x,0,pad.z);if(sy>innerHeight*.5){const a=groundAt(innerWidth/2,innerHeight*.32),b=groundAt(innerWidth/2,sy);if(a&&b){camGo={tz:CAM.tz+(b.z-a.z)}}}}
+function closeSheet(){openPad=null;sheetKey='';placeM.visible=false;if(camBack!=null){camGo={tz:camBack};camBack=null}$('sheet').classList.add('hidden');showRange(0,0,0)}
+function openSheet(pad){openPad=pad;sheetKey='';if(!pad.t){placeM.material.color.set('#7dffb0');placeM.position.x=pad.x;placeM.position.z=pad.z;placeM.visible=true}else placeM.visible=false;refreshSheet();const [sx,sy]=scr(pad.x,0,pad.z);if(sy>innerHeight*.5){const a=groundAt(innerWidth/2,innerHeight*.32),b=groundAt(innerWidth/2,sy);if(a&&b){if(camBack==null)camBack=CAM.tz;camGo={tz:CAM.tz+(b.z-a.z)}}}}
+let camBack=null;
 let camGo=null;
 function refreshSheet(){const pad=openPad,el=$('sheet');if(!pad){return}el.classList.remove('hidden');
   if(!pad.t){const key='b'+PEOPLE.map(p=>gold>=TW[p.id].cost?1:0).join('')+T.map(t=>t.id).join();if(key===sheetKey)return;sheetKey=key;showRange(0,0,0);
@@ -560,8 +568,12 @@ function tapAt(cx,cy){const hit=groundAt(cx,cy);if(!hit)return;
   if(gwArm){placeGW(hit.x,hit.z);return}
   // Figur antippen (steht über dem Platz) oder den Platz selbst
   let best=null,bd=1e9;for(const t of T){const [sx,sy]=scr(t.x,1.6,t.z);const d=Math.hypot(sx-cx,sy-cy);if(d<bd&&d<20+22*CAM.zoom){bd=d;best=t.pad}}
-  if(!best){bd=1.8;for(const p of PADS){const d=Math.hypot(p.x-hit.x,p.z-hit.z);if(d<bd){bd=d;best=p}}}
-  if(best)openSheet(best);else closeSheet()}
+  if(!best){for(const t of T)if(Math.hypot(t.x-hit.x,t.z-hit.z)<1.6){best=t.pad;break}}
+  if(best){openSheet(best);return}
+  if(openPad&&!openPad.t){closeSheet();return}
+  const why=spotOk(hit.x,hit.z);if(why){closeSheet();pop(hit.x,hit.z,why,'#ff9a9a');placeM.material.color.set('#ff6b6b');placeM.position.x=hit.x;placeM.position.z=hit.z;placeM.visible=true;setTimeout(()=>{if(!openPad)placeM.visible=false},450);return}
+  if(T.length>=8){closeSheet();pop(hit.x,hit.z,'Alle acht stehen schon','#ffd54a');return}
+  openSheet(mkPad(hit.x,hit.z))}
 const ptrs=new Map();let drag=null,pinch=null,hintPan=false;
 cv.addEventListener('pointerdown',ev=>{audioOn();if(st!=='play')return;cv.setPointerCapture&&cv.setPointerCapture(ev.pointerId);ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(ptrs.size===1)drag={x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,moved:false};
@@ -569,7 +581,7 @@ cv.addEventListener('pointerdown',ev=>{audioOn();if(st!=='play')return;cv.setPoi
 cv.addEventListener('pointermove',ev=>{if(!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);CAM.zoom=Math.max(1,Math.min(2.6,pinch.z*d/Math.max(20,pinch.d)));camApply();return}
   if(!drag)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)>9)drag.moved=true;
-  if(drag.moved){camGo=null;const a=groundAt(drag.x,drag.y),b=groundAt(ev.clientX,ev.clientY);if(a&&b){CAM.tx-=b.x-a.x;CAM.tz-=b.z-a.z;camApply()}hintPan=true}
+  if(drag.moved){camGo=null;camBack=null;const a=groundAt(drag.x,drag.y),b=groundAt(ev.clientX,ev.clientY);if(a&&b){CAM.tx-=b.x-a.x;CAM.tz-=b.z-a.z;camApply()}hintPan=true}
   drag.x=ev.clientX;drag.y=ev.clientY});
 function ptrEnd(ev){if(!ptrs.has(ev.pointerId))return;ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;
   if(drag&&!drag.moved&&ptrs.size===0&&st==='play')tapAt(ev.clientX,ev.clientY);if(ptrs.size===0)drag=null}
@@ -582,8 +594,8 @@ $('nextW').onclick=()=>{audioOn();startWave(wave>0)};
 async function sendScore(sc){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score:sc,level:Math.max(1,wave),duration_ms:Math.round(performance.now()-T0),game:'td'})});const j=await r.json();let b=j.board;if(!b)b=await (await fetch(API+'?game=td',{cache:'no-store'})).json();return window.BB?BB.html(b,me,PEOPLE,'td'):''}catch(e){return ''}}
 function start(){audioOn();resetGame();st='play';T0=performance.now();$('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('bar').classList.remove('hidden');
   if(window.Xmas&&!MUTE&&!SIM)Xmas.start(3);if(window.BBplay)BBplay.begin('td',1,()=>performance.now()-T0);
-  CAM.zoom=1.7;CAM.tx=0;CAM.tz=-10;camApply();camGo=null;loadGoals();
-  setTimeout(()=>{if(st==='play'&&!T.length)toast('Tipp auf einen Steinplatz. Mit dem Finger verschiebst du die Karte, mit zwei Fingern zoomst du.','w_tap')},900)}
+  CAM.zoom=1.7;CAM.tx=0;CAM.tz=-10;camApply();camGo=null;camBack=null;loadGoals();
+  setTimeout(()=>{if(st==='play'&&!T.length)toast('Tipp neben den Weg, um jemanden hinzustellen. Mit dem Finger verschiebst du die Karte, mit zwei Fingern zoomst du.','w_tap')},900)}
 function endGame(){if(ended)return;ended=true;st='over';closeSheet();perkOpen=false;$('perk').classList.add('hidden');const sc=score,win=won;
   EV('baum_verloren');EV('ende_welle_'+Math.min(60,wave));if(bestCombo>=5)EV('bestkombo_'+Math.min(30,bestCombo));
   if(window.BBplay)BBplay.end(win?'win':'lose');if(window.Xmas)Xmas.stop();
@@ -614,15 +626,15 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(shake>0){shake=Math.max(0,shake-dt*2);shakeX=Math.sin(now*.07)*shake*.4;camApply()}else if(shakeX){shakeX=0;camApply()}
   R.render(scene,cam)}
 if(!SIM)requestAnimationFrame(frame);
-if(Q.has('dbg'))window.__dbg={pads:()=>PADS.map(p=>scr(p.x,.3,p.z)),build:(i,id)=>{gold+=500;return build(PADS[i],id)},wave:()=>startWave(true),m5:()=>{ab.m5=0;useM5()},cam:z=>{CAM.tz=z;camApply()},perk:()=>offerPerks(3),ev:k=>{curEv=k;evWave=wave+1},state:()=>({st,wave,lives,gold,score,E:E.length})};
+if(Q.has('dbg'))window.__dbg={pads:()=>SPOTS.map(p=>scr(p.x,.3,p.z)),build:(i,id)=>{gold+=500;return build(padAt(i),id)},wave:()=>startWave(true),m5:()=>{ab.m5=0;useM5()},cam:z=>{CAM.tz=z;camApply()},perk:()=>offerPerks(3),ev:k=>{curEv=k;evWave=wave+1},state:()=>({st,wave,lives,gold,score,E:E.length})};
 // Simulation zum Ausbalancieren (?sim): spielt automatisch mit einer festen Strategie
 if(SIM){window.__sim=function(plan,early){resetGame();st='play';T0=performance.now();let guard=0;const dt=1/30;
-  const tryBuild=()=>{for(const [pi,id,lv] of plan){const pad=PADS[pi];if(!pad.t&&!T.some(t=>t.id===id)){if(gold>=TW[id].cost)build(pad,id);return}const t=pad.t;if(t&&t.id===id&&t.lv<lv){if(gold>=upCost(t))upgrade(t);return}}};
+  const tryBuild=()=>{for(const [pi,id,lv] of plan){const pad=padAt(pi);if(!pad.t&&!T.some(t=>t.id===id)){if(gold>=TW[id].cost)build(pad,id);return}const t=pad.t;if(t&&t.id===id&&t.lv<lv){if(gold>=upCost(t))upgrade(t);return}}};
   startWave(false);while(st==='play'&&guard<400000){guard++;tryBuild();if(ab.m5===0&&E.length>8)useM5();if(ab.mx===0&&E.length>10)useMX();if(ab.gw===0&&E.length>12){const e=E.slice().sort((a,b)=>b.d-a.d)[0];if(e){const p=posAt(Math.min(PLEN-2,e.d+4));placeGW(p.x,p.z)}}if(early&&cdT>0&&cdT<14-early)startWave(true);update(dt)}
   return window.__res||{timeout:true,wave,lives,score}}}
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-11-1237',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-11-1307',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
