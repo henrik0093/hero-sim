@@ -122,7 +122,7 @@ let net=null,joinRoom=new URLSearchParams(location.search).get('room'),gone={},i
 const FL=e=>(e.boost>0?1:0)|(e.big>0?2:0)|(e.hurt>0?4:0)|(e.stun>0?8:0),R1=v=>Math.round(v*10)/10;
 function applyEnts(arr){for(const [i,x,y,a,f] of arr){const e=E[i];if(!e)continue;if(e===pl){if(net&&!net.host&&!net.got){pl.x=x;pl.y=y;pl.a=a;net.got=true}continue}if(net.host&&!e.remote)continue;if(e.nx==null){e.x=x;e.y=y}e.nx=x;e.ny=y;e.na=a;e.boost=f&1?.4:0;e.big=f&2?.4:0;e.hurt=f&4?.4:0;if(f&8)e.stun=Math.max(e.stun,.3)}}
 let crashed=false;
-function crashFx(a,b){if(a===pl||b===pl)crashed=true;a.hurt=b.hurt=5;a.noHit=b.noHit=1.5;a.stun=b.stun=.8;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;fx.push({x:mx,y:my,r:1,m:8,l:1,c:'#ffffff'},{x:mx,y:my,r:.5,m:5,l:1,c:'#ffd54a'});splat(mx,my,'#b9793f',16);splat(mx,my,'#ffd54a',10);splat(mx,my,'#ffffff',14);if(a===pl||b===pl){shake=12;tone(140,.3,'square',.09,60);toast('💥 UNFALL! Pinsel kaputt','#ff8a9a')}}
+function crashFx(a,b){if(a===pl||b===pl){crashed=true;if(window.BBev)BBev('paint','unfall_'+(a===pl?b.id:a.id))}a.hurt=b.hurt=5;a.noHit=b.noHit=1.5;a.stun=b.stun=.8;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;fx.push({x:mx,y:my,r:1,m:8,l:1,c:'#ffffff'},{x:mx,y:my,r:.5,m:5,l:1,c:'#ffd54a'});splat(mx,my,'#b9793f',16);splat(mx,my,'#ffd54a',10);splat(mx,my,'#ffffff',14);if(a===pl||b===pl){shake=12;tone(140,.3,'square',.09,60);toast('💥 UNFALL! Pinsel kaputt','#ff8a9a')}}
 function netStart(){net=null;if(!window.MP||!MP.ready)return;const host=!joinRoom,code=joinRoom||me;joinRoom=null;$('go').textContent='LOS';
   net={host,code,got:false,ch:null};lastSt=performance.now();
   if(!host){state='wait';for(const e of E)if(e!==pl){e.bot=false;e.remote=true}toast('Verbinde …')}
@@ -252,7 +252,7 @@ requestAnimationFrame(loop);
 window.__paint={get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>!e.bot).map(e=>e.id),rem:E.filter(e=>e.remote).length}:null},get s(){return {state,time,pct:cnt?cnt[pl.i]*100/FREE:0,all:cnt?Array.from(cnt):[]}},joy(x,y){jx=x;jy=y}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-08-2205',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-11-0744',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

@@ -54,6 +54,21 @@
     var ok=false;try{ok=navigator.sendBeacon(API,new Blob([body(p)],{type:'text/plain'}))}catch(e){}
     if(!ok){var a=qGet();a.push(p);qSet(a)}
   }
+
+  // Lustige Momente zählen (gekotzt, Bäri gefressen, M5 erwischt ...) - gebündelt senden
+  var EK='bb_ev_q',eBusy=false,eT=0;
+  function eGet(){try{return JSON.parse(localStorage.getItem(EK))||[]}catch(e){return[]}}
+  function eSet(a){try{localStorage.setItem(EK,JSON.stringify(a.slice(-300)))}catch(e){}}
+  function eFlush(){
+    if(eBusy)return;var p=me(),a=eGet();if(!p||!a.length)return;eBusy=true;var chunk=a.slice(0,50);
+    var b={player:p,evs:chunk};if(window.BB_TEST)b.test=true;
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+      .then(function(r){return r.json()}).then(function(j){if(j&&j.ok){eSet(eGet().slice(chunk.length))}})
+      .catch(function(){}).then(function(){eBusy=false;if(eGet().length&&eGet().length!==a.length)setTimeout(eFlush,1500)});
+  }
+  window.BBev=function(game,k){try{if(!/^[a-z0-9_]{1,32}$/.test(k))return;var a=eGet();a.push([game,k]);eSet(a);clearTimeout(eT);eT=setTimeout(eFlush,a.length>=40?100:4000)}catch(e){}};
+  window.addEventListener('pagehide',function(){var p=me(),a=eGet();if(!p||!a.length)return;var b={player:p,evs:a.slice(0,50)};if(window.BB_TEST)b.test=true;
+    try{if(navigator.sendBeacon(API,new Blob([JSON.stringify(b)],{type:'text/plain'})))eSet(a.slice(50))}catch(e){}});
   window.addEventListener('pagehide',leave);
-  setTimeout(flush,2500);
+  setTimeout(flush,2500);setTimeout(eFlush,3500);
 })();
