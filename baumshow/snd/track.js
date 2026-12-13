@@ -21,6 +21,28 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
   }
 
+  // Aktive Spielzeit: zählt nur, solange das Spiel sichtbar ist und in der letzten Minute
+  // getippt/gewischt wurde. Hintergrund, gesperrtes Handy, zweiter Tab oder Liegenlassen zählen nicht.
+  var act=0,actLast=0,lastIn=0,IDLE=60000,lastActive=null;
+  function vis(){return document.visibilityState!=='hidden'}
+  function tick(){var n=Date.now();if(actLast&&vis()&&n-lastIn<IDLE)act+=Math.min(n-actLast,1500);actLast=n}
+  ['pointerdown','pointermove','touchstart','touchmove','keydown','mousedown'].forEach(function(t){
+    window.addEventListener(t,function(){lastIn=Date.now()},{passive:true,capture:true})});
+  document.addEventListener('visibilitychange',function(){tick();if(!vis())actLast=0});
+  setInterval(tick,1000);
+  function actStart(g){IDLE=g==='td'?1e12:60000;act=0;actLast=Date.now();lastIn=Date.now()}
+  function actNow(){tick();return act}
+  function cap(ms){var a=actNow();return Math.round(Math.max(0,Math.min(ms||0,a)))}
+
+  // Auch die Dauer beim Punkte-Speichern (duration_ms) wird auf die aktive Zeit begrenzt
+  var of0=window.fetch.bind(window);
+  window.fetch=function(u,o){
+    try{if(String(u).indexOf(API)===0&&o&&typeof o.body==='string'&&o.body.indexOf('duration_ms')>=0){
+      var b=JSON.parse(o.body);if(typeof b.duration_ms==='number'){
+        var lim=cur?actNow():lastActive;if(lim!=null)b.duration_ms=Math.round(Math.min(b.duration_ms,lim));
+        o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(e){}
+    return of0(u,o)};
+
   // Spielzeit: jede Runde wird mit Dauer und Ergebnis gespeichert
   var KEY='bb_plays_q',cur=null;
   function me(){try{return JSON.parse(localStorage.getItem('bb_me'))}catch(e){return null}}
@@ -43,13 +65,14 @@
     var a=qGet();a.push(p);qSet(a);flush();
   }
   window.BBplay={
-    begin:function(game,level,getMs){cur={game:game,level:level,getMs:getMs}},
-    end:function(result,ms){if(!cur)return;var c=cur;cur=null;log(c.game,c.level,ms!=null?ms:c.getMs(),result)},
+    begin:function(game,level,getMs){cur={game:game,level:level,getMs:getMs};actStart(game)},
+    end:function(result,ms){if(!cur)return;var c=cur;var m=cap(ms!=null?ms:c.getMs());lastActive=m;cur=null;log(c.game,c.level,m,result)},
+    active:actNow,
     log:log
   };
   // Seite verlassen / neu laden / App weg mitten in einer Runde -> als Abbruch speichern
   function leave(){
-    if(!cur)return;var c=cur;cur=null;var p={player:me(),game:c.game,level:c.level||1,ms:Math.round(c.getMs()||0),result:'abort'};
+    if(!cur)return;var c=cur;var m=cap(c.getMs());cur=null;var p={player:me(),game:c.game,level:c.level||1,ms:m,result:'abort'};
     if(!p.player||p.ms<1000)return;
     var ok=false;try{ok=navigator.sendBeacon(API,new Blob([body(p)],{type:'text/plain'}))}catch(e){}
     if(!ok){var a=qGet();a.push(p);qSet(a)}
