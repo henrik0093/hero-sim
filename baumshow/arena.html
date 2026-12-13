@@ -44,11 +44,13 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 @keyframes pu{to{transform:scale(1.12)}}
 #top3{font-size:14px;padding:6px 10px;border-radius:14px;background:rgba(10,30,70,.6);text-align:right;line-height:1.35;min-width:112px}
 #top3 b{color:#ffd54a}
+#ort{font-size:13px;margin-top:5px;padding:4px 12px;border-radius:12px;background:rgba(10,30,70,.6);line-height:1.3;max-width:190px}#ort b{color:#ffd54a}#ort i{font-style:normal;opacity:.8}
+#pct{white-space:nowrap;font-size:25px!important}#pct small{font-size:13px;opacity:.75;margin-left:5px}#top3 small{white-space:nowrap}
 #mini{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:92px;height:92px;border:3px solid #0a1638;border-radius:8px;z-index:5;pointer-events:none;opacity:.92;image-rendering:pixelated}
 #warn{position:fixed;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 70px 20px rgba(229,57,79,.75);opacity:0;transition:opacity .15s}
 #toast{position:fixed;left:0;right:0;top:24%;text-align:center;z-index:6;pointer-events:none;font-size:30px;font-weight:700;text-shadow:0 3px 0 rgba(10,30,70,.8),0 0 14px rgba(10,30,70,.6);opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);transform:scale(.7)}
 #toast.on{opacity:1;transform:none}
-#omg{position:fixed;left:12px;right:12px;top:13%;z-index:7;pointer-events:none;text-align:center;font-size:20px;font-weight:700;color:#fff;background:rgba(18,40,92,.88);border:3px solid #ffd54a;border-radius:18px;padding:10px 14px;opacity:0;transform:scale(.8);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#omg{position:fixed;left:12px;right:12px;top:22%;z-index:7;pointer-events:none;text-align:center;font-size:20px;font-weight:700;color:#fff;background:rgba(18,40,92,.88);border:3px solid #ffd54a;border-radius:18px;padding:10px 14px;opacity:0;transform:scale(.8);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
 #omg.on{opacity:1;transform:none}#omg img{height:54px;vertical-align:middle;margin:0 4px}
 .tag{position:fixed;left:0;top:0;will-change:transform;z-index:4;pointer-events:none;transform:translate(-50%,-100%);font-weight:700;font-size:13px;text-shadow:0 1px 3px rgba(10,22,58,.9),0 0 6px rgba(10,22,58,.7);white-space:nowrap}
 .tag.me{color:#ffd54a}
@@ -61,14 +63,14 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <body>
 <canvas id="gl"></canvas>
 <div id="warn"></div>
-<div id="hud" class="hidden"><div><div id="pct">0 %</div></div><div id="time">90</div><div id="top3"></div></div>
+<div id="hud" class="hidden"><div><div id="pct">0 km²</div><div id="ort"></div></div><div id="time">90</div><div id="top3"></div></div>
 <canvas id="mini" class="hidden" width="110" height="110"></canvas>
 <div id="tags"></div>
 <div id="stick" class="hidden"><i id="knob"></i></div>
 <div id="toast"></div><div id="omg"></div>
 <div id="menu" class="screen">
   <div class="logo">Delbrück<span>EROBERN</span></div>
-  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 150, 75 oder 30 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas, fast doppelt so schnell wie mit Metaxa.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
+  <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Delbrück:</b> Die Karte ist ganz Delbrück, 157 km². Jedes eroberte Stück zählt in echten Quadratkilometern, und du siehst, welchen Ortsteil du schon geschafft hast: erst Schöning (7 km²), dann Bentfeld, Steinhorst, Anreppen, Lippling, Boke, Hagen, Delbrück-Mitte, Ostenland und am Ende Westenholz mit 31,8 km². Wer mehr schafft, regiert halb Delbrück.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 150, 75 oder 30 Punkte für Platz 1, 2 oder 3 am Ende und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa und Jeromes Filet machen dich schnell, Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich, Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Sophias Giraffe zeigt dir mehr von der Karte und Freds Ferkel gibt einen kleinen Schubs. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas, fast doppelt so schnell wie mit Metaxa.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
   <div id="dayBox" style="width:100%;max-width:340px"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -113,6 +115,12 @@ let ITM=[],iid=0,itT=2,zoomT=0,omgT=0,E=null,pl,time,state='menu',shake=0,jx=0,j
 const small=document.createElement('canvas');small.width=small.height=N;const sg=small.getContext('2d'),img=sg.createImageData(N,N);
 const tex=document.createElement('canvas');tex.width=tex.height=N*UP;const tg=tex.getContext('2d');
 function toast(t,c){const el=$('toast');el.textContent=t;el.style.color=c||'#fff';el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),1100)}
+const KM=157.32,ORTE=[['Schöning',7.08],['Bentfeld',8.09],['Steinhorst',8.15],['Anreppen',9.89],['Lippling',15.48],['Boke',16.12],['Hagen',18.56],['Delbrück-Mitte',20.40],['Ostenland',21.80],['Westenholz',31.75],['Westenholz + Ostenland',53.55],['halb Delbrück',78.66],['ganz Delbrück',157.32]];
+const SPRUCH={'Schöning':'Der erste Ortsteil gehört dir!','Steinhorst':'Inklusive Steinhorster Becken!','Lippling':'Lippling ist eingenommen!','Delbrück-Mitte':'Das Rathaus ist deins!','Ostenland':'Ganz Ostenland hört auf dich!','Westenholz':'Größer als Westenholz!','Westenholz + Ostenland':'Zwei Ortsteile auf einmal!','halb Delbrück':'Halb Delbrück regiert von dir!','ganz Delbrück':'Bürgermeister von ganz Delbrück!'};
+let ortI=-1;const kmOf=p=>p*KM/100,kmTxt=k=>k.toFixed(1).replace('.',',')+' km²';
+function ortIdx(k){let i=-1;ORTE.forEach((o,j)=>{if(k>=o[1])i=j});return i}
+function ortLine(k){const i=ortIdx(k),nx=ORTE[i+1];return (i>=0?'🏡 So groß wie <b>'+ORTE[i][0]+'</b>':'🏡 Noch kleiner als Schöning')+(nx?'<br><i>Nächstes Ziel: '+nx[0]+' ('+kmTxt(nx[1]-k)+' fehlen)</i>':'')}
+function ortCheck(k){const i=ortIdx(k);if(i>ortI){const o=ORTE[i];ortI=i;if(state==='play'){omgMsg('🏆 '+o[0]+' erobert!<br><small>'+kmTxt(o[1])+' · '+(SPRUCH[o[0]]||'Weiter so!')+'</small>');if(window.BBev)try{BBev('arena','ort_'+o[0])}catch(e){}}}}
 function count(i){let n=0;for(let k=0;k<TOT;k++)if(owner[k]===i)n++;return n}
 function paintMap(){for(let k=0;k<TOT;k++){const o=owner[k],t=trail[k],q=k*4;let r,g,b;
     if(t>=0){const c=E[t].rgb;r=c[0]*.62+97;g=c[1]*.62+97;b=c[2]*.62+97}else if(o>=0){const c=E[o].rgb;r=c[0];g=c[1];b=c[2]}else{r=240;g=245;b=255}
@@ -247,7 +255,7 @@ function start(){
   owner.fill(-1);trail.fill(-1);const order=PEOPLE.slice();
   E=order.map((p,i)=>({i,id:p.id,name:p.name,color:p.color,rgb:hex(p.color),bot:p.id!==me,human:false,nx:null,ny:null,alive:false,kills:0,resp:0,x:0,y:0,a:0,ta:0,cells:[],speed:p.id!==me?rnd(10,10.9):11,boost:0,m5:0,slow:0,inv:0,pts:[],skill:rnd(.6,1),hunter:Math.random()<.8,grace:0}));
   pl=E.find(e=>e.id===me);const cli=netStart();if(!cli){for(const e of E)spawn(e);pl.grace=2}buildActors();
-  ITM=[];iid=0;itT=2;zoomT=0;time=DUR;best=0;shake=0;jx=jy=0;lastTick=99;cd=3.2;PT.n=0;state='count';T0=performance.now();if(window.BBplay)BBplay.begin('arena',1,()=>performance.now()-T0);dirty=true;if(cli){state='wait';toast('Verbinde …')}
+  ITM=[];iid=0;itT=2;zoomT=0;time=DUR;best=0;ortI=-1;shake=0;jx=jy=0;lastTick=99;cd=3.2;PT.n=0;state='count';T0=performance.now();if(window.BBplay)BBplay.begin('arena',1,()=>performance.now()-T0);dirty=true;if(cli){state='wait';toast('Verbinde …')}
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');$('mini').classList.remove('hidden');
   if(!MUTE){Xmas.rate(1);Xmas.start(2)}
 }
@@ -255,7 +263,7 @@ function end(){if(window.BBplay)BBplay.end('end');
   state='over';Xmas.stop();netEnd();const pct=Math.max(best,count(pl.i)*100/TOT),rk=E.slice().sort((a,b)=>count(b.i)-count(a.i)).indexOf(pl)+1,rb=[150,75,30][rk-1]||0,score=Math.round(pct*10)+rb+pl.kills*20;
   const bk='bb_arena_pts_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
-    $('oSub').innerHTML='Größtes Gebiet '+pct.toFixed(1).replace('.',',')+' % = '+Math.round(pct*10)+' P.<br>Am Ende Platz '+rk+' von 8 = +'+rb+' P.<br>'+pl.kills+' Rauswürfe = +'+pl.kills*20+' P.<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');$('oBest').textContent=''},800);
+    const bk2=kmOf(pct),bi=ortIdx(bk2);$('oSub').innerHTML='<b style="font-size:19px">Dein Reich: '+kmTxt(bk2)+'</b><br>'+(bi>=0?'So groß wie '+ORTE[bi][0]+'!':'Noch kleiner als Schöning.')+(ORTE[bi+1]?' Bis '+ORTE[bi+1][0]+' fehlten '+kmTxt(ORTE[bi+1][1]-bk2)+'.':'')+'<br><br>Größtes Gebiet '+pct.toFixed(1).replace('.',',')+' % = '+Math.round(pct*10)+' P.<br>Am Ende Platz '+rk+' von 8 = +'+rb+' P.<br>'+pl.kills+' Rauswürfe = +'+pl.kills*20+' P.<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');$('oBest').textContent=''},800);
   sendScore('arena',score).then(r=>{if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);return r}).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},1000));
 }
 function partTick(dt){
@@ -278,8 +286,8 @@ function update(dt){
   warnT+=dt;const wo=danger?Math.round((.5+.5*Math.sin(warnT*14))*10)/10:0;if(wo!==warnO){warnO=wo;$('warn').style.opacity=wo}
   netTick(dt);hudTick(dt);
 }
-function hudTick(dt){hudT-=dt;if(hudT<=0){hudT=.25;const cs=E.map(e=>count(e.i)),rk=E.slice().sort((a,b)=>cs[b.i]-cs[a.i]),p=cs[pl.i]*100/TOT;best=Math.max(best,p);$('pct').textContent=p.toFixed(1).replace('.',',')+' %';$('time').textContent='⏱ '+Math.ceil(time);$('time').classList.toggle('hot',time<=10);
-    $('top3').innerHTML=rk.slice(0,3).map((h,i)=>(h===pl?'<b>':'')+(i+1)+'. '+h.name+' '+(cs[h.i]*100/TOT).toFixed(1).replace('.',',')+(h===pl?'</b>':'')).join('<br>')+(rk.indexOf(pl)>2?'<br><b>'+(rk.indexOf(pl)+1)+'. '+pl.name+' '+p.toFixed(1).replace('.',',')+'</b>':'')+'<br><small style="opacity:.8">Bestwert '+best.toFixed(1).replace('.',',')+'</small>';
+function hudTick(dt){hudT-=dt;if(hudT<=0){hudT=.25;const cs=E.map(e=>count(e.i)),rk=E.slice().sort((a,b)=>cs[b.i]-cs[a.i]),p=cs[pl.i]*100/TOT;best=Math.max(best,p);const km=kmOf(p);$('pct').innerHTML=kmTxt(km)+'<small>'+p.toFixed(1).replace('.',',')+' %</small>';$('ort').innerHTML=ortLine(km);ortCheck(km);$('time').textContent='⏱ '+Math.ceil(time);$('time').classList.toggle('hot',time<=10);
+    $('top3').innerHTML=rk.slice(0,3).map((h,i)=>(h===pl?'<b>':'')+(i+1)+'. '+h.name+' '+kmOf(cs[h.i]*100/TOT).toFixed(1).replace('.',',')+(h===pl?'</b>':'')).join('<br>')+(rk.indexOf(pl)>2?'<br><b>'+(rk.indexOf(pl)+1)+'. '+pl.name+' '+km.toFixed(1).replace('.',',')+'</b>':'')+'<br><small style="opacity:.8">Best '+kmTxt(kmOf(best))+'</small>';
     const mc=$('mini').getContext('2d');mc.drawImage(small,0,0);if(pl.alive){mc.fillStyle='#111';mc.fillRect(pl.x-3,pl.y-3,6,6);mc.fillStyle='#fff';mc.fillRect(pl.x-2,pl.y-2,4,4)}}
 }
 const v3=new THREE.Vector3();let zoomK=1,camX=N/2,camZ=N/2,rdt=.016,warnO=-1,sdt=.016;
@@ -305,10 +313,10 @@ let last=performance.now();
 function loop(now){let dt=(now-last)/1000;last=now;adapt(dt*1000);if(dt>.05)dt=.05;sdt+=(dt-sdt)*.25;if(Math.abs(dt-sdt)<.008)dt=sdt;rdt=dt;if(!(window.__paused&&!net))update(dt);render(now);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 (function mpI(){if(!window.MP){setTimeout(mpI,400);return}MP.init(me,PEOPLE);MP.mount($('mpBox'),'arena',{invite(id){if(net)MP.invite(id,'arena',net.code);else{pendInv.push(id);if(state==='menu'||state==='over'){audioOn();start()}}},join(r){joinRoom=r;audioOn();start()}});if(joinRoom)$('go').textContent='BEITRETEN'})();
-window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};
+window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-11-1900',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-13-0853',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
