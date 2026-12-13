@@ -323,7 +323,7 @@ function update(dt){
   warnT+=dt;const wo=danger?Math.round((.5+.5*Math.sin(warnT*14))*10)/10:0;if(wo!==warnO){warnO=wo;$('warn').style.opacity=wo}
   netTick(dt);hudTick(dt);
 }
-function hudTick(dt){hudT-=dt;if(hudT<=0){hudT=.25;const cs=E.map(e=>count(e.i)),rk=E.slice().sort((a,b)=>cs[b.i]-cs[a.i]),p=cs[pl.i]*100/TOT;best=Math.max(best,p);const km=kmOf(p);$('pct').innerHTML=kmTxt(km)+'<small>'+p.toFixed(1).replace('.',',')+' %</small>';$('ort').innerHTML=ortLine(km);ortCheck(km);$('time').textContent='⏱ '+Math.ceil(time);$('time').classList.toggle('hot',time<=10);
+function hudTick(dt){hudT-=dt;if(hudT<=0){hudT=.25;const cs=E.map(e=>count(e.i)),rk=E.slice().sort((a,b)=>cs[b.i]-cs[a.i]),p=cs[pl.i]*100/TOT;best=Math.max(best,p);const km=kmOf(p);const rI=rk.indexOf(pl),lp=Math.round(best*10)+([150,75,30][rI]||0)+pl.kills*20;$('pct').innerHTML=lp+' P.<small>'+kmTxt(km)+(rI<3?' · Platz '+(rI+1):'')+'</small>';$('ort').innerHTML=ortLine(km);ortCheck(km);$('time').textContent='⏱ '+Math.ceil(time);$('time').classList.toggle('hot',time<=10);
     $('top3').innerHTML=rk.slice(0,3).map((h,i)=>(h===pl?'<b>':'')+(i+1)+'. '+h.name+' '+kmOf(cs[h.i]*100/TOT).toFixed(1).replace('.',',')+(h===pl?'</b>':'')).join('<br>')+(rk.indexOf(pl)>2?'<br><b>'+(rk.indexOf(pl)+1)+'. '+pl.name+' '+km.toFixed(1).replace('.',',')+'</b>':'')+'<br><small style="opacity:.8">Best '+kmTxt(kmOf(best))+'</small>';
     const mc=$('mini').getContext('2d');mc.drawImage(small,0,0);if(pl.alive){mc.fillStyle='#111';mc.fillRect(pl.x-3,pl.y-3,6,6);mc.fillStyle='#fff';mc.fillRect(pl.x-2,pl.y-2,4,4)}}
 }
@@ -354,7 +354,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-13-0941',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-13-0944',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
