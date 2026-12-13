@@ -101,7 +101,7 @@ let me=lsGet('bb_me','henrik');if(!PEOPLE.find(p=>p.id===me))me='henrik';
 const MUTE=lsGet('bb_mute',false);
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';let T0=performance.now();
 if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);
-async function sendScore(game,score,lv){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:lv||1,duration_ms:Math.round(performance.now()-T0),game})});const j=await r.json();let b=j.board;if(!b)b=await (await fetch(API+'?game='+game,{cache:'no-store'})).json();
+async function sendScore(game,score,lv){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:lv||1,duration_ms:Math.round(performance.now()-T0),game})});const j=await r.json();if(j&&j.ok===false&&j.error&&String(j.error).indexOf('rand_bug')===0)toast('Runde nicht gewertet: über 80 % der Karte. Henrik prüft sie.','#ff8a9a');let b=j.board;if(!b)b=await (await fetch(API+'?game='+game,{cache:'no-store'})).json();
   return BB.html(b,me,PEOPLE,game)}catch(e){return ''}}
 let AC=null;
 function audioOn(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -133,13 +133,23 @@ function kill(v,by){if(!v.alive||v.grace>0||state!=='play')return;if(v===pl&&win
   for(const c of v.cells)if(trail[c]===v.i)trail[c]=-1;v.cells=[];for(let k=0;k<TOT;k++)if(owner[k]===v.i)owner[k]=-1;dirty=true;boom(v.x,v.y,v.color,46);
   if(by&&by!==v){by.kills++;if(by===pl){if(window.BBev){BBev('arena','rauswurf');BBev('arena','rauswurf_'+v.id)}toast('💥 '+v.name+' ist raus!','#ffd54a');tone(300,.35,'square',.09,1000);shake=1}}
   if(v===pl){toast(by&&by!==v?'😵 '+by.name+' hat deine Spur gekreuzt!':'😵 In die eigene Spur gefahren!','#ff8a9a');tone(260,.5,'sawtooth',.1,50);shake=1.5}}
-function claim(e){for(const c of e.cells){trail[c]=-1;owner[c]=e.i}e.cells=[];mark.fill(0);let sp=0;
+// Pro geschlossener Schleife höchstens 25 % der Karte (sonst holt eine Runde am Kartenrand die ganze Karte)
+const CLAIM_MAX=Math.floor(TOT*.25),nearQ=new Int32Array(TOT);
+function claim(e){const tc=e.cells;for(const c of tc){trail[c]=-1;owner[c]=e.i}e.cells=[];mark.fill(0);let sp=0;
   const push=c=>{if(!mark[c]&&owner[c]!==e.i){mark[c]=1;stack[sp++]=c}};
   for(let i=0;i<N;i++){push(i);push((N-1)*N+i);push(i*N);push(i*N+N-1)}
   while(sp){const c=stack[--sp],x=c%N,y=(c-x)/N;if(x>0)push(c-1);if(x<N-1)push(c+1);if(y>0)push(c-N);if(y<N-1)push(c+N)}
-  let got=0;for(let k=0;k<TOT;k++)if(!mark[k]&&owner[k]!==e.i){owner[k]=e.i;got++;if(trail[k]>=0&&trail[k]!==e.i){}}
+  let inner=0;for(let k=0;k<TOT;k++)if(!mark[k]&&owner[k]!==e.i)inner++;
+  let got=0;
+  if(inner<=CLAIM_MAX){for(let k=0;k<TOT;k++)if(!mark[k]&&owner[k]!==e.i){owner[k]=e.i;got++}}
+  else{// zu groß: nur die eingeschlossenen Felder nehmen, die der neuen Spur am nächsten liegen (Breitensuche ab der Spur)
+    let h=0,t=0;for(const c of tc){nearQ[t++]=c}
+    while(h<t&&got<CLAIM_MAX){const c=nearQ[h++],x=c%N,y=(c-x)/N;
+      const nb=[x>0?c-1:-1,x<N-1?c+1:-1,y>0?c-N:-1,y<N-1?c+N:-1];
+      for(const n of nb){if(n<0||mark[n]||owner[n]===e.i)continue;mark[n]=1;owner[n]=e.i;got++;nearQ[t++]=n;if(got>=CLAIM_MAX)break}}
+    if(e===pl&&window.BBev)BBev('arena','schleife_gedeckelt')}
   for(const o of E)if(o!==e&&o.alive){const c=Math.floor(o.y)*N+Math.floor(o.x);if(owner[c]===e.i&&!mark[c]&&o.cells.length&&got>0){}}
-  dirty=true;if(e===pl&&got>3){tone(520,.2,'triangle',.08,1100);if(got>120){toast('+'+(got*100/TOT).toFixed(1).replace('.',',')+' %','#7dffb0');shake=.5}}}
+  dirty=true;if(e===pl&&got>3){tone(520,.2,'triangle',.08,1100);if(got>120){toast('+'+(got*100/TOT).toFixed(1).replace('.',',')+' %'+(inner>CLAIM_MAX?' (max. 25 % pro Schleife)':''),'#7dffb0');shake=.5}}}
 // Persönliche Gegenstände: aufsammeln durch Drüberfahren
 const IT=[{k:'gyros',n:'Gyros Metaxa'},{k:'salat',n:'Kühlmann Kartoffelsalat'},{k:'baer',n:'Bäri'},{k:'katze',n:'Monis Katze'},{k:'korn',n:'Korn-Eistee'},{k:'giraffe',n:'Sophia die Giraffe'},{k:'filet',n:'Jeromes Filet'},{k:'ferkel',n:'Freds Ferkel'},{k:'m5',n:'Henriks M5'},{k:'kartoffel',n:'Henriks Kartoffeln'},{k:'schrott',n:'Erics Schrott'},{k:'kotz',n:'Selinas Kotze'},{k:'lkw',n:'Köckerling-Lkw'},{k:'taxi',n:'Taxi nach Hause'},{k:'jogger',n:'Selinas Laufrunde'}];
 function popFace(src,say){let d=document.getElementById('popFace');if(!d){d=document.createElement('div');d.id='popFace';d.innerHTML='<img><div></div>';document.body.appendChild(d)}
@@ -355,7 +365,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-13-1216',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-13-2307',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
