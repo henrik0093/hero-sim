@@ -216,11 +216,10 @@ function stepCell(e,c){const t=trail[c];
   if(t>=0){if(t!==e.i){if(E[t].fire>0&&e.grace<=0){kill(e,E[t]);if(E[t]===pl&&window.BBev)BBev('arena','grill_opfer_'+e.id);return}kill(E[t],e)}else if(e.cells.length>6&&e.cells.indexOf(c)<e.cells.length-6){kill(e,e);return}}
   if(owner[c]===e.i){if(e.cells.length)claim(e)}else if(trail[c]!==e.i){trail[c]=e.i;e.cells.push(c);dirty=true}}
 // Randläufer: wer mit langer Spur am Kartenrand entlangfährt, wird von allen Bots gejagt (auch direkt am Rand)
-let rageT=0,rageWho=null,rageMsg=0;
+let rageT=0,rageWho=null;
 function rimCells(o){let n=0;for(const k of o.cells){const x=k%N,y=(k-x)/N;if(x<=2||y<=2||x>=N-3||y>=N-3)n++}return n}
 function rageCheck(){const nw=performance.now();if(nw-rageT<200)return rageWho;rageT=nw;rageWho=null;
   for(const o of E){if(!o.alive||o.bot||o.cells.length<20)continue;if(rimCells(o)>=20){rageWho=o;break}}
-  if(rageWho===pl&&nw-rageMsg>8000){rageMsg=nw;toast('Du fährst am Rand rum – alle jagen dich!','#ff8a9a');shake=.6}
   return rageWho}
 function botAI(e,dt){e.t-=dt;const c=Math.floor(e.y)*N+Math.floor(e.x),home=owner[c]===e.i;
   {const rw=rageCheck();if(rw&&rw!==e&&rw.cells.length){let bd=1e9,bx=0,by=0;for(let q=0;q<rw.cells.length;q+=2){const k=rw.cells[q],tx=k%N+.5,ty=Math.floor(k/N)+.5,d=Math.hypot(tx-e.x,ty-e.y);if(d<bd){bd=d;bx=tx;by=ty}}
@@ -376,7 +375,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-13-2322',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-13-2323',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
