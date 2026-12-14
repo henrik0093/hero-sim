@@ -516,7 +516,7 @@ function setStars(t){for(const o of t.stars)scene.remove(o);t.stars=[];if(SIM)re
 const upT=canvasTex(64,64,(g)=>{g.fillStyle='#29c46a';g.strokeStyle='#0d5c2e';g.lineWidth=5;g.beginPath();g.arc(32,32,27,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(32,12);g.lineTo(50,33);g.lineTo(39,33);g.lineTo(39,50);g.lineTo(25,50);g.lineTo(25,33);g.lineTo(14,33);g.closePath();g.fill()});
 const M3={henrik:1,alica:1,moni:1,sophia:1,fred:1,eric:1,selina:1,jerome:1},m3c={};
 function load3(id,cb){if(m3c[id]){if(m3c[id].o)cb(m3c[id].o);else m3c[id].q.push(cb);return}m3c[id]={q:[cb]};new GLTFLoader().load('img/m3_'+id+'.glb',g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh&&m.material){const mt=m.material;if(mt.map){mt.emissive=new THREE.Color('#ffffff');mt.emissiveMap=mt.map;mt.emissiveIntensity=.38}mt.roughness=.75;mt.metalness=0}});
-  const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const sc=3.9/sz.y;o.scale.setScalar(sc);o.position.set(-c.x*sc,-b.min.y*sc,-c.z*sc);const piv=new THREE.Group();piv.add(o);const w=new THREE.Group();w.add(piv);w.userData.piv=piv;m3c[id].o=w;m3c[id].q.forEach(f=>f(w))},undefined,()=>{m3c[id]={fail:1}})}
+  const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const sc=3.9/sz.y;o.scale.setScalar(sc);o.position.set(-c.x*sc,-b.min.y*sc,-c.z*sc);const piv=new THREE.Group();piv.add(o);if(id==='eric'){const ct=new THREE.TextureLoader().load('img/w_eselmuetze.png');ct.colorSpace=THREE.SRGBColorSpace;const cs=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,transparent:true,alphaTest:.05}));cs.center.set(.5,.08);cs.scale.set(2.1,2.1,1);cs.position.y=3.45;piv.add(cs)}const w=new THREE.Group();w.add(piv);w.userData.piv=piv;m3c[id].o=w;m3c[id].q.forEach(f=>f(w))},undefined,()=>{m3c[id]={fail:1}})}
 const TH=3.9,TIMG=id=>ASP['t_'+id]?'t_'+id:'f_'+id;
 function statLine(t){const s='★'.repeat(Math.min(5,t.lv))+'<span style="color:#ff8a5b">'+'★'.repeat(Math.max(0,t.lv-5))+'</span><span style="opacity:.3">'+'★'.repeat(MAXLV-t.lv)+'</span>';if(t.lv>=MAXLV)return s+'<br>Höchste Stufe erreicht.'+(t.duo?'<br><b style="color:#ff8fc0">Paar-Kombo aktiv!</b>':'');
   const nd=t.id==='jerome'?'mehr Turbo für die Nachbarn':'Schaden '+Math.round(dmgOf(t))+' → '+Math.round(t.D.dmg*DMUL[t.lv+1])+', schneller und weiter';const du=duoOf(t.id),pn=du?TW[du.a===t.id?du.b:du.a].n:'';const dh=!du?'':t.duo?'<br><b style="color:#ff8fc0">Paar-Kombo „'+du.n+'“ aktiv!</b>':'<br><b style="color:#ff8fc0">Paar-Kombo:</b> '+pn+' in die Nähe stellen, beide ab Stufe 3 → +35 % Schaden';return s+'<br><b style="color:#7dffb0">Nächste Stufe:</b> '+nd+dh}
@@ -832,7 +832,7 @@ if(SIM){window.__sim=function(plan,early){resetGame();st='play';T0=performance.n
   return window.__res||{timeout:true,wave,lives,score}}}
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-13-2323',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-14-0853',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

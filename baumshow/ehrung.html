@@ -122,9 +122,12 @@ function scWinner(){const r=standings();if(!r.length)return {html:'<div class="t
   const x=first[0],p=P[x.id];
   return {html:'<div class="win"><img class="fig" src="img/f_'+x.id+'.png"><div class="txt"><div class="cup">🏆</div><div class="big">'+p.name+'</div><div class="sm">'+x.s+' Pokal-Punkte · '+x.w+(x.w===1?' Wochensieg':' Wochensiege')+'</div><div class="sm" style="opacity:.8;font-size:3vh">Baumshow-Champion 2026</div></div></div>',
     on(){fanfare();confetti(300);timers.push(setTimeout(()=>confetti(200),1500));timers.push(setTimeout(()=>confetti(200),3200))}}}
+function scEsel(){return {html:'<div class="kicker">SONDERPREIS · KREATIVSTER REGELBRUCH</div><div class="title"><img src="img/w_eselmuetze.png" style="height:7vh;vertical-align:-1.5vh;margin-right:1.5vh">Die goldene Eselsmütze</div>'+
+  '<div class="win" style="margin-top:2vh"><img class="fig" src="img/f_eric.png" style="height:50vh"><div class="txt"><div class="big" style="font-size:10vh">Eric</div><div class="sm">Ist einmal komplett um Delbrück gefahren und dachte, das merkt keiner.</div><div class="sm" style="opacity:.85;font-size:3vh;margin-top:1.5vh">10 Runden · 100 % von Delbrück · alle gestrichen</div></div></div>',
+  on(){[[392,0],[370,.45],[349,.9],[330,1.35]].forEach(([f,t],i)=>tone(f,i===3?1.3:.4,'sawtooth',.09,t));confetti(80)}}}
 function scEnd(){const r=standings();return {html:'<div class="logo" style="font-size:7vh">Frohe<span style="font-size:9vh">Weihnachten!</span></div><div class="title" style="font-size:4vh;margin-top:4vh;text-shadow:none">Danke fürs Mitspielen 🎄</div><div style="display:flex;gap:2vh;justify-content:center;margin-top:4vh">'+PEOPLE.map(p=>'<img src="img/h_'+p.id+'.png" style="width:10vh;height:10vh;border-radius:50%;border:.4vh solid '+p.color+';background:'+p.color+'">').join('')+'</div>'}}
 
-function build(){scenes=[scIntro(),scWeek(0),scWeek(1),scWeek(2),scWeek(3),scKing(),scTable(),scDrum(),scWinner(),scEnd()];$('stage').innerHTML=scenes.map((s,i)=>'<div class="scene" id="s'+i+'">'+s.html+'</div>').join('');go(0)}
+function build(){scenes=[scIntro(),scWeek(0),scWeek(1),scWeek(2),scWeek(3),scKing(),scTable(),scDrum(),scWinner(),scEsel(),scEnd()];$('stage').innerHTML=scenes.map((s,i)=>'<div class="scene" id="s'+i+'">'+s.html+'</div>').join('');go(0)}
 function go(i){if(i<0||i>=scenes.length)return;timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
   if(cur>=0)$('s'+cur).classList.remove('on');const el=$('s'+i);el.querySelectorAll('.tr').forEach(e=>e.classList.remove('show'));
   cur=i;void el.offsetWidth;el.classList.add('on');if(scenes[i].on)scenes[i].on(el);$('hint').style.opacity=i===scenes.length-1?0:''}
@@ -143,7 +146,7 @@ async function load(){
 load();
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-13-2323',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-14-0853',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
