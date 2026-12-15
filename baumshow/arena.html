@@ -29,7 +29,8 @@ if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||
 html,body{height:100%;overflow:hidden;background:#cfe0f5;font-family:'Fredoka',system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hidden{display:none!important}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:10;background:linear-gradient(180deg,rgba(18,40,92,.9),rgba(10,22,58,.96));overflow-y:auto}
+.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);text-align:center;z-index:10;background:linear-gradient(180deg,rgba(18,40,92,.9),rgba(10,22,58,.96));overflow-y:auto}
 .logo{font-size:42px;font-weight:700;line-height:.95;text-shadow:0 4px 0 #c62839,0 8px 18px rgba(0,0,0,.35)}
 .logo span{display:block;color:#ffd54a;text-shadow:0 4px 0 #b9790a;font-size:48px}
 .sub{opacity:.92;margin-top:12px;font-size:16px;max-width:330px}
@@ -100,6 +101,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let me=lsGet('bb_me','henrik');if(!PEOPLE.find(p=>p.id===me))me='henrik';
 const MUTE=lsGet('bb_mute',false);
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';let T0=performance.now();
+try{fetch(API+'?game=arena').then(r=>r.json()).then(b=>{const k='bb_arena_rec_'+me,m=(b.best||[]).find(x=>x.player===me);if(m&&m.score>lsGet(k,0))lsSet(k,m.score)}).catch(()=>{})}catch(e){}
 if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);
 async function sendScore(game,score,lv){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:lv||1,duration_ms:Math.round(performance.now()-T0),game})});const j=await r.json();if(j&&j.ok===false&&j.error&&String(j.error).indexOf('rand_bug')===0)toast('Runde nicht gewertet: über 80 % der Karte. Henrik prüft sie.','#ff8a9a');let b=j.board;if(!b)b=await (await fetch(API+'?game='+game,{cache:'no-store'})).json();
   return BB.html(b,me,PEOPLE,game)}catch(e){return ''}}
@@ -317,8 +319,8 @@ function start(){
 }
 function end(){if(window.BBplay)BBplay.end('end');
   state='over';Xmas.stop();netEnd();const pct=Math.max(best,count(pl.i)*100/TOT),rk=leadRank(pl),rb=[150,75,30][rk-1]||0,score=Math.round(pct*10)+rb+pl.kills*20;
-  const bk='bb_arena_pts_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
-  setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
+  const bk='bb_arena_rec_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
+  setTimeout(()=>{for(const id of ['hud','mini','stick'])$(id).classList.add('hidden');$('tags').innerHTML='';$('warn').style.opacity=0;$('over').classList.remove('hidden');$('over').scrollTop=0;$('oWhy').textContent=rk===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
     const bk2=kmOf(pct),bi=ortIdx(bk2);$('oSub').innerHTML='<b style="font-size:19px">Dein Reich: '+kmTxt(bk2)+'</b><br>'+(bi>=0?'So groß wie '+ORTE[bi][0]+'!':'Noch kleiner als Schöning.')+(ORTE[bi+1]?' Bis '+ORTE[bi+1][0]+' fehlten '+kmTxt(ORTE[bi+1][1]-bk2)+'.':'')+'<br><br>Größtes Gebiet '+kmTxt(bk2)+' = '+pct.toFixed(1).replace('.',',')+' % der Karte = '+Math.round(pct*10)+' P.<br>👑 '+Math.round(pl.lead||0)+' s auf Platz 1'+(rk<=3?' = '+rk+'.-längste Zeit = +'+rb+' P.':' = +0 P.')+'<br>'+pl.kills+' Rauswürfe = +'+pl.kills*20+' P.<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');$('oBest').textContent=''},800);
   sendScore('arena',score,1+pl.kills*10000+Math.round(pct*10)).then(r=>{if(window.BBday)BBday('arena',me,PEOPLE,['dayBox','oDay']);return r}).then(m=>setTimeout(()=>{if(m)$('oBest').innerHTML=m},1000));
 }
@@ -375,7 +377,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-14-1834',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-15-2129',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
