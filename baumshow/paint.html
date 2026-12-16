@@ -173,7 +173,7 @@ function pick(e,it){
   else{e.big=5;if(e===pl){toast('🖌️ RIESENPINSEL!','#9fd0ff');tone(400,.25,'triangle',.08,900)}}}
 function end(){if(window.BBplay)BBplay.end('end');
   state='over';mus.pause();netEnd();const rk=E.slice().sort((a,b)=>cnt[b.i]-cnt[a.i]),r=rk.indexOf(pl)+1,pct=cnt[pl.i]*100/FREE,rb=[300,150,75][r-1]||0,cb=crashed?0:50,score=Math.min(1000,Math.round(pct*10)+rb+cb);
-  const bk='bb_paint_best_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);
+  const bk='bb_paint_best_'+me,old=lsGet(bk,0);if(score>old)lsSet(bk,score);if(window.BBev)try{BBev('paint','platz_'+r);if(!crashed)BBev('paint','unfallfrei');if(score>old&&old>0)BBev('paint','rekord')}catch(e){}
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.08),i*110));
   setTimeout(()=>{$('hud').classList.add('hidden');$('over').classList.remove('hidden');$('over').scrollTop=0;$('oWhy').textContent=r===1?'🏆 Delbrück gehört dir!':'Zeit abgelaufen';$('oPct').textContent=score+' P.';
     $('oSub').innerHTML=pct.toFixed(1).replace('.',',')+' % Fläche = '+Math.round(pct*10)+' P.<br>Platz '+r+' von 8 = +'+rb+' P.<br>'+(crashed?'Unfall gebaut = +0 P.':'Ohne Unfall = +50 P.')+'<br>'+(score>old?'Neuer Rekord!':'Dein Rekord: '+old+' P.');
@@ -253,7 +253,7 @@ requestAnimationFrame(loop);
 window.__paint={get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>!e.bot).map(e=>e.id),rem:E.filter(e=>e.remote).length}:null},get s(){return {state,time,pct:cnt?cnt[pl.i]*100/FREE:0,all:cnt?Array.from(cnt):[]}},joy(x,y){jx=x;jy=y}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-15-2129',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-16-2109',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
