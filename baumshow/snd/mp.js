@@ -1,7 +1,7 @@
 // Mehrspieler: Online-Liste, Einladungen und Spielräume über Supabase Realtime (Projekt "Testumgebung").
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SB=createClient('https://qkhtgqiqctndckvomzrz.supabase.co','sb_publishable_VGk3romqRke14Xef0-F54A_hBbUNJsp',{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:40}}});
-const GN={kette:'Lichterkette',paint:'Farbschlacht',loch:'Schneeloch',arena:'Delbrück erobern'};
+const GN={kette:'Lichterkette',paint:'Farbschlacht',loch:'Schneeloch',arena:'Delbrück erobern',fisch:'Schwert-Karpfen'};
 let me=null,lobby=null,online=[];const names={},status={game:null,room:null,playing:false},cbs=[];
 const BOX='position:fixed;left:12px;right:12px;z-index:99;background:#12285c;border:3px solid #ffd54a;border-radius:18px;padding:14px;color:#fff;font-family:Fredoka,system-ui,sans-serif;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)';
 const BTN='display:block;width:100%;border:none;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:17px;margin-top:8px;';
