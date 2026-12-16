@@ -5,7 +5,7 @@
 (function(){try{var L=localStorage,q=new URLSearchParams(location.search),now=new Date();
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
-var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
+var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20','kette.html':'2026-12-20'}[location.pathname.split('/').pop()];
 if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
 <script src="snd/track.js"></script>
@@ -123,7 +123,7 @@ html,body{height:100%;overflow:hidden;background:#7fb6ef;font-family:'Fredoka',s
 <div id="flash"></div>
 <button id="bomb" class="hidden">💥</button>
 <div id="certView" class="screen dim hidden" style="z-index:60;justify-content:center"><img id="certImg" alt="" style="max-width:100%;max-height:66vh;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><button class="btn" id="certShare">TEILEN</button><button class="btn ghost" id="certClose">Schließen</button><div class="note">Oder lange auf das Bild drücken und sichern.</div></div>
-<div id="intro" class="screen dim hidden" style="z-index:55;justify-content:center;background:linear-gradient(180deg,#17347a,#0a1638)"><div class="logo">Baumshow<span>BATTLE</span></div><div class="note" style="max-width:340px;text-align:left;font-size:15px;opacity:1;margin-top:16px"><b>Worum geht es?</b> Vier Spiele, eins pro Adventswoche: Wichtel-Sturm, Schneeloch, Delbrück erobern und Farbschlacht.<br><br><b>Wichtel-Sturm:</b> Zieh nach links und rechts und lauf durch die besten Tore, damit deine Meute wächst. Sie schießt von allein auf alles in deiner Spur. Am Ende stürmst du die Burg.<br><br><b>Punkte:</b> Jedes geschaffte Level bringt Punkte, je mehr Wichtel übrig sind, desto mehr. Die besten drei jeder Woche bekommen 3, 2 und 1 Pokal-Punkt.<br><br><b>Der Preis:</b> Wer nach vier Wochen die meisten Pokal-Punkte hat, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div><button class="btn" id="introOk">ALLES KLAR</button></div>
+<div id="intro" class="screen dim hidden" style="z-index:55;justify-content:center;background:linear-gradient(180deg,#17347a,#0a1638)"><div class="logo">Baumshow<span>BATTLE</span></div><div class="note" style="max-width:340px;text-align:left;font-size:15px;opacity:1;margin-top:16px"><b>Worum geht es?</b> Vier Spiele, eins pro Adventswoche: Wichtel-Sturm, Schneeloch, Delbrück erobern und Lichterkette.<br><br><b>Wichtel-Sturm:</b> Zieh nach links und rechts und lauf durch die besten Tore, damit deine Meute wächst. Sie schießt von allein auf alles in deiner Spur. Am Ende stürmst du die Burg.<br><br><b>Punkte:</b> Jedes geschaffte Level bringt Punkte, je mehr Wichtel übrig sind, desto mehr. Die besten drei jeder Woche bekommen 3, 2 und 1 Pokal-Punkt.<br><br><b>Der Preis:</b> Wer nach vier Wochen die meisten Pokal-Punkte hat, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div><button class="btn" id="introOk">ALLES KLAR</button></div>
 <div id="gap" class="hidden"></div>
 <div id="champ" class="hidden"><div id="champFill"></div><div id="champLbl"></div></div>
 <div id="splash" class="screen dim"><div class="logo">Baumshow<span>BATTLE</span></div><i><b></b></i></div>
@@ -861,10 +861,10 @@ function shopHTML(){return '<h3><span>Werkstatt (bleibt dauerhaft)</span><span>�
 function modesHTML(){const done=PEOPLE.filter(p=>p.id!==me).reduce((a,p)=>a+Math.min(2,wins[p.id]||0),0),all=location.search.includes('alles');
   const m2=all||done>=14,m3=all||lsGet('bb_arena_best_'+me,0)>=25;
   return '<h3><span>Weitere Spielmodi</span><span></span></h3><a class="mode'+(m2?'':' lock')+'" '+(m2?'href="arena.html'+location.search+'"':'')+'>'+(m2?'⚔️':'🔒')+' <b>Modus 2: Delbrück erobern</b><br><small>'+(m2?'Arena gegen die anderen 7':'Erst jede Burg 2x erobern ('+done+'/14)')+'</small></a><a class="mode'+(m3?'':' lock')+'" '+(m3?'href="loch.html'+location.search+'"':'')+'>'+(m3?'🕳️':'🔒')+' <b>Modus 3: Schneeloch</b><br><small>'+(m3?'Schluck alles, was kleiner ist':'Erst in der Arena 25 % der Karte erobern')+'</small></a>'}
-const WEEKS=[{from:'2026-11-29',t:'Wichtel-Sturm',ic:'🏃',d:'Laufen, schießen, Burg stürmen'},{from:'2026-12-06',t:'Schneeloch',ic:'🕳️',d:'Schluck alles, was kleiner ist',href:'loch.html'},{from:'2026-12-13',t:'Delbrück erobern',ic:'⚔️',d:'Erober Delbrück Ortsteil für Ortsteil',href:'arena.html'},{from:'2026-12-20',t:'Farbschlacht',ic:'🎨',d:'Färbe Delbrück in deiner Farbe',href:'paint.html'}];
+const WEEKS=[{from:'2026-11-29',t:'Wichtel-Sturm',ic:'🏃',d:'Laufen, schießen, Burg stürmen'},{from:'2026-12-06',t:'Schneeloch',ic:'🕳️',d:'Schluck alles, was kleiner ist',href:'loch.html'},{from:'2026-12-13',t:'Delbrück erobern',ic:'⚔️',d:'Erober Delbrück Ortsteil für Ortsteil',href:'arena.html'},{from:'2026-12-20',t:'Lichterkette',ic:'💡',d:'Friss Lichter, werd lang, leg die anderen lahm',href:'kette.html'}];
 function weekNow(){if(window.BB_TEST)return window.BB_TEST-1;const t=new Date();let w=-1;WEEKS.forEach((x,i)=>{if(t>=new Date(x.from+'T00:00:00'))w=i});return w}
 function adv(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),i=['2026-11-29','2026-12-6','2026-12-13','2026-12-20'].indexOf(k);return i<0?'':'🕯️ Frohen '+(i+1)+'. Advent! · '}
-const GNOW=['run','loch','arena','paint'][Math.max(0,weekNow())];
+const GNOW=['run','loch','arena','kette'][Math.max(0,weekNow())];
 function weeksHTML(){const w=weekNow(),all=location.search.includes('alles'),cw=Math.max(0,w);
   return '<h3><span>Advents-Plan: jede Woche ein neues Spiel</span><span></span></h3>'+WEEKS.map((x,i)=>{const open=all||i===0||i<=w,dt=new Date(x.from+'T00:00:00'),ds=dt.getDate()+'.'+(dt.getMonth()+1)+'.';
     const st=w>=0&&i===w&&new Date()<new Date('2026-12-28T00:00:00')?'läuft diese Woche':w>=0&&i<=w?'Woche gewertet · weiter spielbar ohne Punkte':w<0||i>w?(open?'Wertung ab '+ds+' · zum Testen offen':'öffnet am '+ds):'Woche gewertet · weiter spielbar ohne Punkte';
@@ -1017,7 +1017,7 @@ window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();re
 
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-16-2109',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-16-2353',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

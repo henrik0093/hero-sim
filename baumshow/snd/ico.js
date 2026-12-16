@@ -3,7 +3,7 @@
   var M={'👆':'tap','💥':'boom','📸':'kamera','🎅':'santa','❄':'schnee','🛡':'schild','🪙':'muenze','🥔':'kartoffel','🔩':'schrott','🐈':'katze','🐱':'katze',
     '🦒':'giraffe','🐖':'ferkel','🐷':'ferkel','💨':'wind','🌟':'stern','⚡':'blitz','🧱':'mauer','🛷':'sled','⚠':'warn','🏔':'berg','🍷':'mug','☄':'komet','❓':'frage',
     '🌌':'polar','🌑':'mond','👹':'krampus','👻':'geist','👑':'krone','🤮':'kotz','🔥':'feuer','🏆':'pokal','✅':'haken','🎉':'party','⚔':'schwerter','🔒':'schloss',
-    '🕳':'loch','🏃':'laeufer','🎨':'palette','🕯':'kerze','🤫':'psst','🥇':'gold','🥈':'silber','🥉':'bronze','😱':'schreck','👀':'augen','🎁':'geschenk',
+    '🕳':'loch','🏃':'laeufer','🎨':'palette','💡':'lichter','🕯':'kerze','🤫':'psst','🥇':'gold','🥈':'silber','🥉':'bronze','😱':'schreck','👀':'augen','🎁':'geschenk',
     '😵':'schwindel','🔇':'tonaus','🔊':'tonan','🎄':'baum','🖌':'pinsel','🚀':'rakete','💫':'funken','😢':'traurig','🐌':'schnecke','⏱':'uhr','🎮':'controller','🧸':'baer'};
   var keys=Object.keys(M).sort(function(a,b){return b.length-a.length});
   var RE=new RegExp('('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\uFE0F?','g');
