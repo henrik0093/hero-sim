@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-17-2056',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-17-2128',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -564,7 +564,7 @@ setupWho();
 (function(){const d=Math.ceil((new Date('2026-12-28T00:00:00')-new Date())/864e5);if(d>0)$('cdTxt').textContent='Noch '+d+' Tag'+(d===1?'':'e')+' bis zur Baumshow! (28.12.2026)'})();
 async function loadBoard(){try{const b=await (await fetch(API+'?game='+GAME+'&t='+Date.now(),{cache:'no-store'})).json();const top=(b.best||[])[0];let why='führt die Woche an';
     if(top&&PEOPLE.find(p=>p.id===top.player))kingId=top.player;
-    else{const W=b.weeks||{},pt={};for(const w in W)(W[w]||[]).slice(0,3).forEach((x,i)=>pt[x.player]=(pt[x.player]||0)+3-i+(i===0?.01:i===1?.0001:0));const pr=Object.keys(pt).sort((a,c)=>pt[c]-pt[a]);if(pr.length&&PEOPLE.find(p=>p.id===pr[0])){kingId=pr[0];why='führt die Pokal-Wertung an'}}
+    else{const W=b.weeks||{},pt={};for(const w in W)(W[w]||[]).slice(0,3).forEach((x,i)=>pt[x.player]=(pt[x.player]||0)+3-i+(i===0?.01:i===1?.0001:0));const pr=Object.keys(pt).sort((a,c)=>pt[c]-pt[a]);if(new Date()>=new Date('2026-12-29T00:00:00')&&pr.length&&PEOPLE.find(p=>p.id===pr[0])){kingId=pr[0];why='führt die Pokal-Wertung an'}}
     if(kingId)$('kingTxt').innerHTML=(kingId===me?'👑 <b>Du</b> '+why+' und schwimmst mit Krone. Alle jagen dich, und wer dich erwischt, kassiert 250 Punkte Kopfgeld.':'👑 <b>'+nm(kingId)+'</b> '+why+' und schwimmt mit Krone mit. Wer ihn aufspießt, kassiert 250 Punkte Kopfgeld.');
     if((b.best||[]).length)$('mBoard').innerHTML=BB.html(b,me,PEOPLE,GAME)}catch(e){}}
 loadBoard();if(window.BBday)BBday(GAME,me,PEOPLE,['dayBox']);
