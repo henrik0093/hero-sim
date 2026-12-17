@@ -58,6 +58,10 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 #stick{position:fixed;z-index:6;pointer-events:none;width:92px;height:92px;border-radius:50%;border:3px solid rgba(10,30,70,.4);transform:translate(-50%,-50%)}
 #stick i{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:rgba(10,30,70,.5)}
 #oBest{margin-top:10px;font-size:15px;max-width:330px}
+#sNot{position:fixed;left:10px;right:10px;top:16%;z-index:9;pointer-events:none;text-align:center;color:#fff;background:#b3001b;border:4px solid #ffd54a;border-radius:20px;padding:14px 12px;font-weight:800;opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 40px rgba(255,0,40,.8)}
+#sNot.on{opacity:1;transform:none;animation:sNotB .35s steps(2) infinite}
+#sNot img{height:70px}#sNot b{display:block;font-size:26px;letter-spacing:1px;color:#ffd54a}#sNot span{display:block;font-size:20px;margin-top:6px}
+@keyframes sNotB{50%{background:#ff1f3d}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -68,7 +72,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <canvas id="mini" class="hidden" width="110" height="110"></canvas>
 <div id="tags"></div>
 <div id="stick" class="hidden"><i id="knob"></i></div>
-<div id="toast"></div><div id="omg"></div>
+<div id="toast"></div><div id="omg"></div><div id="sNot"><img src="img/w_schrott.png" alt=""><b>ACHTUNG – AKUTER SCHROTTNOTFALL!</b><span>Du musst sofort zurück in die Firma!!!!</span></div>
 <div id="menu" class="screen">
   <div class="logo">Delbrück<span>EROBERN</span></div>
   <div class="sub" style="text-align:left;font-size:15px;max-width:340px"><b>Das Spiel:</b> Lauf aus deinem Gebiet heraus, zieh eine Schleife und komm zurück. Alles, was du umrundest, gehört dir. Fährt jemand durch deine offene Spur, bist du raus und fängst klein wieder an. Du kannst auch die Spuren der anderen durchkreuzen.<br><br><b>Delbrück:</b> Die Karte ist ganz Delbrück, 157 km². Jedes eroberte Stück zählt in echten Quadratkilometern, und du siehst, welchen Ortsteil du schon geschafft hast: erst Schöning (7 km²), dann Bentfeld, Steinhorst, Anreppen, Lippling, Boke, Hagen, Delbrück-Mitte, Ostenland und am Ende Westenholz mit 31,8 km². Wer mehr schafft, regiert halb Delbrück.<br><br><b>Punkte:</b> 10 Punkte pro Prozent deines größten Gebiets in den 90 Sekunden. Dazu 150, 75 oder 30 Punkte, wenn du in der Runde am längsten, am zweitlängsten oder am drittlängsten auf Platz 1 warst (👑 zeigt deine Zeit) und 20 Punkte pro Rauswurf.<br><br><b>Sachen aus der Clique:</b> Unterwegs liegen Dinge herum, über die du einfach drüberfährst. Pavlos’ Gyros Metaxa macht alle anderen betrunken, Jeromes Filet zündet deine Spur an (wer sie kreuzt, verbrennt sich), Freds Ferkel-Herde erobert Land für dich, Henriks Kartoffeln wirfst du auf fremde Spuren, Erics Schrott und Selinas Kotze lässt du als Falle hinter dir, der Köckerling-Lkw (selten, höchstens einmal pro Runde) erobert einen ganzen Streifen und das Taxi bringt dich sofort nach Hause. Erics Kühlmann-Salat macht dich langsam, Alicas Bäri beschützt dich (aber nur beim ersten Mal, Bäri ist ein falscher Fuffziger), Monis Katze schenkt dir Gebiet, Selinas Korn-Eistee dreht die Steuerung um, Selina joggt eine große Runde um dich herum und alles im Kreis gehört dir, Sophias Giraffe zeigt dir mehr von der Karte. Und wer Henriks M5 erwischt, fährt 3 Sekunden mit Vollgas.<br><br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis.</div>
@@ -143,7 +147,7 @@ function KX(v,by){if(!window.BBev||!pl)return;try{const other=by&&by!==v;
 function kill(v,by){if(!v.alive||v.grace>0||state!=='play')return;KX(v,by);if(v===pl&&window.BBev)BBev('arena',by&&by!==v?'raus_durch_'+by.id:'raus_selbst');v.alive=false;v.resp=v===pl?1.6:2.5;if(net&&net.host)net.ch.send('kl',[v.i,by?by.i:-1]);
   for(const c of v.cells)if(trail[c]===v.i)trail[c]=-1;v.cells=[];for(let k=0;k<TOT;k++)if(owner[k]===v.i)owner[k]=-1;dirty=true;boom(v.x,v.y,v.color,46);
   if(by&&by!==v){by.kills++;if(by===pl){if(window.BBev){BBev('arena','rauswurf');BBev('arena','rauswurf_'+v.id)}toast('💥 '+v.name+' ist raus!','#ffd54a');tone(300,.35,'square',.09,1000);shake=1}}
-  if(v===pl){toast(by&&by!==v?'😵 '+by.name+' hat deine Spur gekreuzt!':'😵 In die eigene Spur gefahren!','#ff8a9a');tone(260,.5,'sawtooth',.1,50);shake=1.5}}
+  if(v===pl){toast(by&&by!==v?'😵 '+by.name+' hat deine Spur gekreuzt!':'😵 In die eigene Spur gefahren!','#ff8a9a');tone(260,.5,'sawtooth',.1,50);shake=1.5;schrottNot()}}
 // Pro geschlossener Schleife höchstens 25 % der Karte (sonst holt eine Runde am Kartenrand die ganze Karte)
 const CLAIM_MAX=Math.floor(TOT*.25),nearQ=new Int32Array(TOT);
 function claim(e){const tc=e.cells;for(const c of tc){trail[c]=-1;owner[c]=e.i}e.cells=[];mark.fill(0);let sp=0;
@@ -169,6 +173,7 @@ function popFace(src,say){let d=document.getElementById('popFace');if(!d){d=docu
   im.style.cssText='width:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))';
   b.style.cssText='position:absolute;left:88%;bottom:62%;width:min(52vw,250px);background:#fff;color:#14244a;font:700 17px/1.25 Fredoka,system-ui,sans-serif;padding:10px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:'+(say?'block':'none');b.textContent=say||'';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform='translateY(0) rotate(0deg)'}));clearTimeout(d._t);d._t=setTimeout(()=>{d.style.transform='translateY(130%) rotate(8deg)'},2600)}
+let sNotT=0;function schrottNot(){if(me!=='eric')return;const el=$('sNot');el.classList.add('on');clearTimeout(sNotT);sNotT=setTimeout(()=>el.classList.remove('on'),2600);for(let i=0;i<4;i++)setTimeout(()=>{tone(950,.22,'square',.09,600)},i*320);if(navigator.vibrate)navigator.vibrate([200,100,200,100,300]);if(window.BBev)try{BBev('arena','schrottnotfall')}catch(e){}}
 function omgMsg(txt,ic){const el=$('omg');el.innerHTML=(ic?'<img src="img/w_'+ic+'.png" alt=""><br>':'')+txt;el.classList.add('on');clearTimeout(omgT);omgT=setTimeout(()=>el.classList.remove('on'),2300);tone(880,.12,'square',.06);setTimeout(()=>tone(660,.18,'square',.06),130)}
 function itemSpawn(){let x,y,k=0,ok;do{x=rnd(6,N-6);y=rnd(6,N-6);ok=!E.some(e=>e.alive&&Math.hypot(e.x-x,e.y-y)<10)&&!ITM.some(q=>Math.hypot(q.x-x,q.y-y)<12)}while(!ok&&k++<40);
   const w=[2,2,2,2,2,1,2,2,1,2,2,2,lkwN?0:.5,1,2],tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=0;for(;t<w.length-1;t++){r-=w[t];if(r<0)break}if(IT[t].k==='lkw')lkwN++;ITM.push({id:++iid,x,y,t})}
@@ -301,7 +306,7 @@ function netStart(){net=null;if(!window.MP||!MP.ready)return false;const host=!j
       if(d.it)ITM=d.it.map(q=>({id:q[0],x:q[1],y:q[2],t:q[3]}));
       if(d.g){let p=0;for(let q=0;q<d.g.length;q+=2){owner.fill(d.g[q],p,p+d.g[q+1]);p+=d.g[q+1]}}
       trail.fill(-1);for(const e of E)e.cells=[];for(const tr of d.tr){const e=E[tr[0]];if(!e)continue;for(let q=1;q<tr.length;q++){trail[tr[q]]=tr[0];e.cells.push(tr[q])}}const nw=performance.now();LOC=LOC.filter(l=>nw-l[1]<600);if(pl.alive)for(const l of LOC)if(owner[l[0]]!==pl.i&&trail[l[0]]<0)trail[l[0]]=pl.i;dirty=true},
-    kl(d){if(!net||net.host)return;const v=E[d[0]],by=E[d[1]];if(!v)return;KX(v,by);if(window.BBev){if(by===pl&&v!==pl){BBev('arena','rauswurf');BBev('arena','rauswurf_'+v.id)}if(v===pl)BBev('arena',by&&by!==v?'raus_durch_'+by.id:'raus_selbst')}boom(v.x,v.y,v.color,46);if(by&&by===pl&&v!==pl){toast('💥 '+v.name+' ist raus!','#ffd54a');tone(300,.35,'square',.09,1000);shake=1}if(v===pl){toast(by&&by!==v?'😵 '+by.name+' hat deine Spur gekreuzt!':'😵 In die eigene Spur gefahren!','#ff8a9a');tone(260,.5,'sawtooth',.1,50);shake=1.5}},
+    kl(d){if(!net||net.host)return;const v=E[d[0]],by=E[d[1]];if(!v)return;KX(v,by);if(window.BBev){if(by===pl&&v!==pl){BBev('arena','rauswurf');BBev('arena','rauswurf_'+v.id)}if(v===pl)BBev('arena',by&&by!==v?'raus_durch_'+by.id:'raus_selbst')}boom(v.x,v.y,v.color,46);if(by&&by===pl&&v!==pl){toast('💥 '+v.name+' ist raus!','#ffd54a');tone(300,.35,'square',.09,1000);shake=1}if(v===pl){toast(by&&by!==v?'😵 '+by.name+' hat deine Spur gekreuzt!':'😵 In die eigene Spur gefahren!','#ff8a9a');tone(260,.5,'sawtooth',.1,50);shake=1.5;schrottNot()}},
     pk(d){if(!net||net.host)return;ITM=ITM.filter(q=>q.id!==d[0]);const e=E[d[1]];if(e===pl)applyItem(pl,d[2])},
     tp(d){if(!net||net.host)return;if(E[d[0]]===pl){pl.x=d[1];pl.y=d[2];LOC.length=0;pl.pts.length=0}},
     end(d){if(!net||net.host)return;end()}
@@ -386,7 +391,7 @@ requestAnimationFrame(loop);
 window.__arena={joy(x,y){jx=x;jy=y},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>e.human||e===pl).map(e=>e.id),cells:E.map(e=>count(e.i)),pos:E.map(e=>Math.round(e.x)+','+Math.round(e.y))}:null},get s(){return {state,time,pct:E?count(pl.i)*100/TOT:0,best,alive:pl?pl.alive:false,kills:E?E.map(e=>e.kills):[]}},set ta(d){jx=Math.cos(d);jy=Math.sin(d)}};if(/dbg=1/.test(location.search))window.__arena.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__arena.own=f=>{let n=Math.round(f*TOT);for(let k=0;k<TOT&&n>0;k++)if(owner[k]!==pl.i){owner[k]=pl.i;n--}dirty=true};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-17-0019',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-17-2056',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
