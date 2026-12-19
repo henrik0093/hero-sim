@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-20-0038',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-20-0046',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -340,7 +340,7 @@ const SFX={
 if(window.BB_TEST)document.documentElement.classList.add('testing');
 let world=null,worldActive=false;
 const cv=$('cv'),ctx=cv.getContext('2d');
-const LW=360,PPM=30,G=1850,VMAX=930,PULL=120,TREE_TOP=1000*PPM;
+const EDGE_PAD=8,LW=360,PPM=30,G=1850,VMAX=930,PULL=120,TREE_TOP=1000*PPM;
 let LH=780,SC=1,DPR=1,OX=0;
 function resize(){const W=innerWidth,H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);SC=Math.min(W/LW,H/560);OX=(W-LW*SC)/2;LH=H/SC;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);try{SQ=Math.min(3,DPR*SC);SPR={};TIER=null}catch(e){}}
 addEventListener('resize',resize);resize();
@@ -724,7 +724,7 @@ function launchVec(){if(!aim)return null;const dx=aim.sx-aim.cx,dy=aim.cy-aim.sy
 function release(){if(!aim)return;const v=launchVec(),air=aim.air;aim=null;slow=0;if(!v||v.bad||state!=='play'){if(!started&&state==='play')hint('Zum Springen nach unten ziehen',0);return}
   if(air){if(pl.on||pl.stars<=0)return;pl.stars--;updStars();puff(pl.x,pl.y+20,14,'#ffe27a',170,200);RING.push({x:pl.x,y:pl.y+20,t:0,c:'#ffe27a'});ev('sternsprung')}
   else{if(!pl.on||pl.stun>0)return;guardReady=true}
-  if(!air){stats.idleMax=Math.max(stats.idleMax,standT);stats.idleSum+=standT;standT=0}else stats.starJumps++;if(!started)stats.firstJump=Math.round(T*10)/10;
+  if(!air){stats.idleMax=Math.max(stats.idleMax,standT);stats.idleSum+=standT;standT=0}else stats.starJumps++;if(!stats.jumps)stats.firstJump=Math.round((performance.now()-runT0)/100)/10;
   pl.vx=v.vx;pl.vy=v.vy;pl.on=null;pl.dir=v.vx>=0?1:-1;pl.sq=1.3;stats.jumps++;
   if(!started){started=true;tStart=T;hideHint()}
   SFX.jump(v.pow);buzz(8);puff(pl.x,pl.y,6,'#ffffff',70)}
@@ -766,15 +766,17 @@ function step(dt){
       if(p.crack>0){p.crack-=dt;if(p.crack<=0){p.fall=1;SFX.crack();puff(p.x,p.y,14,'#7a5532',120);pl.on=null;pl.vy=0;stats.crackFalls++;mis={k:'crack',t:T};ev('knackast')}}
       if(pl.on){const slip=p.type==='ice'||p.puke;
         if(slip){pl.vx+=windAcc*.35*dt;pl.x+=pl.vx*dt;pl.vx-=Math.sign(pl.vx)*Math.min(Math.abs(pl.vx),150*dt)}else pl.vx=0;
-        if(Math.abs(pl.x-p.x)>p.w/2+7){pl.on=null;pl.vy=0;if(slip&&Math.abs(pl.vx)>5){stats.slips++;mis={k:p.puke?'pukeslip':'slip',t:T};ev('abgerutscht')}}}
+        if(Math.abs(pl.x-p.x)>p.w/2+EDGE_PAD){pl.dropFrom=p;pl.on=null;pl.vy=0;if(slip&&Math.abs(pl.vx)>5){stats.slips++;mis={k:p.puke?'pukeslip':'slip',t:T};ev('abgerutscht')}}}
     }
   }else{
     const py=pl.y;
     if(fly(pl,dt,windAcc)){SFX.land();stats.wallBounces++;puff(pl.x,pl.y+16,8,'#bdfaff',125,220)}
     if(pl.vy<=0){
+      // Beim Abrutschen die vorige Kante erst unterhalb der Landetoleranz freigeben.
+      if(pl.dropFrom&&py<pl.dropFrom.y-1)pl.dropFrom=null;
       const target=landing(pl,py,T);
       if(target)land(target);
-      if(!pl.on&&pl.stun<=0)for(let i=lb(pl.y-1);i<P.length&&P[i].y<=py+1;i++){const p=P[i];if(p.fall||p.type==='ground')continue;const d=Math.abs(pl.x-p.x)-p.w/2;if(d>8&&d<=30){
+      if(!pl.on&&pl.stun<=0)for(let i=lb(pl.y-1);i<P.length&&P[i].y<=py+1;i++){const p=P[i];if(p===pl.dropFrom||p.fall||p.type==='ground')continue;const d=Math.abs(pl.x-p.x)-p.w/2;if(d>EDGE_PAD&&d<=30){
         pl.grab={p,t:0,side:Math.sign(pl.x-p.x)||1};pl.vx=0;pl.vy=0;cancelInput();guardReady=false;guardUntil=0;if(fever<=0&&combo>0){if(combo>=3)float(pl.x,p.y+50,'Serie gerissen','#ff9aa8');combo=0}
         stats.grabs++;float(pl.x,p.y+60,'Festgehalten!','#fff',1);tone(260,.12,'triangle',.07,180);buzz([10,20,10]);ev('kante');break}}
       if(!pl.on&&!pl.grab)for(const b of BAUB){if(b.pop>0||Math.abs(b.y-pl.y)>70)continue;const bx=b.x+Math.sin(T*1.4+b.sw)*4;
@@ -849,7 +851,7 @@ function renderKInfo(){const e=$('kInfo');if(!e)return;let h='';
   e.innerHTML='<b class="h">Wettkampf im Baum</b>'+h}
 function land(p){
   guardUntil=0;guardReady=false;if(finger?.air)cancelInput();
-  pl.y=p.y;pl.vy=0;pl.on=p;pl.sq=.66;p.bob=1;for(let i=0;i<7;i++)PART.push({x:p.x+(Math.random()-.5)*p.w,y:p.y-3,vx:(Math.random()-.5)*30,vy:-10-Math.random()*40,l:.9+Math.random()*.6,m:1.2,c:'#ffffff',r:1.2+Math.random()*1.6,g:120});const slip=p.type==='ice'||p.puke;if(slip)pl.vx*=.5;else pl.vx=0;
+  pl.dropFrom=null;pl.y=p.y;pl.vy=0;pl.on=p;pl.sq=.66;p.bob=1;for(let i=0;i<7;i++)PART.push({x:p.x+(Math.random()-.5)*p.w,y:p.y-3,vx:(Math.random()-.5)*30,vy:-10-Math.random()*40,l:.9+Math.random()*.6,m:1.2,c:'#ffffff',r:1.2+Math.random()*1.6,g:120});const slip=p.type==='ice'||p.puke;if(slip)pl.vx*=.5;else pl.vx=0;
   puff(pl.x,p.y+2,7,'#ffffff',80);
   if(lastLandY-p.y>30){const d=(lastLandY-p.y)/PPM;stats.fallen+=d;stats.maxDrop=Math.max(stats.maxDrop,Math.round(d))}
   if(p.puke){stats.pukeLands++;ev('verkotzter_ast')}
@@ -953,7 +955,8 @@ function die(){{const blame=lastHit&&T-lastHitT<3?(lastHitKind==='puke'?'puke':l
   puff(pl.x,wineY,60,'#c0183c',360,700);puff(pl.x,wineY,26,'#ffb347',300,700);puff(pl.x,wineY,16,'#ffffff',240,700);RING.push({x:pl.x,y:wineY,t:0,c:'#ff6a7a'});RING.push({x:pl.x,y:wineY+4,t:-.15,c:'#ffd08a'});
   banner('PLATSCH!',deathLine);ev('gluehwein');
   if(mode==='classic'&&window.BBplay)BBplay.end('lose');stopMusic();$('cb').className='';
-  const round=runSerial;setTimeout(()=>{if(round===runSerial&&state==='dead')showOver()},1800)}
+  const round=runSerial,save=mode==='classic'?saveRound():null;
+  setTimeout(()=>{if(round===runSerial&&state==='dead')showOver(save)},1800)}
 
 // ---------- Zeichnen ----------
 const sy=y=>LH-(y-cam);
@@ -1313,11 +1316,11 @@ function fly(body,dt,accel){
   body.vx*=-.55;
   return true;
 }
-function landing(body,prev,time,reach=8){
+function landing(body,prev,time,reach=EDGE_PAD){
   if(body.vy>0)return null;
   for(let i=lb(body.y-1);i<P.length&&P[i].y<=prev+1;i++){
     const p=P[i];
-    if(!p.fall&&Math.abs(body.x-platX(p,time))<=p.w/2+reach)return p;
+    if(p!==body.dropFrom&&!p.fall&&Math.abs(body.x-platX(p,time))<=p.w/2+reach)return p;
   }
   return null;
 }
@@ -1468,7 +1471,7 @@ function frame(now){requestAnimationFrame(frame);const rdt=Math.min(.05,(now-las
   lastPaint=now;draw()}catch(e){if(!window.__kerr){window.__kerr=1;console.error(e)}}}
 
 // ---------- Start / Ende ----------
-function start(quick){audioOn();reset();state='play';playMusic();autoGo=quick===true?1.6:0;acc=0;runT0=performance.now();hudS='';hud();
+function start(quick){audioOn();reset();state='play';playMusic();stats.quickStart=quick===true;autoGo=stats.quickStart?1.6:0;acc=0;runT0=performance.now();hudS='';hud();
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');
   if(mode!=='classic'){
     autoGo=0;hint(mode==='sprint'?'100 m · Start beim ersten Sprung<i>Glocken sammeln und Zeit sparen</i>':ZONES[race.index][1]+' · 50 m<i>'+ZONES[race.index][2]+'</i>',0);
@@ -1476,10 +1479,10 @@ function start(quick){audioOn();reset();state='play';playMusic();autoGo=quick===
   if(mode==='classic'&&iAmKing)setTimeout(()=>{if(state==='play')banner('DU TRÄGST DIE KRONE','Alle wollen dich vom Thron stoßen','img/h_'+me+'.png')},700);
   else if(mode==='classic'&&GH.length)setTimeout(()=>{if(state==='play'&&!started)float(180,140,'Geist von '+nm(GH[0].id)+' klettert mit!',pcol(GH[0].id),1)},500);
   if(mode==='classic'&&window.BBplay)BBplay.begin(GAME,1,()=>performance.now()-runT0)}
-async function showOver(){
+async function showOver(save){
   if(mode!=='classic')return showCourse(false);
   state='over';$('hud').classList.add('hidden');hideHint();
-  const m=Math.floor(maxY/PPM),score=pts(),ms=performance.now()-runT0;
+  const m=Math.floor(maxY/PPM),score=pts(),round=runSerial;
   const lb2=lsGet('bb_krax_best',{m:0,s:0}),newM=m>(lb2.m||0),newS=score>(lb2.s||0);lsSet('bb_krax_best',{m:Math.max(m,lb2.m||0),s:Math.max(score,lb2.s||0)});
   const blame=lastHit&&lastHit!=='komet'&&T-lastHitT<3?lastHit:null;
   const most=Object.keys(hits).filter(k=>k!=='komet').sort((a,b)=>hits[b]-hits[a])[0];
@@ -1498,19 +1501,48 @@ async function showOver(){
   const fl=FLAGM.filter(x=>{const f=(KINFO.flags||{})[x];return f&&f.local}).map(x=>x+' m');
   $('oHits').innerHTML+='<div id="oTask">'+(taskDone?'<b style="color:#7be07b">Tagesaufgabe geschafft</b>'+(taskNew?' (+100)':''):'Tagesaufgabe')+': '+TDAY.task.t+'</div>';
   $('oHits').innerHTML+=(gl?'<br>'+gl:'')+(fl.length?'<br><b style="color:#ffd54a">Erstbesteigung: '+fl.join(', ')+'</b>'+(window.BB_TEST?' (im Testmodus nicht gespeichert)':''):'')+(kingGone?'<br><b style="color:#ffd54a">Du hast '+nm(kingId)+' vom Thron gestoßen!</b>':'');
-  try{const r1=x=>Math.round(x*10)/10,k={v:2,parries:stats.parries,m,score,deathM:Math.max(0,Math.floor(pl.y/PPM)),zone:ZONES[zoneOf(m)][1],cause:blame?'geschubst_'+blame:'gluehwein',line:deathLine,task:TDAY.i,taskDone,quickStart:autoGo!==0||undefined,
-    secs:r1(ms/1000),active:window.BBplay&&BBplay.active?r1(BBplay.active()/1000):null,simSecs:r1(T-tStart),bonus,maxCombo,hits,overtaken,king:kingId,iAmKing,kingDown:kingGone,
+  $('oBest').textContent='Speichere Runde …';$('over').classList.remove('hidden');SFX.over();
+  const result=await save;
+  if(round!==runSerial||state!=='over')return;
+  $('oBest').innerHTML=result;
+  if(window.BBday)BBday(GAME,me,PEOPLE,['oDay']);await loadBoard();loadKrax();
+}
+async function postRound(data){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const r=await fetch(API,{method:'POST',keepalive:true,signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(!r.ok)return null;
+    const j=await r.json();
+    return j&&j.ok?j:null;
+  }catch(e){return null}finally{clearTimeout(timer)}
+}
+// Direkt beim Sturz senden. Ein Neustart darf weder Spieler noch Aufzeichnung austauschen.
+async function saveRound(){
+  const m=Math.floor(maxY/PPM),score=pts(),ms=performance.now()-runT0;
+  const active=Math.round(window.BBplay?.active?Math.min(ms,BBplay.active()):ms);
+  const blame=lastHit&&lastHit!=='komet'&&T-lastHitT<3?lastHit:null;
+  const player=me,level=Math.max(1,m),mine=(KINFO.ghosts||[]).find(g=>g.player===player);
+  const ghost=GREC.length>=12&&(!mine||score>mine.score)?GREC.slice():null;
+  const r1=x=>Math.round(x*10)/10,k={v:2,parries:stats.parries,m,score,deathM:Math.max(0,Math.floor(pl.y/PPM)),zone:ZONES[zoneOf(m)][1],cause:blame?'geschubst_'+blame:'gluehwein',line:deathLine,task:TDAY.i,taskDone,
+    secs:r1(ms/1000),active:r1(active/1000),simSecs:started?r1(T-tStart):0,bonus,maxCombo,hits,overtaken,king:kingId,iAmKing,kingDown:kingGone,
     flags:FLAGM.filter(x=>{const f=(KINFO.flags||{})[x];return f&&f.local}),ghosts:GH.map(g=>g.id),ghostsBeaten:GH.filter(g=>g.beat).map(g=>g.id),
     test:!!window.BB_TEST,ua:/iPhone|iPad/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':'andere'};
     Object.keys(stats).forEach(x=>{const v=stats[x];k[x]=typeof v==='number'?r1(v):v});
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,kstat:k})}).catch(()=>{})}catch(e){}
-  $('oBest').innerHTML='';$('over').classList.remove('hidden');SFX.over();
-  $('oBest').innerHTML=await sendScore(score,m,ms);if(window.BBday)BBday(GAME,me,PEOPLE,['oDay']);await loadBoard();loadKrax();
+  const detail=postRound({player,kstat:k});
+  const result=active>=10000?await postRound({player,score,level,duration_ms:active,game:GAME}):null;
+  const notes=[];
+  if(active<10000)notes.push('Runden unter 10 aktiven Sekunden werden nicht gewertet.');
+  else if(!result)notes.push('Speicherung der Punkte nicht bestätigt.');
+  else if(result.test||window.BB_TEST)notes.push('Testlauf · ohne Wertung');
+  else{
+    notes.push('Punkte gespeichert ✓');
+    if(ghost&&!await postRound({player,score,level,kghost:ghost}))notes.push('Geist nicht bestätigt.');
+  }
+  if(!await detail)notes.push('Detailstatistik nicht bestätigt.');
+  let board='';
+  try{if(result?.board?.game===GAME)board=BB.html(result.board,player,PEOPLE,GAME)}catch(e){}
+  return notes.join('<br>')+board;
 }
-async function sendScore(score,level,ms){try{if(ms<10000)return '<div style="opacity:.75;margin-top:10px;font-size:14px">Runden unter 10 Sekunden werden nicht gewertet.</div>';
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:Math.max(1,level),duration_ms:Math.round(ms),game:GAME})});const j=await r.json();
-  try{const mine=(KINFO.ghosts||[]).find(g=>g.player===me);if(j&&j.ok&&!j.test&&GREC.length>=12&&(!mine||score>mine.score)){await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:Math.max(1,level),kghost:GREC})})}}catch(e){}let b=j.board;if(!b||b.game!==GAME)b=await (await fetch(API+'?game='+GAME,{cache:'no-store'})).json();
-  return b&&b.game===GAME?BB.html(b,me,PEOPLE,GAME):''}catch(e){return ''}}
 
 // ---------- Menü ----------
 function refreshProfile(){
