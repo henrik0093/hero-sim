@@ -118,7 +118,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
     <div style="margin-top:6px">Bäri läuft auf seinen langen Beinen über die Äste, Freds Ferkel hüpft, Monis Katzen machen es sich auf Ästen gemütlich, und Selina kotzt erst mal auf einen Ast. Der ist dann glitschig.</div></div>
   <div class="box"><b class="h">Extras</b>
     <div class="row"><img src="img/w_stern.png" alt=""><span><b>Stern:</b> In der Luft nochmal ziehen und loslassen: Zeitlupe und zweiter Sprung.</span></div>
-    <div class="row"><img src="img/w_m5.png" alt=""><span><b>Henriks M5:</b> schießt dich steil nach oben.</span></div>
+    <div class="row"><img src="img/w_m5.png" alt=""><span><b>M5:</b> schießt dich hoch.</span></div>
     <div class="row"><img src="img/w_schild.png" alt=""><span><b>Schild:</b> hält einen Treffer ab.</span></div>
     <div class="row"><img src="img/w_mug.png" alt=""><span><b>Glühwein:</b> 40 Punkte, aber du wirst beschwipst. Bei der dritten Tasse wird gekotzt.</span></div>
   </div>
@@ -433,7 +433,7 @@ function collect(it){it.got=true;const x=it.x,y=it.y;
     case 'stern':pl.stars=Math.min(3,pl.stars+1);updStars();addBonus(25,x,y+20,'Stern');SFX.star();RING.push({x,y,t:0,c:'#ffd54a'});puff(x,y,16,'#ffe27a',170,200);buzz(15);
       if(!firstStar){firstStar=true;lsSet('bb_krax_star',true);hint('Stern gesammelt!<i>In der Luft nochmal ziehen und loslassen: zweiter Sprung</i>',4)}break;
     case 'schild':pl.shield=true;SFX.shield();float(x,y+30,'Schild!','#9be8ff',1);ev('schild');break;
-    case 'm5':pl.rocket=2.1;pl.on=null;pl.inv=2.6;SFX.rocket();shake=.3;banner('M5 – VOLLGAS!','Henriks Karre schießt dich hoch','img/h_henrik.png');buzz([30,20,30,20,80]);ev('m5');break;
+    case 'm5':pl.rocket=2.1;pl.on=null;pl.inv=2.6;SFX.rocket();shake=.3;banner('Der M5 schießt dich hoch');buzz([30,20,30,20,80]);ev('m5');break;
     case 'mug':mugs++;drunk=6;addBonus(40,x,y+20,'Glühwein');SFX.drunk();
       if(mugs>=3){mugs=0;drunk=9;puked=true;combo=0;fever=0;SFX.puke();banner('Gekotzt!','Drei Glühwein waren zu viel','img/puke_selina.png');puff(pl.x,pl.y+30,26,'#9bc53d',160,500);ev('gekotzt')}
       else{float(pl.x,pl.y+70,mugs===1?'Hicks!':'Uiii … beschwipst','#ff9aa8',1);ev('beschwipst')}break;
