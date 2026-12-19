@@ -7,7 +7,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 export function createWorld(){
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
   const canvas=renderer.domElement,scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
-  const api={canvas,render,shots:new Set(),actors:new Set(),hero:false,lost:false};
+  const api={canvas,render,shots:new Set(),actors:new Set(),lost:false};
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();api.lost=true});
   canvas.addEventListener('webglcontextrestored',()=>{api.lost=false});
   scene.fog=new THREE.FogExp2(0x102451,.00032);
@@ -296,96 +296,11 @@ export function createWorld(){
     }
     for(let i=0;i<13;i++)snow(16+i*28,-50-9*Math.cos(i),60,48,20,34,0xe3f4ff);
   }
-  // Rig a separate jumper: the GLBs include the thrower's pedestal and props.
-  const body=new THREE.Group(),head=new THREE.Group(),hips=new THREE.Group();
-  scene.add(body);body.add(head,hips);head.position.y=56;head.scale.setScalar(1.50);hips.position.y=21;
-  const suit=new THREE.MeshStandardMaterial({color:red,roughness:.82,fog:false});
-  const fluff=new THREE.MeshStandardMaterial({color:cream,roughness:.9,fog:false});
-  const boot=new THREE.MeshStandardMaterial({color:0x381e23,roughness:.55,fog:false});
-  const jeans=new THREE.MeshStandardMaterial({color:0x15244a,roughness:.82,fog:false});
-  const scarf=new THREE.MeshStandardMaterial({color:0xffb52c,fog:false});
-  const sphere=new THREE.SphereGeometry(1,14,10);
-  function spherePart(parent,x,y,z,w,h,d,material){
-    const m=new THREE.Mesh(sphere,material);
-    m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
-  }
-  spherePart(body,0,26,0,11,12,8,suit);
-  spherePart(body,0,20,0,11,3.8,8.5,fluff);
-  spherePart(body,0,35,0,12,4,10,scarf);
-  spherePart(body,0,25,7,1.3,1.3,1.3,scarf);
-  spherePart(body,0,30,7,1.3,1.3,1.3,scarf);
-  const arms=[],legs=[];
-  for(const s of [-1,1]){
-    const arm=new THREE.Group(),leg=new THREE.Group();
-    body.add(arm);arm.position.set(s*8,31,0);arms.push(arm);
-    spherePart(arm,0,-6,0,4.1,8.5,4.4,suit);
-    spherePart(arm,0,-11,0,4.5,2.4,4.5,fluff);
-    spherePart(arm,0,-15,0,4.3,4.6,4.5,boot);
-    hips.add(leg);leg.position.set(s*5,0,0);legs.push(leg);
-    spherePart(leg,0,-8,0,4.8,10,5,jeans);
-    spherePart(leg,0,-14,0,5,2.2,5,fluff);
-    spherePart(leg,0,-17,2,5.6,4.3,7,boot);
-  }
-  const hair=new THREE.MeshStandardMaterial({roughness:.95,fog:false});
-  spherePart(head,0,0,-1,14,15,12,hair);
-  const faceMat=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.22,fog:false});
-  const portrait=new THREE.Mesh(new THREE.PlaneGeometry(1,1,16,12),faceMat);
-  const verts=portrait.geometry.attributes.position;
-  for(let i=0;i<verts.count;i++){
-    const u=verts.getX(i),v=verts.getY(i);
-    verts.setZ(i,-(u*u+v*v)*8);
-  }
-  portrait.scale.set(33,31,1);portrait.position.set(0,0,13.4);head.add(portrait);
-  spherePart(head,0,13.3,0,15,4,13.4,fluff);
-  spherePart(head,0,16.3,0,13.4,7,12.5,suit);
-  spherePart(head,6,18,0,9,5,7,suit);
-  spherePart(head,13,16,0,4,4,4,fluff);
-  const portraits=new Map();
-  function jumper(){
-    const sad=pl.face?.k==='s'&&pl.face.t>0;
-    const key=(sad?'s_':'h_')+me,image=IM[key];
-    body.visible=!!ok(image);
-    if(!body.visible)return false;
-    if(!portraits.has(key)){
-      const tex=new THREE.Texture(image);tex.offset.y=.15;tex.repeat.y=.85;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
-      portraits.set(key,tex);
-    }
-    faceMat.map=portraits.get(key);
-    suit.color.set(pcol(me));hair.color.set(['sophia','selina'].includes(me)?0xbb8239:0x583727);
-    const v=aim&&launchVec(),pull=pl.on&&v&&!v.bad?v.pow:0;
-    const hanging=!!pl.grab,up=!pl.on&&pl.vy>55,air=!pl.on,cycle=Math.sin(T*17);
-    const target=hanging?pl.grab.side*.66:pl.dir*(up?.64:.23);
-    facing+=(target-facing)*Math.min(1,Math.max(0,T-lastTime)*11);
-    lastTime=T;
-    const bob=pl.on?Math.sin(T*3.4)*.015:0;
-    const lean=pl.stun>0?Math.sin(T*25)*.36:hanging?.12*cycle:-clamp(pl.vx/1350,-.34,.34);
-    body.position.set(pl.x,pl.y-1,0);body.rotation.set(0,facing,lean,'ZXY');
-    body.scale.set(1,clamp(pl.sq,.82,1.09)-pull*.18+bob,1);
-    head.quaternion.copy(body.quaternion).invert();
-    head.rotateZ(Math.sin(T*3)*.035+lean*.28);
-    head.rotateX(.08*pull);
-    for(let i=0;i<6;i++){
-      const side=-pl.dir,trail=Math.min(1,Math.abs(pl.vx)/300);
-      const x=pl.x+side*(8+i*(1.9+2*trail));
-      const y=pl.y+34-(2.3+pl.vy*.002)*i+Math.sin(T*8-i*.8)*1.8;
-      block(x,y,-4,7,9,5,i===4?cream:gold,-side*.25);
-    }
-    arms.forEach((arm,i)=>{
-      const s=i*2-1;
-      arm.rotation.z=s*(hanging?2.74:air?1.72+s*cycle*.56:.37+pull*.64+.08*Math.sin(T*4));
-      arm.rotation.x=hanging?-.53:air?-.42:pull*.58;
-      legs[i].rotation.x=air?s*cycle*.68-.12:pull*.2;
-      legs[i].rotation.z=-s*(air?.24:.08);
-    });
-    aura.position.set(pl.x-14,pl.y+53,72);aura.color.set(fever>0?0xffa014:0xffe6c6);
-    return true;
-  }
-  let facing=0,lastTime=0;
   function characters(){
-    api.hero=false;api.actors.clear();
-    body.visible=false;
+    api.actors.clear();
     if(!pl||state==='menu')return;
-    if(state==='play')api.hero=jumper();
+    aura.position.set(pl.x-14,pl.y+53,72);
+    aura.color.set(fever>0?0xffa014:0xffe6c6);
     for(const t of TH){
       const p=t.plat;if(p.y<cam-130||p.y>cam+LH+110||t.knock>0||t.pukeT>0)continue;
       load('m_'+ITEM[t.id]);
