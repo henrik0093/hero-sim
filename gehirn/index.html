@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Henriks Gehirn · Zugang freigeben</title>
+<style>
+  :root { --bg:#0f1115; --karte:#181b22; --linie:#2a2f3a; --text:#e8e6e1; --leise:#9aa0ab; --akzent:#d9a441; --rot:#d96a5b; --gruen:#7fb77e; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 30% 10%, #1b1f28, var(--bg) 60%); color:var(--text); font:16px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; padding:24px; }
+  main { width:100%; max-width:420px; background:var(--karte); border:1px solid var(--linie); border-radius:18px; padding:28px 26px; box-shadow:0 20px 60px #0008; }
+  .marke { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .marke svg { flex:none; }
+  .marke b { font-size:18px; letter-spacing:.2px; }
+  .marke small { display:block; color:var(--leise); font-size:13px; }
+  h1 { font-size:20px; margin:0 0 8px; font-weight:650; }
+  p { margin:0 0 14px; color:var(--leise); }
+  label { display:block; font-size:13px; color:var(--leise); margin:12px 0 6px; }
+  input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--linie); background:#11141a; color:var(--text); font-size:16px; }
+  input:focus { outline:2px solid var(--akzent); outline-offset:1px; border-color:transparent; }
+  .code { letter-spacing:6px; font-size:22px; text-align:center; font-variant-numeric:tabular-nums; }
+  button { width:100%; margin-top:18px; padding:12px 14px; border-radius:10px; border:0; font-size:16px; font-weight:600; cursor:pointer; background:var(--akzent); color:#1a1406; }
+  button.zweit { background:transparent; color:var(--text); border:1px solid var(--linie); margin-top:10px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .box { background:#11141a; border:1px solid var(--linie); border-radius:12px; padding:14px; margin:14px 0; font-size:14px; }
+  .box dt { color:var(--leise); font-size:12px; margin-top:8px; }
+  .box dt:first-child { margin-top:0; }
+  .box dd { margin:2px 0 0; word-break:break-all; }
+  .fehler { color:var(--rot); font-size:14px; margin-top:12px; min-height:1em; }
+  .ok { color:var(--gruen); }
+  .qr { background:#fff; border-radius:12px; padding:10px; width:200px; height:200px; margin:8px auto; display:block; }
+  .geheim { font-family:ui-monospace, Menlo, monospace; font-size:13px; text-align:center; color:var(--leise); word-break:break-all; }
+  .fuss { margin-top:18px; font-size:13px; color:var(--leise); display:flex; justify-content:space-between; }
+  .fuss a { color:var(--leise); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="marke">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="18" fill="none" stroke="#d9a441" stroke-width="1.5"/><path d="M12 22c0-5 3-9 7-9s7 4 7 9M15 25c1 2 2.5 3 4 3s3-1 4-3M19 13v15" fill="none" stroke="#d9a441" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <div><b>Henriks Gehirn</b><small>Zugang für KI-Assistenten</small></div>
+  </div>
+
+  <section id="laden"><p>Einen Moment …</p></section>
+
+  <section id="ohne" hidden>
+    <h1>Nichts zu tun</h1>
+    <p>Diese Seite öffnet sich automatisch, wenn du Claude, ChatGPT oder ein anderes Modell mit deinem Gehirn verbindest.</p>
+  </section>
+
+  <form id="anmelden" hidden>
+    <h1>Anmelden</h1>
+    <p>Melde dich an, um den Zugang freizugeben.</p>
+    <label for="mail">E-Mail</label>
+    <input id="mail" type="email" autocomplete="username" required>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit">Anmelden</button>
+    <div class="fehler" id="f-anmelden"></div>
+  </form>
+
+  <form id="einrichten" hidden>
+    <h1>2-Faktor einrichten</h1>
+    <p>Einmalig: Scanne den Code mit deiner Authenticator-App (z.&nbsp;B. Google Authenticator, 1Password, Microsoft Authenticator) und gib dann die 6 Ziffern ein.</p>
+    <img id="qr" class="qr" alt="QR-Code für die Authenticator-App">
+    <div class="geheim" id="geheim"></div>
+    <label for="code1">Code aus der App</label>
+    <input id="code1" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Bestätigen</button>
+    <div class="fehler" id="f-einrichten"></div>
+  </form>
+
+  <form id="zweifaktor" hidden>
+    <h1>Bestätigungscode</h1>
+    <p>Gib den 6-stelligen Code aus deiner Authenticator-App ein.</p>
+    <input id="code2" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Weiter</button>
+    <div class="fehler" id="f-zweifaktor"></div>
+  </form>
+
+  <section id="freigabe" hidden>
+    <h1>Zugang freigeben?</h1>
+    <p><b id="app" style="color:var(--text)"></b> möchte dein Gehirn lesen und darin speichern.</p>
+    <dl class="box">
+      <dt>Anwendung</dt><dd id="d-name"></dd>
+      <dt>Webseite</dt><dd id="d-uri"></dd>
+      <dt>Rückleitung an</dt><dd id="d-redirect"></dd>
+      <dt>Angemeldet als</dt><dd id="d-user"></dd>
+    </dl>
+    <p style="font-size:13px">Erlaube das nur, wenn du gerade selbst einen Connector hinzufügst. Du kannst den Zugang später wieder entziehen.</p>
+    <button id="ja">Erlauben</button>
+    <button id="nein" class="zweit">Ablehnen</button>
+    <div class="fehler" id="f-freigabe"></div>
+  </section>
+
+  <section id="fertig" hidden>
+    <h1 class="ok">Erledigt</h1>
+    <p id="fertig-text">Du wirst zurückgeleitet …</p>
+  </section>
+
+  <div class="fuss" id="fuss" hidden><span id="wer"></span><a href="#" id="abmelden">Abmelden</a></div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const sb = createClient('https://lkkocyxwtcgrztinruky.supabase.co', 'sb_publishable_ddojQqK5QK6I6bGmUXAXmg_HnfABsbx', {
+  auth: { persistSession: true, storageKey: 'henriks-gehirn-auth', detectSessionInUrl: false },
+});
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const authId = params.get('authorization_id');
+const ALLE = ['laden', 'ohne', 'anmelden', 'einrichten', 'zweifaktor', 'freigabe', 'fertig'];
+let neuerFaktor = null;
+
+function zeige(id) { ALLE.forEach((x) => ($(x).hidden = x !== id)); }
+function fehler(id, e) { $(id).textContent = e ? (e.message || String(e)) : ''; }
+function sperre(form, an) { form.querySelectorAll('button').forEach((b) => (b.disabled = an)); }
+function zurueck(url) { zeige('fertig'); location.replace(url); }
+
+async function weiter() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return zeige('anmelden');
+
+  $('fuss').hidden = false;
+  $('wer').textContent = session.user.email ?? '';
+
+  // Zwei-Faktor ist Pflicht
+  const { data: aal, error: aalFehler } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalFehler) throw aalFehler;
+  if (aal.currentLevel !== 'aal2') {
+    const { data: f } = await sb.auth.mfa.listFactors();
+    const totp = (f?.totp ?? []).filter((x) => x.status === 'verified');
+    if (totp.length) return zeige('zweifaktor');
+    return starteEinrichtung();
+  }
+
+  if (!authId) return zeige('ohne');
+
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(authId);
+  if (error) throw error;
+  if (data && !data.authorization_id && (data.redirect_url || data.redirect_to)) {
+    return zurueck(data.redirect_url || data.redirect_to); // schon früher erlaubt
+  }
+  const c = data.client ?? {};
+  const name = c.client_name || c.name || 'Unbekannte Anwendung';
+  $('app').textContent = name;
+  $('d-name').textContent = name;
+  $('d-uri').textContent = c.uri || c.client_uri || '–';
+  $('d-redirect').textContent = data.redirect_uri || '–';
+  $('d-user').textContent = data.user?.email || session.user.email || '';
+  zeige('freigabe');
+}
+
+async function starteEinrichtung() {
+  // Alte, nie bestätigte Versuche aufräumen
+  const { data: f } = await sb.auth.mfa.listFactors();
+  for (const x of (f?.all ?? []).filter((x) => x.status !== 'verified')) {
+    await sb.auth.mfa.unenroll({ factorId: x.id });
+  }
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Henriks Gehirn' });
+  if (error) throw error;
+  neuerFaktor = data.id;
+  $('qr').src = data.totp.qr_code;
+  $('geheim').textContent = data.totp.secret;
+  zeige('einrichten');
+}
+
+async function pruefeCode(factorId, code) {
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+  if (error) throw error;
+}
+
+$('anmelden').addEventListener('submit', async (e) => {
+  e.preventDefault(); fehler('f-anmelden'); sperre(e.target, true);
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email: $('mail').value.trim(), password: $('pw').value });
+    if (error) throw new Error('Anmeldung fehlgeschlagen. E-Mail oder Passwort stimmt nicht.');
+    $('pw').value = '';
+    await weiter();
+  } catch (err) { fehler('f-anmelden', err); } finally { sperre(e.target, false); }
+});
+
+$('einrichten').addEventListener('submit', async (e) => {
+  e.preventDefault(); fehler('f-einrichten'); sperre(e.target, true);
+  try { await pruefeCode(neuerFaktor, $('code1').value); await weiter(); }
+  catch (err) { fehler('f-einrichten', new Error('Code stimmt nicht. Bitte den aktuellen Code eingeben.')); }
+  finally { sperre(e.target, false); }
+});
+
+$('zweifaktor').addEventListener('submit', async (e) => {
+  e.preventDefault(); fehler('f-zweifaktor'); sperre(e.target, true);
+  try {
+    const { data: f } = await sb.auth.mfa.listFactors();
+    const totp = (f?.totp ?? []).find((x) => x.status === 'verified');
+    await pruefeCode(totp.id, $('code2').value);
+    await weiter();
+  } catch (err) { fehler('f-zweifaktor', new Error('Code stimmt nicht. Bitte den aktuellen Code eingeben.')); }
+  finally { sperre(e.target, false); }
+});
+
+$('ja').addEventListener('click', async () => {
+  fehler('f-freigabe'); $('ja').disabled = $('nein').disabled = true;
+  try {
+    const { data, error } = await sb.auth.oauth.approveAuthorization(authId, { skipBrowserRedirect: true });
+    if (error) throw error;
+    zurueck(data.redirect_url || data.redirect_to);
+  } catch (err) { fehler('f-freigabe', err); $('ja').disabled = $('nein').disabled = false; }
+});
+
+$('nein').addEventListener('click', async () => {
+  fehler('f-freigabe'); $('ja').disabled = $('nein').disabled = true;
+  try {
+    const { data, error } = await sb.auth.oauth.denyAuthorization(authId, { skipBrowserRedirect: true });
+    if (error) throw error;
+    $('fertig-text').textContent = 'Abgelehnt. Du wirst zurückgeleitet …';
+    zurueck(data.redirect_url || data.redirect_to);
+  } catch (err) { fehler('f-freigabe', err); $('ja').disabled = $('nein').disabled = false; }
+});
+
+$('abmelden').addEventListener('click', async (e) => {
+  e.preventDefault(); await sb.auth.signOut(); $('fuss').hidden = true; zeige('anmelden');
+});
+
+weiter().catch((err) => { zeige('anmelden'); fehler('f-anmelden', err); });
+</script>
+</body>
+</html>
