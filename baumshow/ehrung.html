@@ -67,7 +67,7 @@ body{background:radial-gradient(ellipse at 50% 120%,#2a4fa8 0%,#12285c 45%,#070f
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';
 const PEOPLE=[{id:'henrik',name:'Henrik',color:'#e5394f'},{id:'alica',name:'Alica',color:'#ff5fa2'},{id:'eric',name:'Eric',color:'#f2851c'},{id:'sophia',name:'Sophia',color:'#f2b705'},{id:'fred',name:'Fred',color:'#2f7ff0'},{id:'selina',name:'Selina',color:'#17b5c9'},{id:'jerome',name:'Jerome',color:'#7a52f0'},{id:'moni',name:'Moni',color:'#c25ef0'}];
 const P=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
-const WEEKS=[{t:'Wichtel-Sturm',ic:'🏃'},{t:'Schneeloch',ic:'🕳️'},{t:'Delbrück erobern',ic:'⚔️'},{t:'Lichterkette',ic:'💡'}];
+const WEEKS=[{t:'Wichtel-Sturm',ic:'🏃'},{t:'Schneeloch',ic:'🕳️'},{t:'Delbrück erobern',ic:'⚔️'},{t:'Baumkraxler',ic:'🌲'}];
 const DEMO=location.search.includes('demo');
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('de-DE');
@@ -146,7 +146,7 @@ async function load(){
 load();
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-19-1040',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-19-2335',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

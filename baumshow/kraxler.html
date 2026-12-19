@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-19-1040',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-19-2335',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -16,6 +16,7 @@ window.addEventListener('load',function(){check(true)});document.addEventListene
 window.addEventListener('pageshow',function(e){if(e.persisted)check()});setInterval(check,120000);
 window.bbHardReload=hard})();
 </script>
+<script>/* Wochenspiel 4 erst ab 20.12. (Testmodus ?test=4 darf vorher) */(function(){try{var q=new URLSearchParams(location.search);if(new Date()<new Date('2026-12-20T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search)}catch(e){}})();</script>
 <script src="snd/track.js"></script>
 <script src="snd/ico.js"></script>
 <meta charset="utf-8">
@@ -123,7 +124,9 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
     <div class="row"><img src="img/w_mug.png" alt=""><span><b>Glühwein:</b> 40 Punkte, aber du wirst beschwipst. Bei der dritten Tasse wird gekotzt.</span></div>
   </div>
   <div class="box" id="kInfo"></div>
-  <div class="box"><b class="h">Der Baum</b>Er ist für alle gleich, also lohnt sich Übung. Alle 100 bis 150 Meter wird es anders: Wackeläste, Kugelzone, Eisäste, Knackäste, Wipfelsturm. Bei 1000 m wartet der Stern, und darüber geht es weiter. <span id="cdTxt"></span></div>
+  <div class="box"><b class="h">Der Baum</b>Er ist für alle gleich, also lohnt sich Übung. Alle 100 bis 150 Meter wird es anders: Wackeläste, Kugelzone, Eisäste, Knackäste, Wipfelsturm. Bei 1000 m wartet der Stern, und darüber geht es weiter.</div>
+  <div class="box"><b class="h">Der Preis</b>Baumkraxler ist das Spiel der 4. Adventswoche. Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Wer nach allen vier Adventswochen vorn liegt, bekommt bei der Baumshow am 28.12. den Pokal und einen Preis. <span id="cdTxt"></span></div>
+  <div id="dayBox" style="width:100%;max-width:350px"></div>
   <div id="mBoard" style="width:100%;max-width:350px;display:flex;justify-content:center"></div>
   <button class="btn" id="go">LOS</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
@@ -137,12 +140,14 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
   <div id="oStats"></div>
   <div id="oHits"></div>
   <div id="oBest"></div>
+  <div id="oDay" style="width:300px;max-width:100%"></div>
   <button class="btn" id="again">NOCHMAL</button>
   <a class="back" href="index.html">← zurück zum Menü</a>
 </div>
 
 <script src="snd/xmas.js"></script>
 <script src="snd/board.js"></script>
+<script src="snd/day.js?v=5"></script>
 <script src="snd/quit.js"></script>
 <script>
 'use strict';
@@ -770,7 +775,7 @@ async function showOver(){
   const fl=FLAGM.filter(x=>{const f=(KINFO.flags||{})[x];return f&&f.local}).map(x=>x+' m');
   $('oHits').innerHTML+=(gl?'<br>'+gl:'')+(fl.length?'<br><b style="color:#ffd54a">Erstbesteigung: '+fl.join(', ')+'</b>'+(window.BB_TEST?' (im Testmodus nicht gespeichert)':''):'')+(kingGone?'<br><b style="color:#ffd54a">Du hast '+nm(kingId)+' vom Thron gestoßen!</b>':'');
   $('oBest').innerHTML='';$('over').classList.remove('hidden');SFX.over();
-  $('oBest').innerHTML=await sendScore(score,m,ms);await loadBoard();loadKrax();
+  $('oBest').innerHTML=await sendScore(score,m,ms);if(window.BBday)BBday(GAME,me,PEOPLE,['oDay']);await loadBoard();loadKrax();
 }
 async function sendScore(score,level,ms){try{if(ms<10000)return '<div style="opacity:.75;margin-top:10px;font-size:14px">Runden unter 10 Sekunden werden nicht gewertet.</div>';
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,score,level:Math.max(1,level),duration_ms:Math.round(ms),game:GAME})});const j=await r.json();
@@ -784,7 +789,7 @@ function setupWho(){$('heroMe').src='img/f_'+me+'.png';if(meKnown)return;$('whoB
 setupWho();
 (function(){const o=PEOPLE.filter(p=>p.id!==me),f=o[Math.floor(Math.random()*o.length)];$('heroTh').src='img/t_'+f.id+'.png';$('heroIt').src='img/w_'+ITEM[f.id]+'.png'})();
 (function(){const d=Math.ceil((new Date('2026-12-28T00:00:00')-new Date())/864e5);if(d>0)$('cdTxt').textContent='Noch '+d+' Tag'+(d===1?'':'e')+' bis zur Baumshow! (28.12.2026)'})();
-loadBoard().then(loadKrax);
+loadBoard().then(loadKrax);if(window.BBday)BBday(GAME,me,PEOPLE,['dayBox']);
 $('go').onclick=()=>{audioOn();if(!lsGet('bb_me',null)&&!meKnown){$('whoBox').scrollIntoView({behavior:'smooth'});$('whoBox').style.outline='3px solid #ffd54a';return}start()};
 $('again').onclick=start;
 genInit();cam=-LH*.3;
