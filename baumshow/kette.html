@@ -68,7 +68,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 #oSub{font-size:15px;line-height:1.45}
 .rules{text-align:left;font-size:15px;max-width:340px}
 .rules b{color:#ffd54a}
-.rules .it{display:flex;gap:8px;align-items:center;margin:5px 0}.rules .it img{width:34px;height:34px;flex:none}
+.rules .it{display:flex;gap:8px;align-items:center;margin:5px 0}.rules b.h{display:block;margin-top:10px}.pop{position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-weight:700;font-size:24px;color:#ffd54a;text-shadow:0 2px 0 rgba(6,14,36,.85),0 0 8px rgba(6,14,36,.6);white-space:nowrap;animation:popa 1.1s ease-out forwards}@keyframes popa{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-12px) scale(1.2);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}.rules .it img{width:34px;height:34px;flex:none}
 #flash{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,0) 40%,rgba(229,57,79,.55));opacity:0;transition:opacity .25s}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -86,27 +86,29 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <div id="menu" class="screen">
   <div class="logo"><img src="img/w_lichter.png" alt="">Baumshow<span>LICHTERKETTE</span></div>
   <div class="sub rules">
-    <b>Das Spiel:</b> Jeder von euch zieht eine Lichterkette hinter sich her. Friss die kleinen Lichter im Schnee, dann wird deine Kette länger und dicker. Fährst du mit deinem Kopf gegen eine fremde Kette oder gegen den Zaun, bist du raus, verlierst deine Kette und startest klein neu. Die Lichter deiner Kette bleiben liegen und gehören dem, der sie zuerst frisst.<br><br>
-    <b>Der Trick:</b> Leg dich den anderen vor die Nase. Wer in deine Kette kracht, ist raus, und das ist dein Rauswurf. Auch ein Kleiner kann so den Größten erledigen. Zwei Köpfe frontal gegeneinander: beide raus.<br><br>
-    <b>Turbo:</b> Knopf rechts unten gedrückt halten (oder mit einem zweiten Finger auf den Bildschirm tippen). Du bist doppelt so schnell, verlierst aber Lichter.<br><br>
-    <b>Punkte:</b> Deine längste Kette der Runde (in Lichtern) + 25 Punkte pro Rauswurf. Eine Runde dauert 3 Minuten. In der letzten Minute kommt die Bescherung: goldene Lichter regnen vom Himmel.<br><br>
-    <b>Kopfgeld:</b> Wer gerade Platz 1 der Woche ist, trägt die Krone. Wer ihn rauswirft, kassiert 150 Punkte Kopfgeld. Bist du selbst der Erste, haben es alle auf dich abgesehen.<br><br>
-    <b>Sachen aus der Clique:</b>
-    <span class="it"><img src="img/w_m5.png" alt="">Henriks M5: 3 Sekunden Vollgas, ohne Lichter zu verlieren.</span>
-    <span class="it"><img src="img/w_kartoffel.png" alt="">Henriks Kartoffeln: 3 Würfe nach vorn. Eine Kartoffel schneidet jede fremde Kette durch.</span>
-    <span class="it"><img src="img/w_katze.png" alt="">Monis Katze: zieht 6 Sekunden alle Lichter in deiner Nähe an.</span>
-    <span class="it"><img src="img/w_ferkel.png" alt="">Freds Ferkel-Herde: rennt los und wird zu dicken Lichtern.</span>
-    <span class="it"><img src="img/w_gyros.png" alt="">Pavlos’ Gyros Metaxa: alle anderen torkeln 3 Sekunden.</span>
+    <b>Das Spiel:</b> Jeder zieht eine Lichterkette durch den Schnee. Sammle die Christbaumkugeln ein, dann wird deine Kette länger und dicker. Fährst du mit dem Kopf gegen eine fremde Kette oder den Zaun, bist du raus und startest klein neu. Deine Kette zerfällt dann in Kugeln, die sich die anderen holen.<br><br>
+    <b>Der Trick:</b> Leg dich den anderen vor die Nase. Wer in deine Kette kracht, ist raus, und das ist dein Rauswurf. So erledigt auch ein Kleiner den Größten. Kopf gegen Kopf: beide raus.<br><br>
+    <b>Turbo:</b> Knopf rechts unten halten (oder mit einem zweiten Finger tippen). Doppelt so schnell, kostet aber Lichter.<br><br>
+    <b>Punkte:</b> Deine längste Kette der Runde (in Lichtern) plus 25 pro Rauswurf. Eine Runde dauert 3 Minuten, in der letzten Minute regnet es goldene Kugeln.<br><br>
+    <b>Kopfgeld:</b> Wer gerade Platz 1 der Woche ist, trägt die Krone. Wer ihn rauswirft, bekommt 150 Punkte extra.<br><br>
+    <b class="h">Extras zum Angreifen</b>
+    <span class="it"><img src="img/w_kartoffel.png" alt="">Henriks Kartoffeln: 3 Würfe nach vorn, jede schneidet eine Kette durch.</span>
     <span class="it"><img src="img/w_schrott.png" alt="">Erics Schrott: 3 Haufen hinter dir. Wer reinkracht, ist raus.</span>
-    <span class="it"><img src="img/w_kotz.png" alt="">Selinas Kotze: Pfützen hinter dir. Wer drüberfährt, rutscht weg.</span>
-    <span class="it"><img src="img/w_jogger.png" alt="">Selinas Laufrunde: ein Ring voller Lichter um dich herum.</span>
-    <span class="it"><img src="img/w_filet.png" alt="">Jeromes Filet: eine dicke Mahlzeit für deine Kette.</span>
-    <span class="it"><img src="img/w_baer.png" alt="">Alicas Bäri: 4 Sekunden unverwundbar. Beim zweiten Mal ist er ein falscher Fuffziger.</span>
-    <span class="it"><img src="img/w_giraffe.png" alt="">Sophia die Giraffe: du siehst mehr von der Karte.</span>
-    <span class="it"><img src="img/w_mug.png" alt="">Glühwein: macht dick und beschwipst. Der dritte kurz hintereinander geht nach hinten los.</span>
-    <span class="it"><img src="img/w_korn.png" alt="">Selinas Korn-Eistee: 3 Sekunden alles verkehrt herum.</span>
-    <span class="it"><img src="img/w_salat.png" alt="">Erics Kühlmann-Salat: 3 Sekunden langsam.</span>
+    <span class="it"><img src="img/w_kotz.png" alt="">Selinas Kotze: Pfützen hinter dir, wer drüberfährt, rutscht weg.</span>
+    <span class="it"><img src="img/w_gyros.png" alt="">Pavlos’ Metaxa: alle anderen torkeln 3 Sekunden.</span>
+    <span class="it"><img src="img/w_korn.png" alt="">Selinas Korn-Eistee: alle in deiner Nähe steuern 3 Sekunden verkehrt herum.</span>
+    <span class="it"><img src="img/w_salat.png" alt="">Erics Kühlmann-Salat: alle in deiner Nähe sind 3 Sekunden langsam.</span>
     <span class="it"><img src="img/w_lkw.png" alt="">Köckerling-Lkw (selten): fährt quer durchs Feld und zerschneidet alle anderen Ketten.</span>
+    <b class="h">Extras für dich</b>
+    <span class="it"><img src="img/w_m5.png" alt="">Henriks M5: 3 Sekunden Vollgas, ohne Lichter zu verlieren.</span>
+    <span class="it"><img src="img/w_baer.png" alt="">Alicas Bäri: 4 Sekunden unverwundbar. Beim zweiten Mal ist er ein falscher Fuffziger.</span>
+    <span class="it"><img src="img/w_giraffe.png" alt="">Sophia die Giraffe: 8 Sekunden Weitblick, Pfeile zeigen, wohin die anderen fahren.</span>
+    <span class="it"><img src="img/w_katze.png" alt="">Monis Katze: zieht 6 Sekunden alle Kugeln in deiner Nähe an.</span>
+    <b class="h">Extras zum Wachsen</b>
+    <span class="it"><img src="img/w_filet.png" alt="">Jeromes Filet: +40 Lichter (bei Jerome +70 und Grill-Turbo).</span>
+    <span class="it"><img src="img/w_ferkel.png" alt="">Freds Ferkel-Herde: rennt los, fang die Ferkel ein, jedes wird eine dicke Kugel.</span>
+    <span class="it"><img src="img/w_jogger.png" alt="">Selinas Laufrunde: ein Ring Kugeln um dich herum.</span>
+    <span class="it"><img src="img/w_mug.png" alt="">Glühwein: +22 Lichter und beschwipst. Der dritte kurz hintereinander geht nach hinten los.</span>
     <span class="it" id="twistLine"><img src="img/w_krampus.png" alt="">Ab Mittwoch, 23.12.: Die Krampus-Kette schleicht durchs Feld. Wer sie zum Crashen bringt, bekommt 200 Punkte.</span>
     <br><b>Der Preis:</b> Die besten drei der Woche bekommen 3, 2 und 1 Pokal-Punkt. Die Woche läuft bis Sonntag, 27.12. Wer danach vorn liegt, bekommt bei der Baumshow den Pokal.
   </div>
@@ -161,7 +163,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>{while(a>Math.PI)a-=6.283185;while(a<-Math.PI)a+=6.283185;return a};
 const bodyLen=m=>Math.min(330,5+m*.11),widthOf=m=>.66+Math.min(1.95,Math.sqrt(m)*.046);
 const massForLen=L=>Math.max(10,(L-5)/.11);
-const FCOL=['#ff3b3b','#ffd23f','#3bd16f','#3b8bff','#ff7ad9','#fff4d6','#ff9f1c','#7df9ff'];
+const FCOL=['#e8283c','#f5b800','#1fae55','#2f6fe8','#ff5cc8','#b9c4d4','#ff8a12','#16b9d4'];
 let S=[],pl=null,FOOD=[],fid=0,ITM=[],iid=0,FX=[],itT=2,lkwN=0,time=DUR,state='menu',cd=0,lastTick=99,shake=0,zoomT=0,jx=0,jy=0,down=false,ox0=0,oy0=0,turboBtn=false,touches=0,keyB=false,hudT=0,bountyTaken=false,bonus=0,bescherung=false,krampusT=0,feedN=0;
 let omgT=0,tT=0;
 function toast(t,c){const el=$('toast');el.textContent=t;el.style.color=c||'#fff';el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),1200)}
@@ -221,13 +223,14 @@ function kill(v,by,cause,both){if(!v.alive||state!=='play')return;if(cause==='ko
   onKillFx(v,by,cause,both);
   if(by&&by!==v&&cause!=='kopf'){by.kills++;if(by===pl){bonus+=SCORE_KILL;let ex='';if(v.kind==='p'&&v.id===BOUNTY&&!bountyTaken&&BOUNTY!==me){bountyTaken=true;bonus+=BOUNTY_P;ex=' + Kopfgeld '+BOUNTY_P+' P.!';EV('kopfgeld_'+v.id);omgMsg('Kopfgeld kassiert! '+v.name+' ist raus.<br><small>+'+BOUNTY_P+' Punkte</small>','kopfgeld')}
       if(v.kind==='k'){bonus+=KRAMPUS_P;EV('krampus_besiegt');omgMsg('Du hast die Krampus-Kette erledigt!<br><small>+'+KRAMPUS_P+' Punkte</small>','krampus')}
-      toast('💥 '+v.name+' ist raus!'+ex,'#ffd54a');tone(300,.35,'square',.09,1000);shake=1;if(navigator.vibrate)navigator.vibrate(40)}}}
+      popAt(v.x,v.y,'+'+(SCORE_KILL+(ex?BOUNTY_P:0)+(v.kind==='k'?KRAMPUS_P:0)));toast('💥 '+v.name+' ist raus!'+ex,'#ffd54a');tone(300,.35,'square',.09,1000);shake=1;if(navigator.vibrate)navigator.vibrate(40)}}}
+function popAt(x,z,t,c){try{const p=new THREE.Vector3(x,2.5,z).project(camera);if(p.z>1)return;const d=document.createElement('div');d.className='pop';d.textContent=t;if(c)d.style.color=c;d.style.left=((p.x*.5+.5)*innerWidth)+'px';d.style.top=((-p.y*.5+.5)*innerHeight)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}catch(e){}}
 function onKillFx(v,by,cause,both){const nm=s=>s===pl?'<b>Du</b>':s.name;
   if(both===-1){}else if(cause==='rand')feed(face(v)+nm(v)+(v===pl?' bist':' ist')+' gegen den Zaun geknallt');else if(cause==='kopf')feed(face(v)+(by?face(by):'')+(both?nm(v)+' und '+(by===pl?'du':by.name)+' frontal zusammengekracht':nm(v)+' frontal gegen '+(by?nm(by):'?')));else if(by)feed(face(by)+nm(by)+' hat '+(v===pl?'dich':v.name)+' erwischt'+(cause==='schrott'?' (Schrott)':cause==='lkw'?' (Lkw)':''));
   if(v===pl){$('flash').style.opacity=1;setTimeout(()=>$('flash').style.opacity=0,350);shake=1.6;tone(260,.5,'sawtooth',.1,50);if(navigator.vibrate)navigator.vibrate([80,40,140]);
     if(cause==='rand')toast('😵 Gegen den Zaun! Neue Kette …','#ff8a9a');else if(cause==='kopf')toast('😵 Frontal mit '+(by?by.name:'jemandem')+' zusammengekracht!','#ff8a9a');else if(by&&by.kind==='p'){toast('😵 '+by.name+' hat dich erwischt!','#ff8a9a');if(Math.random()<.75)popFace(FIG(by.id),TAUNT[by.id][Math.floor(Math.random()*2)])}else if(by&&by.kind==='k')toast('😱 Der Krampus hat dich geholt!','#ff8a9a');else toast('😵 Raus! Neue Kette …','#ff8a9a')}}
 // ---------- Gegenstände ----------
-const IT=[{k:'m5',w:1.2},{k:'kartoffel',w:2},{k:'katze',w:2},{k:'ferkel',w:2},{k:'gyros',w:1.6},{k:'schrott',w:1.8},{k:'kotz',w:1.6},{k:'jogger',w:1.6},{k:'filet',w:1.5},{k:'baer',w:1.3},{k:'giraffe',w:1.1},{k:'mug',w:1.6},{k:'korn',w:1},{k:'salat',w:1},{k:'lkw',w:.45}];
+const IT=[{k:'m5',w:1.2},{k:'kartoffel',w:2},{k:'katze',w:2},{k:'ferkel',w:2},{k:'gyros',w:1.6},{k:'schrott',w:1.8},{k:'kotz',w:1.6},{k:'jogger',w:1.3},{k:'filet',w:1.3},{k:'baer',w:1.3},{k:'giraffe',w:1.2},{k:'mug',w:1.6},{k:'korn',w:1.3},{k:'salat',w:1.2},{k:'lkw',w:.45}];
 function itemSpawn(){let x,y,k=0,ok;do{const r=Math.sqrt(Math.random())*(R-8),t=Math.random()*6.283;x=Math.cos(t)*r;y=Math.sin(t)*r;ok=!S.some(e=>e.alive&&Math.hypot(e.x-x,e.y-y)<9)&&!ITM.some(q=>Math.hypot(q.x-x,q.y-y)<14)}while(!ok&&k++<40);
   const w=IT.map(t=>t.k==='lkw'&&lkwN?0:t.w),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=0;for(;t<w.length-1;t++){r-=w[t];if(r<0)break}if(IT[t].k==='lkw')lkwN++;ITM.push({id:++iid,x,y,t})}
 function cutAt(v,j,by,why){if(!v.alive||v.fx.shield>0)return;j=Math.max(2,j);if(j>=v.nb-1)return;const L=j*.78*v.w,nm=massForLen(L);if(nm>=v.m-1)return;
@@ -249,12 +252,15 @@ function applyItem(e,t){const k=IT[t].k,mine=e===pl,H=!net||net.host,F=e.fx;
     else if(k==='baer'){e.baerN++;if(e.baerN<2)F.shield=4;else{const lost=e.m*.25;e.m-=lost;for(let q=0;q<10;q++){const j=Math.floor(e.nb*(.4+q*.06));if(j<e.nb)addFood(e.bx[j],e.by[j],lost*.8/10)}}}
     else if(k==='giraffe'){}
     else if(k==='mug'){e.m+=22;F.drunk=Math.max(F.drunk||0,2);const n=performance.now();e.gw=e.gw.filter(x=>n-x<25000);e.gw.push(n);if(e.gw.length>=3){e.gw=[];const lost=e.m*.5;e.m-=lost;for(let q=0;q<14;q++){const j=Math.floor(e.nb*(.2+q*.055));if(j<e.nb)addFood(e.bx[j]+rnd(-1,1),e.by[j]+rnd(-1,1),lost*.7/14,2)}F.kotzt=1}}
-    else if(k==='korn')F.rev=3;
-    else if(k==='salat')F.slow=3;
+    else if(k==='korn'){for(const o of S)if(o!==e&&o.alive&&o.kind!=='k'&&Math.hypot(o.x-e.x,o.y-e.y)<32)o.fx.rev=3}
+    else if(k==='salat'){for(const o of S)if(o!==e&&o.alive&&Math.hypot(o.x-e.x,o.y-e.y)<32)o.fx.slow=3.5}
     else if(k==='lkw'){const a=e.a,cx=e.x,cy=e.y;FX.push({k:'lkw',x:cx-Math.cos(a)*(R*2),y:cy-Math.sin(a)*(R*2),dx:Math.cos(a),dy:Math.sin(a),t:6.5,o:e.i,hit:{}})}
   }
-  if(k==='giraffe')F.zoom=6;
-  if(!mine)return;EV('item_'+k);let txt='';
+  if(k==='giraffe')F.zoom=8;
+  if(!mine){if(pl&&pl.alive&&e.kind==='p'){const d=Math.hypot(pl.x-e.x,pl.y-e.y);
+      if(k==='korn'&&d<32){toast(e.name+' hat dir Korn-Eistee eingeflößt! 3 Sekunden alles verkehrt!','#ff8a9a');EV('opfer_korn_von_'+e.id)}
+      else if(k==='salat'&&d<32){toast(e.name+' hat dir Kühlmann-Salat angedreht! Du bist langsam.','#ff8a9a');EV('opfer_salat_von_'+e.id)}
+      else if(k==='gyros')toast(e.name+' hat eine Runde Metaxa ausgegeben! Du torkelst.','#ff8a9a')}return}EV('item_'+k);let txt='';
   if(k==='m5'){txt=me==='henrik'?'Dein M5! 3 Sekunden Vollgas, ganz ohne Lichter zu verlieren!':'Du hast dir Henriks M5 geschnappt! 3 Sekunden Vollgas!';shake=1.2;tone(70,1.2,'sawtooth',.14,260);setTimeout(()=>tone(140,.9,'sawtooth',.1,420),250);if(navigator.vibrate)navigator.vibrate([60,40,120])}
   else if(k==='kartoffel')txt=me==='henrik'?'Deine Kartoffeln! Drei Würfe nach vorn. Jede Kartoffel schneidet eine fremde Kette durch!':'Henriks Kartoffeln! Drei Würfe nach vorn. Jede Kartoffel schneidet eine fremde Kette durch!';
   else if(k==='katze'){const cn=Math.random()<.5?'Nugget':'Pimps';txt=me==='moni'?cn+' sammelt 6 Sekunden alle Lichter für dich ein!':'Du hast '+cn+' geklaut! Die Katze zieht 6 Sekunden alle Lichter zu dir!';if(me!=='moni')popFace('img/m_sauer.png','Gib mir '+cn+' zurück, sofort!')}
@@ -266,10 +272,10 @@ function applyItem(e,t){const k=IT[t].k,mine=e===pl,H=!net||net.host,F=e.fx;
   else if(k==='filet'){txt=me==='jerome'?'Dein Filet! +70 Lichter und 2 Sekunden Grill-Turbo!':'Jeromes Filet geklaut! +40 Lichter!';if(me!=='jerome')popFace('img/j_sauer.png','Mein Filet?! Spinnst du?!')}
   else if(k==='baer'&&e.baerN>=2){txt='Scheiße! Bäri ist ein falscher Fuffziger! Ein Viertel deiner Kette ist weg!';popFace('img/w_rache.png','Haha! Dachtest du echt, ich beschütze dich nochmal?');shake=1.4;tone(160,.6,'sawtooth',.1,70);if(navigator.vibrate)navigator.vibrate([120,60,200]);EV('baeri_fuffziger');omgMsg(txt,'rache');return}
   else if(k==='baer')txt=me==='alica'?'Bäri beschützt dich 4 Sekunden!':'Alicas Bäri beschützt dich 4 Sekunden. Nichts kann dir passieren!';
-  else if(k==='giraffe')txt='Sophia die Giraffe lässt dich über alles drüberschauen!';
+  else if(k==='giraffe')txt='Sophia die Giraffe lässt dich 8 Sekunden über alles drüberschauen. Die Pfeile zeigen, wohin die anderen gleich fahren!';
   else if(k==='mug'){if(F.kotzt){F.kotzt=0;txt='Der dritte Glühwein war zu viel! Du kotzt die Hälfte deiner Kette wieder aus!';EV('kotzen');shake=1.2;omgMsg(txt,'kotz');return}txt='Glühwein! +22 Lichter, aber du bist kurz beschwipst.';EV('gluehwein')}
-  else if(k==='korn')txt='Selina will Korn-Eistee mit dir trinken! 3 Sekunden alles verkehrt herum!';
-  else if(k==='salat')txt=me==='eric'?'Du hast deinen eigenen Kühlmann-Salat gegessen. 3 Sekunden langsam!':'Eric hat dir einen Kühlmann-Kartoffelsalat angedreht! 3 Sekunden langsam!';
+  else if(k==='korn'){txt=me==='selina'?'Runde Korn-Eistee! Alle in deiner Nähe steuern 3 Sekunden verkehrt herum!':'Selinas Korn-Eistee! Du gibst ihn den anderen aus: alle in deiner Nähe steuern 3 Sekunden verkehrt herum!';EV('korn_runde')}
+  else if(k==='salat'){txt=me==='eric'?'Dein Kühlmann-Salat! Du drehst ihn allen in deiner Nähe an. Die sind jetzt 3 Sekunden langsam!':'Erics Kühlmann-Salat! Du drehst ihn allen in deiner Nähe an. Die sind jetzt 3 Sekunden langsam!';EV('salat_verteilt')}
   else if(k==='lkw'){txt='Der Köckerling-Lkw donnert quer durchs Feld und zerschneidet alle anderen Ketten!';shake=.9;tone(110,.8,'sawtooth',.12,220)}
   omgMsg(txt,k)}
 function fxTick(dt){if(net&&!net.host)return;
@@ -286,7 +292,7 @@ function itemTick(dt){fxTick(dt);itT-=dt;if(itT<=0&&ITM.length<7){itT=rnd(2.2,4)
     for(let q=ITM.length-1;q>=0;q--){const it=ITM[q];if(Math.hypot(it.x-e.x,it.y-e.y)<1.6+e.w*.6){ITM.splice(q,1);applyItem(e,it.t);if(net&&net.host)net.ch.send('pk',[it.id,e.i,it.t])}}}}
 // ---------- Bewegung ----------
 function speedOf(e){const F=e.fx;let v=SPD*(e.spd||1);if(F.m5>0)v*=2.3;else if(e.boost)v*=1.95;if(F.slow>0&&!(F.m5>0))v*=.6;if(e.kind==='k')v*=.92;return v}
-function steer(e,dt){const F=e.fx;let da=wrap(e.ta-e.a);const tr=(e.kind==='k'?2.6:5.4)/(1+(e.w-.7)*.85);if(F.slide>0){}else e.a+=clamp(da,-tr*dt,tr*dt);if(F.drunk>0)e.a+=Math.sin(performance.now()/150+e.i*2)*dt*3.4}
+function steer(e,dt){const F=e.fx;let da=wrap(e.ta-e.a);if(F.rev>0&&e.bot)da=-da*.9;const tr=(e.kind==='k'?2.6:5.4)/(1+(e.w-.7)*.85);if(F.slide>0){}else e.a+=clamp(da,-tr*dt,tr*dt);if(F.drunk>0)e.a+=Math.sin(performance.now()/150+e.i*2)*dt*3.4}
 function moveSnake(e,dt){steer(e,dt);
   // Turbo kostet Lichter
   const canB=e.m>16;if(e.boost&&!canB)e.boost=false;if(e.boost&&!(e.fx.m5>0)){const c=5.2*dt;e.m-=c;e.dropT-=dt;if(e.dropT<=0){e.dropT=.12;const j=Math.min(e.nb-1,Math.max(1,e.nb-1));addFood(e.bx[j]+rnd(-.3,.3),e.by[j]+rnd(-.3,.3),.55,null)}}
@@ -319,24 +325,27 @@ function botAI(e,dt){const A=e.ai;A.t-=dt;const P=e.per||[.3,.3,.6,1],aggr=P[0],
   else{if(Math.random()<.15)A.wa=rnd(-1,1);e.ta=e.a+(A.wa||0)*.6;if(Math.hypot(e.x,e.y)>R*.7)e.ta=Math.atan2(-e.y,-e.x)+rnd(-.6,.6)}}
 // ---------- Three ----------
 const canvas=$('gl'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
-const scene=new THREE.Scene();scene.background=new THREE.Color('#081227');scene.fog=new THREE.Fog('#081227',90,200);
+const SKYC=new THREE.Color('#bcd8f4');const scene=new THREE.Scene();scene.background=SKYC;scene.fog=new THREE.Fog('#d9e7f6',110,240);
 const camera=new THREE.PerspectiveCamera(50,1,.5,500);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-scene.add(new THREE.HemisphereLight('#bcd4ff','#1a2440',1.15));const sun=new THREE.DirectionalLight('#fff1d8',1.1);sun.position.set(.4,1,.6);scene.add(sun);
+scene.add(new THREE.HemisphereLight('#ffffff','#9fb4d6',1.25));const sun=new THREE.DirectionalLight('#fff0d6',1.35);sun.position.set(-.45,1,.5);scene.add(sun);
 function cTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-// Boden: verschneite Nacht
-const snowT=cTex(512,512,(g,w,h)=>{g.fillStyle='#16284f';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const a=Math.random();g.fillStyle='rgba(200,220,255,'+(a*.10)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*2.2,0,7);g.fill()}
-  g.strokeStyle='rgba(190,215,255,.09)';g.lineWidth=2;for(let i=0;i<9;i++){const x=Math.random()*w,y=Math.random()*h,r=8+Math.random()*12;for(let k=0;k<6;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke()}}
-  for(let i=0;i<60;i++){g.fillStyle='rgba(255,255,255,'+(.25+Math.random()*.35)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*1.4,0,7);g.fill()}});
+// Boden: Schnee im Sonnenlicht mit Verwehungen, Spuren und Glitzer
+const snowT=cTex(512,512,(g,w,h)=>{g.fillStyle='#f3f7fd';g.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,rx=30+Math.random()*90,ry=10+Math.random()*30,gr=g.createRadialGradient(x,y,1,x,y,rx);gr.addColorStop(0,'rgba(170,192,226,.20)');gr.addColorStop(1,'rgba(170,192,226,0)');g.save();g.translate(x,y);g.scale(1,ry/rx);g.translate(-x,-y);g.fillStyle=gr;g.beginPath();g.arc(x,y,rx,0,7);g.fill();g.restore()}
+  for(let i=0;i<2200;i++){g.fillStyle='rgba(150,175,215,'+(Math.random()*.10)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*2.4,0,7);g.fill()}
+  g.strokeStyle='rgba(140,165,205,.08)';g.lineWidth=4;for(let k=0;k<2;k++){const y0=Math.random()*h;for(const o of [-9,9]){g.beginPath();for(let x=-10;x<=w+10;x+=8){const y=y0+o+Math.sin(x/70+k)*22;x<0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}}
+  g.fillStyle='rgba(140,165,205,.16)';for(let k=0;k<3;k++){let x=Math.random()*w,y=Math.random()*h;const a=Math.random()*6.283;for(let q=0;q<14;q++){x+=Math.cos(a)*18;y+=Math.sin(a)*18;const sx=Math.cos(a+1.57)*(q%2?5:-5);g.beginPath();g.ellipse(((x+sx)%w+w)%w,((y+Math.sin(a+1.57)*(q%2?5:-5))%h+h)%h,5,3,a,0,7);g.fill()}}
+  for(let i=0;i<220;i++){g.fillStyle='rgba(255,255,255,'+(.6+Math.random()*.4)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,.6+Math.random()*1.2,0,7);g.fill()}});
 snowT.wrapS=snowT.wrapT=THREE.RepeatWrapping;snowT.repeat.set(R/9,R/9);snowT.anisotropy=4;
-{const g=new THREE.Mesh(new THREE.CircleGeometry(R,128),new THREE.MeshLambertMaterial({map:snowT,color:'#9fb8e8'}));g.rotation.x=-Math.PI/2;scene.add(g);
+{const g=new THREE.Mesh(new THREE.CircleGeometry(R,128),new THREE.MeshLambertMaterial({map:snowT,color:'#ffffff'}));g.rotation.x=-Math.PI/2;scene.add(g);
  const vig=cTex(512,512,(c,w,h)=>{const gr=c.createRadialGradient(w/2,h/2,w*.05,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,214,140,.16)');gr.addColorStop(.6,'rgba(255,214,140,.03)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
- const gl2=new THREE.Mesh(new THREE.CircleGeometry(R,96),new THREE.MeshBasicMaterial({map:vig,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl2.rotation.x=-Math.PI/2;gl2.position.y=.02;scene.add(gl2);
- const out=new THREE.Mesh(new THREE.RingGeometry(R,R*3.2,96),new THREE.MeshLambertMaterial({color:'#a9bddf'}));out.rotation.x=-Math.PI/2;out.position.y=-.03;scene.add(out);
+ const gl2=new THREE.Mesh(new THREE.CircleGeometry(R,96),new THREE.MeshBasicMaterial({map:vig,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl2.rotation.x=-Math.PI/2;gl2.position.y=.02;gl2.visible=false;scene.add(gl2);
+ const out=new THREE.Mesh(new THREE.RingGeometry(R,R*3.2,96),new THREE.MeshLambertMaterial({color:'#e6eef9'}));out.rotation.x=-Math.PI/2;out.position.y=-.03;scene.add(out);
  const fence=new THREE.Mesh(new THREE.TorusGeometry(R+.35,.42,8,160),new THREE.MeshLambertMaterial({color:'#8a1f2c'}));fence.rotation.x=Math.PI/2;fence.position.y=.5;scene.add(fence);
  const tr=new THREE.ConeGeometry(2.2,6,7);tr.translate(0,3.6,0);const trunk=new THREE.CylinderGeometry(.35,.45,1.2,6);trunk.translate(0,.6,0);
  const tm=new THREE.InstancedMesh(tr,new THREE.MeshLambertMaterial({color:'#1f7a4c'}),150),tt=new THREE.InstancedMesh(trunk,new THREE.MeshLambertMaterial({color:'#5a3a22'}),150),M=new THREE.Matrix4();
- for(let i=0;i<150;i++){const a=Math.random()*6.283,r=R+rnd(6,60),sc=rnd(.7,1.6);M.makeScale(sc,sc,sc);M.setPosition(Math.cos(a)*r,0,Math.sin(a)*r);tm.setMatrixAt(i,M);tt.setMatrixAt(i,M)}scene.add(tm,tt)}
+ for(let i=0;i<150;i++){const a=Math.random()*6.283,r=R+rnd(6,60),sc=rnd(.7,1.6);M.makeScale(sc,sc,sc);M.setPosition(Math.cos(a)*r,0,Math.sin(a)*r);tm.setMatrixAt(i,M);tt.setMatrixAt(i,M)}const cap=new THREE.ConeGeometry(1.15,2.2,7);cap.translate(0,6.5,0);const tc=new THREE.InstancedMesh(cap,new THREE.MeshLambertMaterial({color:'#ffffff'}),150);for(let i=0;i<150;i++){tm.getMatrixAt(i,M);tc.setMatrixAt(i,M)}scene.add(tm,tt,tc)}
 // Glühbirnen-Textur (weiß, wird eingefärbt)
 const bulbT=cTex(96,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.save();g.translate(w/2,0);
   g.fillStyle='#3a4a3c';g.beginPath();g.roundRect(-15,h-34,30,32,6);g.fill();g.fillStyle='#55665a';for(let i=0;i<3;i++){g.fillRect(-15,h-30+i*9,30,3)}
@@ -349,13 +358,15 @@ const MAXB=3600,MAXF=2700;
 const flatPlane=(ox,oz)=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);g.translate(ox||0,0,oz||0);return g};
 const bulbGeo=flatPlane(0,-.5),glowGeo=flatPlane(0,0);
 const bulbM=new THREE.InstancedMesh(bulbGeo,new THREE.MeshBasicMaterial({map:bulbT,transparent:true,alphaTest:.3,depthWrite:false}),MAXB);
-const glowM=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}),MAXB);
-const foodM=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:dotT,transparent:true,depthWrite:false}),MAXF);
-const fglowM=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}),MAXF);
-for(const m of [bulbM,glowM,foodM,fglowM]){m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color());m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
-glowM.renderOrder=2;bulbM.renderOrder=3;fglowM.renderOrder=1;foodM.renderOrder=1;glowM.position.y=.12;bulbM.position.y=.22;foodM.position.y=.16;fglowM.position.y=.1;scene.add(fglowM,foodM,glowM,bulbM);
+const glowM=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.22}),MAXB);
+const kugGeo=new THREE.SphereGeometry(.5,12,9);kugGeo.translate(0,.5,0);const foodM=new THREE.InstancedMesh(kugGeo,new THREE.MeshPhongMaterial({shininess:110,specular:new THREE.Color('#ffffff'),emissive:new THREE.Color('#202020')}),MAXF);
+const capGeo=new THREE.CylinderGeometry(.14,.16,.2,8);capGeo.translate(0,1.05,0);const capM=new THREE.InstancedMesh(capGeo,new THREE.MeshLambertMaterial({color:'#d9b24a'}),MAXF);
+const shadT=cTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'rgba(40,60,110,.42)');gr.addColorStop(.55,'rgba(40,60,110,.2)');gr.addColorStop(1,'rgba(40,60,110,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const fglowM=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:shadT,transparent:true,depthWrite:false,opacity:1}),MAXF);
+for(const m of [bulbM,glowM,foodM,fglowM,capM]){m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color());m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
+glowM.renderOrder=2;bulbM.renderOrder=3;fglowM.renderOrder=1;foodM.renderOrder=1;glowM.position.y=.12;bulbM.position.y=.22;foodM.position.y=0;capM.position.y=0;fglowM.position.y=.04;scene.add(fglowM,foodM,capM,glowM,bulbM);
 // Leuchtende Zaunlichter am Rand
-const fenceN=220,fenceM=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,8,6),new THREE.MeshBasicMaterial(),fenceN),fenceG=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6}),fenceN);
+const fenceN=220,fenceM=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,8,6),new THREE.MeshBasicMaterial(),fenceN),fenceG=new THREE.InstancedMesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.25}),fenceN);
 {const M=new THREE.Matrix4();for(let i=0;i<fenceN;i++){const a=i/fenceN*6.283;M.makeTranslation(Math.cos(a)*(R+.35),.95,Math.sin(a)*(R+.35));fenceM.setMatrixAt(i,M);const G=new THREE.Matrix4().makeScale(3.4,1,3.4);G.setPosition(Math.cos(a)*(R+.35),.3,Math.sin(a)*(R+.35));fenceG.setMatrixAt(i,G);fenceM.setColorAt(i,new THREE.Color(i%2?'#ff4050':'#fff0c8'));fenceG.setColorAt(i,new THREE.Color(i%2?'#ff4050':'#ffe9a8'))}scene.add(fenceM,fenceG)}
 // Kabel der Lichterketten
 const RIB=[],RMAX=700;function ribbon(i){if(RIB[i])return RIB[i];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(RMAX*2*3),3));const idx=[];for(let k=0;k<RMAX-1;k++){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);g.setDrawRange(0,0);
@@ -377,27 +388,30 @@ function imgTex(src){const t=TL.load(src);t.colorSpace=THREE.SRGBColorSpace;retu
 const crownT=imgTex('img/w_krone.png'),shieldT=imgTex('img/w_baer.png');
 const ACT=[];
 function buildActors(){for(const a of ACT){scene.remove(a.g);a.tag.remove()}ACT.length=0;$('tags').innerHTML='';
-  for(const s of S){const g=new THREE.Group();const ring=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,color:s.color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9}));ring.position.y=.1;g.add(ring);
+  for(const s of S){const g=new THREE.Group();const ring=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({map:shadT,transparent:true,depthWrite:false,opacity:.9}));ring.position.y=.1;g.add(ring);
     const hg=new THREE.Group();g.add(hg);let sp=null;
     if(s.kind==='p'){sp=new THREE.Sprite(new THREE.SpriteMaterial({map:faceTex(s.id,s.color),depthWrite:false,transparent:true}));sp.center.set(.5,.12);sp.renderOrder=5;hg.add(sp);}
     else{sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imgTex(s.kind==='k'?'img/w_krampus.png':'img/w_gnome.png'),depthWrite:false,transparent:true}));sp.center.set(.5,.05);hg.add(sp)}
     const cr=new THREE.Sprite(new THREE.SpriteMaterial({map:crownT,depthWrite:false,transparent:true}));cr.visible=false;g.add(cr);
     const sh=new THREE.Sprite(new THREE.SpriteMaterial({map:shieldT,depthWrite:false,transparent:true,opacity:.85}));sh.visible=false;g.add(sh);
     scene.add(g);const d=document.createElement('div');d.className='tag'+(s===pl?' me':'');$('tags').appendChild(d);ACT.push({g,hg,sp,ring,cr,sh,tag:d})}}
+// Giraffe: Richtungspfeile vor den anderen Köpfen
+const arrSh=new THREE.Shape();[[1.6,0],[0,.95],[0,.38],[-1.3,.38],[-1.3,-.38],[0,-.38],[0,-.95]].forEach((q,i)=>i?arrSh.lineTo(q[0],q[1]):arrSh.moveTo(q[0],q[1]));arrSh.closePath();const arrGeo=new THREE.ShapeGeometry(arrSh);arrGeo.rotateX(-Math.PI/2);
+const arrM=new THREE.InstancedMesh(arrGeo,new THREE.MeshBasicMaterial({transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}),40);arrM.count=0;arrM.frustumCulled=false;arrM.setColorAt(0,new THREE.Color());arrM.renderOrder=4;scene.add(arrM);
 // Gegenstände und Effekte als Sprites
 const ITX={},ISP=[],FSP=[];function itTex(k){if(!ITX[k])ITX[k]=imgTex('img/w_'+k+'.png');return ITX[k]}
 function sprite(arr,q){if(!arr[q]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true}));sp.center.set(.5,.1);scene.add(sp);arr[q]=sp}return arr[q]}
-const itGlow=[];function itemGlow(q){if(!itGlow[q]){const m=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,color:'#ffd54a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.75}));m.position.y=.12;scene.add(m);itGlow[q]=m}return itGlow[q]}
+const itGlow=[];function itemGlow(q){if(!itGlow[q]){const m=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({map:glowT,color:'#ffb300',transparent:true,depthWrite:false,opacity:.55}));m.position.y=.12;scene.add(m);itGlow[q]=m}return itGlow[q]}
 // Partikel
 const PN=900,PT={x:new Float32Array(PN),y:new Float32Array(PN),z:new Float32Array(PN),vx:new Float32Array(PN),vy:new Float32Array(PN),vz:new Float32Array(PN),l:new Float32Array(PN),n:0};
 const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PN*3),3));pGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PN*3),3));
-const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.75,vertexColors:true,transparent:true,depthWrite:false,map:glowT,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;scene.add(pts);
+const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.6,vertexColors:true,transparent:true,depthWrite:false,map:dotT,alphaTest:.2}));pts.frustumCulled=false;scene.add(pts);
 function spark(x,z,col,n,up){const c=new THREE.Color(col);for(let i=0;i<n&&PT.n<PN;i++){const k=PT.n++,a=Math.random()*6.283,s=rnd(2,10);PT.x[k]=x;PT.y[k]=.6;PT.z[k]=z;PT.vx[k]=Math.cos(a)*s;PT.vz[k]=Math.sin(a)*s;PT.vy[k]=rnd(3,up||11);PT.l[k]=1;pGeo.attributes.color.setXYZ(k,c.r,c.g,c.b)}pGeo.attributes.color.needsUpdate=true}
 const boom=(x,z,col,n)=>{spark(x,z,col,Math.ceil(n*.6));spark(x,z,'#ffe9a8',Math.ceil(n*.4))};
 function partTick(dt){for(let k=0;k<PT.n;k++){PT.vy[k]-=24*dt;PT.x[k]+=PT.vx[k]*dt;PT.y[k]+=PT.vy[k]*dt;PT.z[k]+=PT.vz[k]*dt;PT.l[k]-=dt*1.1;if(PT.l[k]<=0||PT.y[k]<0){const l=--PT.n;for(const a of ['x','y','z','vx','vy','vz','l'])PT[a][k]=PT[a][l];pGeo.attributes.color.setXYZ(k,pGeo.attributes.color.getX(l),pGeo.attributes.color.getY(l),pGeo.attributes.color.getZ(l));k--}}}
 // Schneefall
 const SN=700,snGeo=new THREE.BufferGeometry(),snP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snP[i*3]=rnd(-40,40);snP[i*3+1]=rnd(0,45);snP[i*3+2]=rnd(-40,40)}snGeo.setAttribute('position',new THREE.BufferAttribute(snP,3));
-const snow=new THREE.Points(snGeo,new THREE.PointsMaterial({size:.32,color:'#ffffff',transparent:true,opacity:.75,depthWrite:false,map:dotT}));snow.frustumCulled=false;scene.add(snow);
+const snow=new THREE.Points(snGeo,new THREE.PointsMaterial({size:.32,color:'#ffffff',transparent:true,opacity:.95,depthWrite:false,map:dotT}));snow.frustumCulled=false;scene.add(snow);
 // ---------- Mehrspieler ----------
 let net=null,joinRoom=Q.get('room'),netT=0,lastSt=0,pendInv=[],gTick=0,NADD=[],NREM=[];
 const R1=v=>Math.round(v*10)/10;
@@ -481,8 +495,8 @@ function update(dt){
   if(state==='count'){cd-=dt;const c=Math.ceil(cd-.2);if(c!==lastTick){lastTick=c;if(c>0){toast(String(c));tone(440,.15,'square',.06)}else{toast('LOS!','#ffd54a');tone(880,.3,'square',.08)}}if(cd<=.2){state='play';lastTick=99}for(const s of S)if(s.alive)bulbs(s);buildGrid();netTick(dt);return}
   if(state!=='play')return;
   time-=dt;if(time<=10){const c=Math.ceil(time);if(c!==lastTick&&c>0){lastTick=c;tone(900,.08,'square',.05);Xmas.rate(1.22)}}if(time<=0){time=0;end();return}
-  if(!bescherung&&time<=60){bescherung=true;omgMsg('Bescherung! Goldene Lichter regnen vom Himmel!','geschenk');EV('bescherung');Xmas.rate(1.1)}
-  if(bescherung&&Math.random()<dt*7){const r=Math.sqrt(Math.random())*(R-6),t=Math.random()*6.283,f=addFood(Math.cos(t)*r,Math.sin(t)*r,5,1);if(f)spark(f.x,f.y,'#ffd54a',6,16)}
+  if(!bescherung&&time<=60){bescherung=true;omgMsg('Bescherung! Goldene Kugeln regnen vom Himmel!','geschenk');EV('bescherung');Xmas.rate(1.1)}
+  if(bescherung&&Math.random()<dt*7){const r=Math.sqrt(Math.random())*(R-6),t=Math.random()*6.283,f=addFood(Math.cos(t)*r,Math.sin(t)*r,5,1);if(f){f.fall=1;setTimeout(()=>spark(f.x,f.y,'#ffd54a',6,8),650)}}
   readInput();
   for(const s of S){
     if(!s.alive){s.resp-=dt;if(s.resp<=0){if(s.kind==='k'&&!TWIST)continue;spawn(s,s.kind==='g'?undefined:s.kind==='k'?900:s===pl||s.human?12:rnd(12,30));if(s===pl){toast('Neue Kette! Los geht’s!','#7dffb0');jx=jy=0}if(s.kind==='k'&&pl){toast('😱 Die Krampus-Kette ist da!','#ff8a9a');EV('krampus_gesehen')}}continue}
@@ -524,10 +538,11 @@ function render(now){const t=now/1000;
         PS.set(s.bx[j]+dx*bl*.5,0,s.by[j]+dy*bl*.5);QY.identity();const gs=s.w*2.5*(.75+lum*.45);SC.set(gs,1,gs);M4.compose(PS,QY,SC);glowM.setMatrixAt(nB,M4);C1.copy(col).multiplyScalar(lum);glowM.setColorAt(nB,C1);nB++}}
     bulbM.count=glowM.count=nB;bulbM.instanceMatrix.needsUpdate=glowM.instanceMatrix.needsUpdate=true;bulbM.instanceColor.needsUpdate=glowM.instanceColor.needsUpdate=true;
     // Lichter am Boden
-    let nF=0;for(const f of FOOD){if(nF>=MAXF)break;if(Math.abs(f.x-camX)>camH*1.4||Math.abs(f.y-camZ+camH*.3)>camH*1.4)continue;const tw=.7+.3*Math.sin(t*3+f.ph),sz=(.42+Math.min(1.6,Math.sqrt(f.v)*.32))*(f.born&&now-f.born<300?(now-f.born)/300:1);
-      PS.set(f.x,0,f.y);QY.identity();SC.set(sz,1,sz);M4.compose(PS,QY,SC);foodM.setMatrixAt(nF,M4);C1.copy(FC[f.c]||FC[0]).lerp(FC[5],.35);foodM.setColorAt(nF,C1);
-      const g=sz*3.6*tw;SC.set(g,1,g);M4.compose(PS,QY,SC);fglowM.setMatrixAt(nF,M4);C1.copy(FC[f.c]||FC[0]).multiplyScalar(tw);fglowM.setColorAt(nF,C1);nF++}
-    foodM.count=fglowM.count=nF;foodM.instanceMatrix.needsUpdate=fglowM.instanceMatrix.needsUpdate=true;foodM.instanceColor.needsUpdate=fglowM.instanceColor.needsUpdate=true;
+    let nF=0;for(const f of FOOD){if(nF>=MAXF)break;if(Math.abs(f.x-camX)>camH*1.4||Math.abs(f.y-camZ+camH*.3)>camH*1.4)continue;const sz=(.42+Math.min(1.6,Math.sqrt(f.v)*.32))*(f.born&&!f.fall&&now-f.born<200?.4+.6*(now-f.born)/200:1);
+      const age=f.born?now-f.born:9999,fall=f.fall&&age<700?(1-age/700):0,hop=!f.fall&&age<420?Math.sin(age/420*Math.PI)*1.2:0,ks=sz*1.25;
+      PS.set(f.x,fall*fall*16+hop,f.y);QY.identity();SC.set(ks,ks,ks);M4.compose(PS,QY,SC);foodM.setMatrixAt(nF,M4);capM.setMatrixAt(nF,M4);C1.copy(FC[f.c]||FC[0]);foodM.setColorAt(nF,C1);
+      PS.y=0;const g=ks*1.9;SC.set(g,1,g);M4.compose(PS,QY,SC);fglowM.setMatrixAt(nF,M4);C1.setRGB(1,1,1);fglowM.setColorAt(nF,C1);nF++}
+    foodM.count=fglowM.count=capM.count=nF;foodM.instanceMatrix.needsUpdate=fglowM.instanceMatrix.needsUpdate=capM.instanceMatrix.needsUpdate=true;foodM.instanceColor.needsUpdate=fglowM.instanceColor.needsUpdate=true;
     // Köpfe
     S.forEach((s,i)=>{drawRibbon(s);const a=ACT[i];if(!a)return;a.g.visible=s.alive&&state!=='menu';if(!s.alive){a.tag.style.display='none';return}
       const hs=s.kind==='k'?3.6+s.w*1.3:s.kind==='g'?1.7+s.w*1.1:2.1+s.w*1.3;a.g.position.set(s.x,0,s.y);a.ring.scale.set(s.w*3.6,1,s.w*3.6);
@@ -536,6 +551,7 @@ function render(now){const t=now/1000;
       a.sh.visible=s.fx.shield>0;if(a.sh.visible){a.sh.scale.set(hs*.9,hs*.9,1);a.sh.position.set(.9*hs,hs*.6,0)}
       v3.set(s.x,hs*1.3+.7,s.y).project(camera);const sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;
       if(v3.z>1||state==='over'||sx<-40||sx>innerWidth+40||sy<0||sy>innerHeight)a.tag.style.display='none';else{const nm=s===pl?'Du':s.name;if(a.nm!==nm){a.nm=nm;a.tag.textContent=nm}a.tag.style.display='';a.tag.style.transform='translate3d('+(Math.round(sx*2)/2)+'px,'+(Math.round(sy*2)/2)+'px,0) translate(-50%,-100%)'}});
+    let nA=0;if(pl.fx.zoom>0&&state==='play'){const pu=.5+.5*Math.sin(t*8);for(const s of S){if(s===pl||!s.alive||nA>=40)continue;const d=2.5+s.w*2.2+speedOf(s)*.4;PS.set(s.x+Math.cos(s.a)*d,.35,s.y+Math.sin(s.a)*d);QY.setFromAxisAngle(YA,-s.a);const k=(1.3+s.w*.7)*(.9+pu*.15);SC.set(k,1,k);M4.compose(PS,QY,SC);arrM.setMatrixAt(nA,M4);arrM.setColorAt(nA,s.col);nA++}}arrM.count=nA;if(nA){arrM.instanceMatrix.needsUpdate=true;arrM.instanceColor.needsUpdate=true}
     // Gegenstände
     for(let q=0;q<Math.max(ITM.length,ISP.length);q++){const it=ITM[q],sp=sprite(ISP,q),gl=itemGlow(q);if(!it||!(state==='play'||state==='count')){sp.visible=gl.visible=false;continue}sp.visible=gl.visible=true;const k=IT[it.t].k;if(sp.userData.k!==k){sp.material.map=itTex(k);sp.material.needsUpdate=true;sp.userData.k=k}const sc=k==='lkw'||k==='m5'?4.2:3.1;sp.scale.set(sc,sc,1);sp.position.set(it.x,.3+.35*Math.sin(t*3+it.id),it.y);const gs=5+Math.sin(t*4+it.id);gl.scale.set(gs,1,gs);gl.position.set(it.x,.12,it.y)}
     for(let q=0;q<Math.max(FX.length,FSP.length);q++){const f=FX[q],sp=sprite(FSP,q);if(!f||!(state==='play'||state==='count')){sp.visible=false;continue}sp.visible=true;if(sp.userData.k!==f.k){sp.material.map=itTex(f.k);sp.material.needsUpdate=true;sp.userData.k=f.k}const sc={ferkel:2.4,kartoffel:1.6,schrott:3,kotzpf:3,lkw:8}[f.k]||2;sp.scale.set(sc,sc,1);sp.position.set(f.x,f.k==='kartoffel'?.9:.05,f.y)}
@@ -543,7 +559,7 @@ function render(now){const t=now/1000;
   }else{const a=t*.05;camera.position.set(Math.cos(a)*60,55,Math.sin(a)*60+30);camera.lookAt(0,0,0)}
   // Schnee um die Kamera
   const sp=snGeo.attributes.position;for(let i=0;i<SN;i++){let y=sp.getY(i)-rdt*(2.2+(i%5)*.4);let x=sp.getX(i)+Math.sin(t*.7+i)*rdt*.6;if(y<0){y=45;x=rnd(-40,40)}sp.setX(i,x);sp.setY(i,y)}sp.needsUpdate=true;snow.position.set(camera.position.x,0,camera.position.z-camH*.5);
-  fenceM.material.color.setScalar(.85+.15*Math.sin(t*5));
+  
   renderer.render(scene,camera)}
 // ---------- Steuerung ----------
 canvas.addEventListener('pointerdown',e=>{audioOn();touches++;if(touches>1)return;down=true;ox0=e.clientX;oy0=e.clientY;if(state==='play'||state==='count'){const s=$('stick');s.classList.remove('hidden');s.style.left=ox0+'px';s.style.top=oy0+'px';$('knob').style.transform='none'}});
@@ -560,7 +576,7 @@ window.__kette={joy(x,y){jx=x;jy=y},boost(b){keyB=b},get s(){return {fps:Math.ro
 if(/dbg=1/.test(location.search)){window.__kette.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__kette.end=()=>{time=.01};window.__kette.grow=m=>{pl.m+=m}}
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-19-0951',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-19-1000',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
