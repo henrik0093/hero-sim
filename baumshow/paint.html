@@ -5,6 +5,9 @@
 (function(){try{var L=localStorage,q=new URLSearchParams(location.search),now=new Date();
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
+var VD=new Date('2026-12-19T11:00:00+01:00'),SS=sessionStorage;
+if(q.get('k')==='vorab1100'&&now<VD){SS.setItem('bb_test','4');SS.setItem('bb_vorab','1')}
+if(SS.getItem('bb_vorab')&&now>=VD){SS.removeItem('bb_test');SS.removeItem('bb_vorab');location.replace('index.html');return}
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20'}[location.pathname.split('/').pop()];
 if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
@@ -410,7 +413,7 @@ requestAnimationFrame(loop);
 window.__paint={get pl(){return pl},get net(){return net?{host:net.host,code:net.code,hum:E.filter(e=>!e.bot).map(e=>e.id),rem:E.filter(e=>e.remote).length}:null},get s(){return {state,time,pct:cnt&&pl?cnt[pl.i]*100/FREE:0,all:Array.from(cnt)}},joy(x,y){jx=x;jy=y},set time(v){time=v},pick(t){if(pl)pick(pl,{x:pl.x,y:pl.y,t})},crash(){if(pl)crashFx(pl,E.find(e=>e!==pl))}};
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-19-1005',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-19-1040',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}

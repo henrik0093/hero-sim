@@ -5,6 +5,9 @@
 (function(){try{var L=localStorage,q=new URLSearchParams(location.search),now=new Date();
 if(now>=new Date('2026-11-29T00:00:00')&&!L.getItem('bb_season1')){var keep={bb_me:1,bb_mute:1,bb_fixed:1};Object.keys(L).forEach(function(k){if(k.indexOf('bb_')===0&&!keep[k])L.removeItem(k)});L.setItem('bb_season1','1')}
 L.removeItem('bb_fixed');
+var VD=new Date('2026-12-19T11:00:00+01:00'),SS=sessionStorage;
+if(q.get('k')==='vorab1100'&&now<VD){SS.setItem('bb_test','4');SS.setItem('bb_vorab','1')}
+if(SS.getItem('bb_vorab')&&now>=VD){SS.removeItem('bb_test');SS.removeItem('bb_vorab');location.replace('index.html');return}
 var pg={'loch.html':'2026-12-06','arena.html':'2026-12-13','paint.html':'2026-12-20','kette.html':'2026-12-20'}[location.pathname.split('/').pop()];
 if(pg&&now<new Date(pg+'T00:00:00')&&!q.has('alles')&&!(parseInt(q.get('test')||sessionStorage.getItem('bb_test')||'0',10)>0))location.replace('index.html'+location.search);
 }catch(e){}})();</script>
@@ -76,7 +79,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
 <body>
 <canvas id="gl"></canvas>
 <div id="flash"></div>
-<div id="hud" class="hidden"><div><div id="pct">0 P.</div><div id="bounty" class="hidden"></div></div><div id="time">180</div><div id="top3"></div></div>
+<div id="hud" class="hidden"><div><div id="pct">0 P.</div><div id="bounty" class="hidden"></div></div><div id="time">90</div><div id="top3"></div></div>
 <div id="feed"></div>
 <canvas id="mini" class="hidden" width="120" height="120"></canvas>
 <div id="tags"></div>
@@ -89,7 +92,7 @@ a.back{color:#a9cbff;margin-top:16px;font-size:15px}
     <b>Das Spiel:</b> Jeder zieht eine Lichterkette durch den Schnee. Sammle die Christbaumkugeln ein, dann wird deine Kette länger und dicker. Fährst du mit dem Kopf gegen eine fremde Kette oder den Zaun, bist du raus und startest klein neu. Deine Kette zerfällt dann in Kugeln, die sich die anderen holen.<br><br>
     <b>Der Trick:</b> Leg dich den anderen vor die Nase. Wer in deine Kette kracht, ist raus, und das ist dein Rauswurf. So erledigt auch ein Kleiner den Größten. Kopf gegen Kopf: beide raus.<br><br>
     <b>Turbo:</b> Knopf rechts unten halten (oder mit einem zweiten Finger tippen). Doppelt so schnell, kostet aber Lichter.<br><br>
-    <b>Punkte:</b> Deine längste Kette der Runde (in Lichtern) plus 25 pro Rauswurf. Eine Runde dauert 3 Minuten, in der letzten Minute regnet es goldene Kugeln.<br><br>
+    <b>Punkte:</b> Deine längste Kette der Runde (in Lichtern) plus 25 pro Rauswurf. Eine Runde dauert 90 Sekunden, in den letzten 30 Sekunden regnet es goldene Kugeln.<br><br>
     <b>Kopfgeld:</b> Wer gerade Platz 1 der Woche ist, trägt die Krone. Wer ihn rauswirft, bekommt 150 Punkte extra.<br><br>
     <b class="h">Extras zum Angreifen</b>
     <span class="it"><img src="img/w_kartoffel.png" alt="">Henriks Kartoffeln: 3 Würfe nach vorn, jede schneidet eine Kette durch.</span>
@@ -158,7 +161,7 @@ function tone(f,d,type,v,slide){if(!AC||MUTE)return;try{const o=AC.createOscilla
 let eatT=0;function eatSnd(){if(!AC||MUTE)return;const n=performance.now();if(n-eatT<55)return;eatT=n;tone(900+Math.random()*700,.07,'triangle',.035)}
 const EV=k=>{if(window.BBev)try{BBev(GAME,k)}catch(e){}};
 // ---------- Welt ----------
-const R=100,DUR=180,SPD=8.4,SP=.3,CAP=4096,FOODN=800,SCORE_KILL=25,BOUNTY_P=150,KRAMPUS_P=200;
+const R=100,DUR=90,SPD=8.4,SP=.3,CAP=4096,FOODN=800,SCORE_KILL=25,BOUNTY_P=150,KRAMPUS_P=200;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>{while(a>Math.PI)a-=6.283185;while(a<-Math.PI)a+=6.283185;return a};
 const bodyLen=m=>Math.min(330,5+m*.11),widthOf=m=>.66+Math.min(1.95,Math.sqrt(m)*.046);
@@ -495,8 +498,8 @@ function update(dt){
   if(state==='count'){cd-=dt;const c=Math.ceil(cd-.2);if(c!==lastTick){lastTick=c;if(c>0){toast(String(c));tone(440,.15,'square',.06)}else{toast('LOS!','#ffd54a');tone(880,.3,'square',.08)}}if(cd<=.2){state='play';lastTick=99}for(const s of S)if(s.alive)bulbs(s);buildGrid();netTick(dt);return}
   if(state!=='play')return;
   time-=dt;if(time<=10){const c=Math.ceil(time);if(c!==lastTick&&c>0){lastTick=c;tone(900,.08,'square',.05);Xmas.rate(1.22)}}if(time<=0){time=0;end();return}
-  if(!bescherung&&time<=60){bescherung=true;omgMsg('Bescherung! Goldene Kugeln regnen vom Himmel!','geschenk');EV('bescherung');Xmas.rate(1.1)}
-  if(bescherung&&Math.random()<dt*7){const r=Math.sqrt(Math.random())*(R-6),t=Math.random()*6.283,f=addFood(Math.cos(t)*r,Math.sin(t)*r,5,1);if(f){f.fall=1;setTimeout(()=>spark(f.x,f.y,'#ffd54a',6,8),650)}}
+  if(!bescherung&&time<=30){bescherung=true;omgMsg('Bescherung! Goldene Kugeln regnen vom Himmel!','geschenk');EV('bescherung');Xmas.rate(1.1)}
+  if(bescherung&&Math.random()<dt*9){const r=Math.sqrt(Math.random())*(R-6),t=Math.random()*6.283,f=addFood(Math.cos(t)*r,Math.sin(t)*r,5,1);if(f){f.fall=1;setTimeout(()=>spark(f.x,f.y,'#ffd54a',6,8),650)}}
   readInput();
   for(const s of S){
     if(!s.alive){s.resp-=dt;if(s.resp<=0){if(s.kind==='k'&&!TWIST)continue;spawn(s,s.kind==='g'?undefined:s.kind==='k'?900:s===pl||s.human?12:rnd(12,30));if(s===pl){toast('Neue Kette! Los geht’s!','#7dffb0');jx=jy=0}if(s.kind==='k'&&pl){toast('😱 Die Krampus-Kette ist da!','#ff8a9a');EV('krampus_gesehen')}}continue}
@@ -576,7 +579,7 @@ window.__kette={joy(x,y){jx=x;jy=y},boost(b){keyB=b},get s(){return {fps:Math.ro
 if(/dbg=1/.test(location.search)){window.__kette.item=k=>applyItem(pl,IT.findIndex(x=>x.k===k));window.__kette.end=()=>{time=.01};window.__kette.grow=m=>{pl.m+=m}}
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-19-1005',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-19-1040',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
