@@ -4,7 +4,7 @@ window.BBday=async function(game,me,P,ids){try{
   const b=await (await fetch(API+'?game='+game+'&t='+Date.now(),{cache:'no-store'})).json();const d=b&&b.day;
   const set=h=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h});
   if(!d||['run','loch','arena','kette'][(b.week||0)-1]!==game){set('');return}
-  const nm=id=>(P.find(p=>p.id===id)||{}).name||id,f=v=>Number(v).toLocaleString('de-DE')+' P.',col=id=>(P.find(p=>p.id===id)||{}).color||'#fff';
+  const nm=id=>(P.find(p=>p.id===id)||{}).name||id,f=v=>window.BB&&BB.fmt?BB.fmt(game,v):Number(v).toLocaleString('de-DE')+' P.',col=id=>(P.find(p=>p.id===id)||{}).color||'#fff';
   const av=id=>'<img src="img/h_'+id+'.png" style="width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid '+col(id)+';background:'+col(id)+'">';
   const y=d.yday||[],t=d.today||[],dt=String(d.date||'').split('-');
   let h='<div style="margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:rgba(255,213,74,.16);border:1px solid rgba(255,213,74,.5);text-align:left;font-size:15px;color:#fff">';
