@@ -47,7 +47,8 @@ function setupNight(){
   for(const b of document.querySelectorAll('[data-setting]')){
     b.dataset.label=b.textContent;
     b.onclick=()=>{
-      const k=b.dataset.setting;prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
+      const k=b.dataset.setting;
+      if(k==='motion'){$('heroPose').hidden=true;$('heroMe').hidden=false}prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
       syncPrefs();if(prefs.effects){audioOn();chord(784)}
     };
   }
@@ -142,7 +143,7 @@ function nightStart(){
   clearRecap();
   Object.assign(night,{bonuses:new Map(),doubled:0,samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,sampleT:0,lag:0,fast:0,queued:null,nextParcel:20,magnet:0,parcel:null,delivered:-1,
     style:glowStyles[lsGet('thread_'+me,0)]||glowStyles[0]});
-  lastCam=cam;
+  night.snowDrift=0;
   $('lamps').hidden=mode!=='train';$('lamps').innerHTML=lampString(0);
   $('hud').classList.toggle('journey',mode==='train');
   if(window.KRAX_PREVIEW){
@@ -175,6 +176,7 @@ function lightLanding(p){
   if(night.count===3){firework(3,120);banner('Alle Lichter an!','Jetzt noch ins Ziel.')}
 }
 function nightStep(dt){
+  if(windPh===2)night.snowDrift+=windDir*dt*90;
   parcelStep(dt);
   night.sampleT-=dt;
   if(night.sampleT<=0){
@@ -183,7 +185,7 @@ function nightStep(dt){
   }
   if(T-night.stamp>.015){
     night.stamp=T;
-    if(!pl.on&&!pl.grab)night.ribbon.push({x:pl.x,y:pl.y+9,t:T});
+    if(!pl.on&&!pl.grab)night.ribbon.push({x:pl.x,y:pl.y+7,t:T,vx:pl.vx,vy:pl.vy,jump:pl.takeoff});
     while(night.ribbon.length&&(T-night.ribbon[0].t>.34||night.ribbon.length>23))night.ribbon.shift();
     while(night.shines.length&&T-night.shines[0].t>1)night.shines.shift();
   }
@@ -265,16 +267,110 @@ function drawLanterns(){
     ctx.restore();
   }
 }
+// A landing travels up the trunk and reaches nearby ornaments a moment
+// later. The same world-space event also drives the powder on the boots.
+function ornamentSway(x,y){
+  if(!prefs.motion||!pl?.contactFX)return 0;
+  const c=pl.contactFX,range=Math.hypot(x-c.x,y-c.y),t=T-c.t-range/1280;
+  if(t<0||t>1.3||range>360)return 0;
+  return (x<c.x?-1:1)*c.power*Math.sin(13*t)*Math.exp(-3.2*t)*(1-range/360);
+}
+// The same spring moves the mesh, its painted fallback and the boots. All
+// three use the visual surface, never the collision plane of the platform.
+function branchDip(p){
+  if(!prefs.motion||!p||!p.bob||p.type==='ground')return 0;
+  return Math.sin((1-p.bob)*17)*p.bob*p.bob*(p.type==='ice'?2:5.2);
+}
+function drawContact(x,y){
+  ctx.save();
+  let floor=pl.on;
+  if(!floor&&!pl.grab&&pl.vy<=0){
+    for(let i=lb(pl.y-106);i<P.length&&P[i].y<=pl.y;i++){
+      const p=P[i];
+      if(!p.fall&&p!==pl.dropFrom&&Math.abs(x-p.x)<p.w/2+4)floor=p;
+    }
+  }
+  if(floor){
+    const gap=Math.max(0,pl.y-floor.y),a=clamp(1-gap/106,0,1);
+    const cy=y+gap+1+branchDip(floor);
+    ctx.save();ctx.translate(x,cy);ctx.scale(1,.21);
+    ctx.globalAlpha*=a*(floor.type==='ice'?.6:1);
+    const shadow=ctx.createRadialGradient(0,0,1,0,0,17+11*a);
+    shadow.addColorStop(0,'rgba(9,24,57,.67)');shadow.addColorStop(.59,'rgba(16,33,66,.31)');
+    shadow.addColorStop(1,'rgba(21,40,78,0)');ctx.fillStyle=shadow;ctx.fillRect(-28,-28,56,56);
+    ctx.restore();
+  }
+  if(prefs.motion){
+    snowSpray(pl.contactFX);
+    snowSpray(pl.pushFX);
+    if(pl.on&&T-pl.touch<.57&&pl.on.type!=='ground'){
+      const u=(T-pl.touch)/.57,w=pl.on.w;
+      for(const dir of [-1,1]){
+        const dist=dir*(pl.on.x-x)+w*.5;
+        if(dist<8)continue;
+        const xx=x+dir*dist*(1-(1-u)*(1-u)),yy=y+branchDip(pl.on);
+        glow(xx,yy,17,'#ffe281',.34*(1-u));
+        sparkle(xx,yy,Math.sin(u*Math.PI)*4,T*3,'#fff2cd');
+      }
+    }
+  }
+  ctx.restore();
+}
+function snowSpray(fx){
+  if(!fx)return;
+  const dt=T-fx.t,star=fx.kind==='star',lift=fx.kind==='lift',ice=fx.kind==='ice';
+  if(dt<0||dt>.49)return;
+  const x=fx.x,y=sy(fx.y),u=dt/.49,power=.52+fx.power*.48;
+  ctx.save();ctx.lineCap='round';
+  if(star){
+    const radius=13+48*(1-(1-u)**3);
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI*.25+u*1.1;
+      ctx.globalAlpha=(1-u)**2;ctx.strokeStyle='#ffae37';ctx.lineWidth=2.7;
+      ctx.beginPath();ctx.ellipse(x,y-13,radius,radius*.81,0,a,a+.41);ctx.stroke();
+      sparkle(x+radius*Math.cos(a),y-13+radius*.81*Math.sin(a),6*(1-u),a,'#ffe789');
+    }
+    ctx.restore();return;
+  }
+  const drift=clamp(fx.speed,-500,500)*(lift?-.26:.12);
+  for(let i=0;i<14;i++){
+    const side=i%2?1:-1,r=.5+.5*Math.sin(i*31.23+fx.x*.33);
+    const dx=side*(8+dt*(55+99*r)*power)+drift*dt;
+    const dy=(lift?92:136)*power*(1.15-r*.71)*dt-302*dt*dt;
+    const k=clamp(1-u*(1.2+r*.6),0,1);
+    if(!k)continue;
+    ctx.globalAlpha=k*.88;
+    if(ice||i%4===0){
+      sparkle(x+dx,y-dy,2.8*k+1,dt*11+i,ice?'#a7faff':'#fff5ce');
+    }else{
+      ctx.fillStyle=i%3?'#fbfeff':'#bde6ff';
+      ctx.beginPath();ctx.ellipse(x+dx,y-dy,1.4+1.6*k,1.8*k+.26,-side*.44,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 function drawSilk(){
-  const arr=night.ribbon,col=fever>0?'#ff8b1e':night.style[2],edge=fever>0?'#fff08c':night.style[3];
+  if(!prefs.motion)return;
+  const arr=night.ribbon,gold=fever>0||pl.boost,col=gold?'#ff8b1e':night.style[2],edge=gold?'#fff08c':night.style[3];
   ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
-  for(let i=1;i<arr.length;i++){
-    const p=arr[i],q=arr[i-1],a=clamp(1-(T-p.t)/.34,0,1);
-    if(p.t-q.t>.036)continue;
-    ctx.beginPath();ctx.moveTo(q.x,sy(q.y));ctx.lineTo(p.x,sy(p.y));
-    ctx.strokeStyle=col;ctx.lineWidth=(fever>0?15:9)*a+.1;ctx.globalAlpha=.28*a;ctx.stroke();
-    ctx.strokeStyle=edge;ctx.lineWidth=3*a+.1;ctx.globalAlpha=.8*a;ctx.stroke();
-    if(i%3===0)sparkle(p.x+12*Math.sin(p.t*56),sy(p.y)+8,a*6,p.t*8,edge);
+  // Twin filaments follow the normal of the sampled trajectory. Their offset
+  // is attached to sample time, so individual sparks stay in the same place.
+  let prev;
+  for(const p of arr){
+    const a=clamp(1-(T-p.t)/.34,0,1),len=Math.max(118,Math.hypot(p.vx,p.vy));
+    const offset=Math.sin(p.t*27)*(4+5*(1-a)),ox=p.vy/len*offset,oy=p.vx/len*offset;
+    const x=p.x,y=sy(p.y);
+    if(prev&&p.t-prev.t<.036&&prev.jump===p.jump){
+      ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(x,y);
+      ctx.strokeStyle=col;ctx.lineWidth=(gold?13:8)*a+.1;ctx.globalAlpha=.16*a;ctx.stroke();
+      for(const s of [-1,1]){
+        ctx.beginPath();ctx.moveTo(prev.x+s*prev.ox,prev.y+s*prev.oy);ctx.lineTo(x+s*ox,y+s*oy);
+        ctx.strokeStyle=s===1?edge:col;ctx.lineWidth=(s===1?2.3:1.55)*a+.1;ctx.globalAlpha=.72*a;ctx.stroke();
+      }
+      if(Math.floor(p.t*16)!==Math.floor(prev.t*16))sparkle(x+1.5*ox,y+1.5*oy,4*a+1,p.t*8,edge);
+    }
+    prev={t:p.t,x,y,ox,oy,jump:p.jump};
   }
   ctx.restore();
   if(pl.on&&state==='play'&&!started){
@@ -294,14 +390,15 @@ function traceShot(f,c,blind){
   ctx.restore();
 }
 function nightOverlay(){
-  if(state!=='play')return;
-  for(const s of night.shines){
+  if(state!=='play'&&state!=='replay')return;
+  if(prefs.motion)for(const s of night.shines){
     const t=T-s.t;
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6,x=s.x+Math.cos(a)*76*t,y=sy(s.y)-25+Math.sin(a)*58*t-35*t;
       sparkle(x,y,7*(1-t),a+t*3,s.col);
     }
   }
+  if(state==='replay')return;
   if(!started&&!aim&&pl.on&&autoGo===0&&prefs.motion){
     const t=(T*.8)%1,y=sy(pl.y)+28+39*t;
     ctx.save();ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle='#062149';ctx.lineWidth=5;ctx.lineCap='round';
@@ -441,7 +538,26 @@ function animateMenu(now){
   night.menuFrame=now;
   const g=c.getContext('2d');if(!g)return;
   g.clearRect(0,0,c.width,c.height);
-  if(KraxFigur.paint(g,me,IM['f_'+me],272,542,500,(now-night.hello)/1000,{on:true,menu:true},!prefs.motion)){
+  const t=(now-night.hello)/1000,phase=prefs.motion?t%9-3.85:-1,flight=.68;
+  const dir=Math.floor(t/9)%2?1:-1;
+  let p={on:true,menu:true},height=0;
+  if(phase>-.38&&phase<flight+.47){
+    const kick=t-phase;
+    const ready={on:true,pull:.86,aimX:dir*.51};
+    const jump={takeoff:kick,launchVy:flight*G/2,vx:dir*99,dir,lead:-dir,spring:.86,
+      blendAt:kick,blendTime:.095,fromPose:KraxFigur.capture(me,kick,ready,false)};
+    if(phase<0)p={...ready,pull:.86*Math.sin((phase+.38)*Math.PI/.76)**2};
+    else if(phase<flight){
+      height=4*phase*(flight-phase)/(flight*flight);
+      p={...jump,vy:jump.launchVy-G*phase};
+    }else{
+      p={on:true,touch:kick+flight,force:1,blendAt:kick+flight,blendTime:.08,
+        fromPose:KraxFigur.capture(me,kick+flight,{...jump,vy:-jump.launchVy},false)};
+    }
+  }
+  $('heroShadow').style.opacity=String(1-.67*height);
+  c.style.transform='translate(-50%,'+(-17*height)+'%)';
+  if(KraxFigur.paint(g,me,IM['f_'+me],272,538,500,t,p,!prefs.motion)){
     $('heroMe').hidden=true;c.hidden=false;
   }
 }

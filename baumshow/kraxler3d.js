@@ -41,7 +41,7 @@ export function createWorld(){
   const snow=batch(new THREE.SphereGeometry(1,10,7),matte,340);
   const cylinder=batch(new THREE.CylinderGeometry(1,1,1,10),matte,450);
   const spike=batch(new THREE.ConeGeometry(1,1,6),matte,850);
-  const bulb=batch(new THREE.SphereGeometry(1,8,6),lit,350);
+  const bulb=batch(new THREE.SphereGeometry(1,8,6),lit,560);
   const wire=batch(new THREE.CylinderGeometry(1,1,1,5),matte,810);
   const spot=document.createElement('canvas');spot.width=spot.height=64;
   const g=spot.getContext('2d'),grad=g.createRadialGradient(32,32,0,32,32,32);
@@ -50,8 +50,10 @@ export function createWorld(){
   g.fillStyle=grad;g.fillRect(0,0,64,64);
   const flare=batch(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({
     map:new THREE.CanvasTexture(spot),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false
-  }),350);
+  }),601);
   function lamp(x,y,z,r,c){
+    const pad=30+Math.max(0,-z)*LH/(2*distance);
+    if(y<cam-pad||y>cam+LH+pad)return;
     bulb(x,y,z,r,r*1.15,r,0xfff5c7);
     flare(x,y,z+r,r*11,r*11,1,c);
   }
@@ -75,7 +77,7 @@ export function createWorld(){
     const stamp=batch(new THREE.PlaneGeometry(1,1),paint,limit);
     return (...args)=>{if(!map.image)return false;stamp(...args);return true};
   }
-  const fir=illustratedPlane('stern/fir.webp',60);
+  const fir=illustratedPlane('stern/fir.webp',76);
   const ledge=illustratedPlane('stern/bough.webp',44);
   const trim=new THREE.Color();
   // Rounded double loops, folded tails and a gold bead.
@@ -88,6 +90,23 @@ export function createWorld(){
       block(x+dir*9*k,y-9*k,z+1.5,1.1*k,22*k,1,0xffbc53,a);
     }
     orb(x,y,z+4,5*k,5*k,4*k,gold);
+  }
+  // Old brass storm lantern, modelled in the existing instance batches.
+  // Its warm centre is visible through the gaps between the uprights.
+  function lantern(x,y,z,k,breath){
+    const dark=0x451c29;
+    for(const s of [-1,1]){
+      cylinder(x,y+s*10*k,z,8*k,2.4*k,8*k,dark);
+      cylinder(x,y+s*8.6*k,z,7.3*k,.86*k,7.3*k,gold);
+      for(const d of [-1,1])line([x+s*4.4*k,y-9*k,z+d*4.4*k],[x+s*5.5*k,y+9*k,z+d*5.5*k],.79*k,0xad6c37);
+    }
+    cylinder(x,y-12*k,z,6*k,2*k,6*k,0x97272a);
+    spike(x,y+15*k,z,11*k,10*k,11*k,0x912637);
+    snow(x-1*k,y+16*k,z,7*k,2.5*k,7*k,cream);
+    orb(x,y+20*k,z,2*k,2*k,2*k,gold);
+    bulb(x,y-1*k,z,4.2*k,6*k*breath,4.2*k,0xffde76);
+    flare(x,y,z+6*k,49*k,59*k,1,0xff9716);
+    flare(x,y,z+7*k,24*k,32*k*breath,1,0xffdb49);
   }
   function tree(){
     if(cam>TREE_TOP+350)return;
@@ -105,12 +124,12 @@ export function createWorld(){
       const y=k*147,r=rngMaker(k*13+778);
       for(const side of [-1,1]){
         const width=180+r()*95,depth=-265+r()*90;
-        const tilt=(.14+r()*.33),h=y+33+r()*18;
+        const tilt=(.14+r()*.33),h=y+33+r()*18,brush=ornamentSway(180+side*width*.55,h);
         // Two layers of blue shaded fir behind the warm playable ledges.
         for(let l=0;l<2;l++){
           const w=width*(l?.75:1),d=depth+l*68;
           fir(180+side*w*.46,h-l*49,d,w,w*.47,1,l?trim:0x688394,
-              tilt-.25+Math.sin(k+T*.86)*.016,side<0?Math.PI:0);
+              tilt-.25+(prefs.motion?Math.sin(k+T*.86)*.016:0)+brush*.071,side<0?Math.PI:0);
           for(let j=1;j<=4;j++){
             const t=j/5;
             lamp(180+side*w*t,h-l*49-w*t*.13,d+4,1.45+.32*Math.sin(j+T*2+k),j%2?0xffaa23:0x97dbff);
@@ -119,9 +138,11 @@ export function createWorld(){
         const offset=width*(.50+r()*.26);
         const bx=180+side*offset,by=h-67,dd=depth+79;
         line([180+side*offset*.8,h,depth],[bx,by+34,dd],.85,0xb18a3d);
-        const swing=5*Math.sin(T*1.35+k+side);
-        line([bx,by+34,dd],[bx+swing,by,dd],.74,gold);
-        bauble(bx+swing,by-13,dd,11+r()*8,[0xbe0a2e,gold,0x144eac,0x8e0737][Math.abs(k+(side>0?1:0))%4]);
+        const a=(prefs.motion?.14*Math.sin(T*1.35+k+side):0)+ornamentSway(bx,by)*.66;
+        const swing=34*Math.sin(a),hook=by+34*(1-Math.cos(a)),size=11+r()*8;
+        line([bx,by+34,dd],[bx+swing,hook,dd],.74,gold);
+        if((k+side+6)%5===0)lantern(bx+swing,hook-24,dd,1.22,1+.083*Math.sin(T*11+k));
+        else bauble(bx+swing,hook-size,dd,size,[0xbe0a2e,gold,0x144eac,0x8e0737][Math.abs(k+(side>0?1:0))%4]);
         if((k+side+1)%3===0)ribbon(bx,by+27,dd,.72);
       }
     }
@@ -150,7 +171,7 @@ export function createWorld(){
     if(['star','sled','ground'].includes(p.type))return;
     const w=p.w,ice=p.type==='ice',crack=p.type==='crack',move=p.type==='move';
     const x=p.x+(p.crack>0?Math.sin(T*70)*2:0);
-    const y=p.y+(p.fall?p.fy:0)-(p.bob>0?Math.sin((1-p.bob)*20)*p.bob*5:0);
+    const y=p.y+(p.fall?p.fy:0)-branchDip(p);
     if(y<cam-100||y>cam+LH+110)return;
     if(!p.fall){
       if(move){
@@ -178,6 +199,12 @@ export function createWorld(){
     }else{
       // The collision surface is always at z=0. Round the snow into the distance only.
       block(x,y-6,-6,w*.928,7,9,0xcce3fc);
+      // Frost hanging underneath the snow, outside the collision surface.
+      const count=Math.floor(w/28);
+      for(let j=0;j<count;j++){
+        const sx=x+w*((j+.42)/count-.5),h=5+3*Math.sin(p.id*11+j*11.7);
+        spike(sx,y-9-h*.5,1,1.57,h,1.6,0xb6ccf4,Math.PI);
+      }
       if(move)for(const d of [-1,1])orb(x+d*(w/2-7),y-6,1,4,4,4,0x53eeff);
     }
     if(p.bell&&!p.taken){
@@ -191,7 +218,11 @@ export function createWorld(){
     }
     block(x,y-.8,1,w*.24,5.5,6,gold);
     bulb(x,y+.6,4,w*.112,1.25,1.4,0xffe577);
-    for(let j=0;j<3;j++)flare(x+w*(j-1)*.34,y-12,5,21,21,1,0xffb84f);
+    const flash=prefs.motion&&p.bob>0?p.bob**3:0;
+    for(let j=0;j<3;j++){
+      const lx=x+w*(j-1)*.34,sz=18+26*flash;
+      flare(lx,y-12,5,sz,sz,1,ice?0x50caff:0xffb84f);
+    }
   }
   const loader=new GLTFLoader(),models=new Map(),pool=[];
   let used=0;
@@ -274,10 +305,8 @@ export function createWorld(){
     for(const side of [-1,1]){
       const x=180+side*123;
       cylinder(x,23,-4,2,55,2,0x243040);
-      block(x,53,-4,12,16,12,0xffac3a);
-      spike(x,65,-4,12,10,12,0x334156);
-      lamp(x,53,4,5,0xff8832);
-      ribbon(x,42,4,.34);
+      lantern(x,66,-4,1.22,1+.071*Math.sin(T*9+x));
+      ribbon(x,47,4,.46);
     }
   }
   function characters(){
@@ -318,14 +347,18 @@ export function createWorld(){
     scene.fog.color.set(themes[z]).lerp(frost.set(themes[next]),mix);
     rim.color.set([0xffc783,0xb7dcff,0xff739b,0x72ffff,0xff8030,0x90adff,0x9d8aff,0xe18cff][z]);
     rim.intensity=fever>0?2.35:1.04;
-    if(state==='play'){
+    if(state==='play'||state==='replay'){
       if(T<ringUntil){
         aura.color.set(0xffc32d);aura.intensity=19000;
         for(let i=0;i<10;i++){
           const a=T*4+i*.628;
           star(pl.x+37*Math.sin(a),pl.y+35+Math.cos(a)*11+Math.sin(T*9+i)*3,38*Math.cos(a),4,4,4,gold,T*2);
         }
-      }else aura.intensity=6500;
+      }else{
+        const pulse=prefs.motion&&pl.contactFX?Math.max(0,1-(T-pl.contactFX.t)*3.2)**2:0;
+        aura.intensity=6200+pulse*10000+(pl.boost?5400:0);
+        if(pl.boost||pulse>.14)aura.color.set(0xffaf3f);
+      }
     }
   }
   function render(){

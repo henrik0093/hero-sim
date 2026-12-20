@@ -164,3 +164,51 @@ test('Only a confirmed, long enough classic run submits a score. Replay and both
     assert.equal(sent.length,4);
   },true);
 });
+
+test('The first frame inherits the exact crouch, flight opens at the apex, and each boot returns to the branch',()=>simulate(()=>{
+  for(const {id} of PEOPLE){
+    me=id;start();T=1;
+    aim={sx:150,sy:310,cx:136,cy:425,air:false};
+    const sample=()=>KraxFigur.capture(id,T,playerPose(aim&&launchVec()),false);
+    const ready=sample(),v=launchVec();release();
+    assert.deepEqual(sample(),ready);
+    assert.equal(pl.vx,v.vx);assert.equal(pl.vy,v.vy);
+    for(let i=0;i<18;i++)step(1/120);
+    const high=sample();
+    assert.ok(high.arms[1].b>2.65);
+    assert.ok(high.legs[0].y+28<high.legs[1].y);
+    const mid=KraxFigur.capture(id,T+.3,{...pl,vy:0},false);
+    assert.ok(mid.legs[1].x-mid.legs[0].x>132);
+    pl.vy=-610;const air=sample();land(P[1]);assert.deepEqual(sample(),air);
+    T+=.08;const squat=sample();T+=.4;const rest=sample();
+    assert.ok(squat.hipY-rest.hipY>36);
+    for(const a of [squat,rest])assert.ok(a.legs.every(l=>l.y===-51));
+  }
+}));
+
+test('A star jump blends from flight, keeps its own momentum and can be replayed without changing the scarf',()=>simulate(()=>{
+  start();prefs.motion=true;pl.stars=1;aim={sx:148,sy:240,cx:119,cy:360};release();
+  for(let i=0;i<27;i++)step(1/120);
+  const old=KraxFigur.capture(me,T,playerPose(null),false);
+  aim={sx:148,sy:240,cx:184,cy:360,air:true};
+  const v=launchVec();release();assert.equal(pl.stars,0);assert.ok(pl.boost);
+  assert.deepEqual(pl.fromPose,old);assert.equal(pl.vy,v.vy);assert.equal(pl.vx,v.vx);
+  rememberFrame(true);
+  const sample=recap.frames.at(-1),angles=[...sample.pl.scarf];
+  for(let i=0;i<35;i++)step(1/120);
+  assert.deepEqual([...sample.pl.scarf],angles);assert.notDeepEqual([...pl.scarf],angles);
+  assert.ok(pl.scarf.every(Number.isFinite));
+  assert.equal(sample.pl.pushFX.kind,'star');
+  assert.equal(stats.starJumps,1);assert.equal(stats.jumps,2);
+  assert.ok(pl.scarf[0]>0);
+}));
+
+test('Ornament response and branch bounce are cosmetic, bounded and disabled for reduced motion',()=>simulate(()=>{
+  start();prefs.motion=true;
+  pl.contactFX={x:170,y:100,t:T,power:1};T+=.21;
+  const p={bob:.87,type:'normal',y:100};
+  assert.ok(branchDip(p)>2);assert.equal(p.y,100);
+  assert.ok(ornamentSway(280,100)>0);
+  assert.equal(ornamentSway(170,550),0);
+  prefs.motion=false;assert.equal(ornamentSway(280,100),0);assert.equal(branchDip(p),0);
+}));
