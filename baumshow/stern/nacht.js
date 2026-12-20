@@ -49,7 +49,8 @@ function setupNight(){
     b.onclick=()=>{
       const k=b.dataset.setting;
       if(k==='motion'){$('heroPose').hidden=true;$('heroMe').hidden=false}
-      prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
+      prefs[k]=!prefs[k];savePreferences();
+      if(k==='quality'&&prefs.quality)window.loadKraxWorld?.();
       syncPrefs();if(prefs.effects){audioOn();chord(784)}
     };
   }
@@ -75,7 +76,7 @@ function syncPrefs(){
     const on=prefs[b.dataset.setting];b.setAttribute('aria-pressed',String(on));
     b.innerHTML=b.dataset.label+'<span>'+(on?'An':'Aus')+'</span>';
   }
-  $('engine').textContent=!prefs.quality?'Energiesparansicht mit gezeichneten Ästen.':world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
+  $('engine').textContent=!prefs.quality?(trialLedge?'Der 62-m-Test startet mit gezeichneten Ästen.':'Energiesparansicht mit gezeichneten Ästen.'):world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
 }
 function openDrawer(id){
   const panel=$('drawer');
@@ -352,7 +353,7 @@ function snowSpray(fx){
   ctx.restore();
 }
 function drawSilk(){
-  if(!prefs.motion||(prefs.clarity&&aim))return;
+  if(!prefs.motion||(prefs.lessContrast&&aim))return;
   const arr=night.ribbon,gold=fever>0||pl.boost,col=gold?'#ff8b1e':night.style[2],edge=gold?'#fff08c':night.style[3];
   ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
   // Twin filaments follow the normal of the sampled trajectory. Their offset
@@ -392,9 +393,9 @@ function traceShot(f,c,blind){
 }
 function nightOverlay(){
   if(state!=='play'&&state!=='replay')return;
-  if(prefs.motion&&!(prefs.clarity&&aim))for(const s of night.shines){
+  if(prefs.motion&&!(prefs.lessContrast&&aim))for(const s of night.shines){
     const t=T-s.t;
-    for(let i=0;i<12;i+=prefs.clarity?2:1){
+    for(let i=0;i<12;i+=prefs.lessContrast?2:1){
       const a=i*Math.PI/6,x=s.x+Math.cos(a)*76*t,y=sy(s.y)-25+Math.sin(a)*58*t-35*t;
       sparkle(x,y,7*(1-t),a+t*3,s.col);
     }
@@ -504,7 +505,7 @@ function drawPost(){
 }
 function winterSky(height){
   // Faint curtains behind the branches at altitude. Their own depth keeps the jump surface still.
-  if(!prefs.motion||(prefs.clarity&&aim))return;
+  if(!prefs.motion||(prefs.lessContrast&&aim))return;
   ctx.save();
   if(height>540){
     const alpha=clamp((height-540)/160,0,1);
@@ -577,7 +578,7 @@ function throwPose(t){
 // identical in WebGL, the canvas fallback and replays. Only scene decoration
 // is shaded. No filtering of the player portrait or the HUD.
 function softenScenery(strength){
-  if(!prefs.clarity)return;
+  if(!prefs.lessContrast)return;
   ctx.save();
   ctx.fillStyle='#061730';ctx.globalAlpha=strength+(aim?.07:0);
   ctx.fillRect(-OX/SC,0,LW+2*OX/SC,LH);ctx.restore();

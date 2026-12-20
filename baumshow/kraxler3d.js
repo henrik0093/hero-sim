@@ -111,7 +111,7 @@ export function createWorld(){
   function tree(){
     if(cam>TREE_TOP+350)return;
     const top=Math.min(cam+LH+360,TREE_TOP),bottom=Math.max(-120,cam-370);
-    const radius=36-19*clamp(cam/TREE_TOP,0,1),quiet=prefs.clarity;
+    const radius=36-19*clamp(cam/TREE_TOP,0,1),quiet=prefs.lessContrast;
     cylinder(180,(top+bottom)/2,-149,radius,top-bottom,radius,quiet?0x381e23:0x582623);
     for(let i=0;i<13;i++){
       const a=i*Math.PI*2/13;
@@ -218,13 +218,13 @@ export function createWorld(){
       flare(bx,by,12,39,39,1,0xffb526);
       flare(x,by,15,62,47,1,0xff9513);
     }
-    if(!prefs.clarity){
+    if(!prefs.lessContrast){
       block(x,y-.8,1,w*.24,5.5,6,gold);
       bulb(x,y+.6,4,w*.112,1.25,1.4,0xffe577);
     }
     const flash=prefs.motion&&p.bob>0?p.bob**3:0;
     for(let j=0;j<3;j++){
-      const lx=x+w*(j-1)*.34,sz=prefs.clarity?9+14*flash:18+26*flash;
+      const lx=x+w*(j-1)*.34,sz=prefs.lessContrast?9+14*flash:18+26*flash;
       flare(lx,y-12,5,sz,sz,1,ice?0x50caff:0xffb84f);
     }
   }
