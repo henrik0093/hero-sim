@@ -91,7 +91,7 @@ function openDrawer(id){
 }
 function closeDrawer(){$('stage').inert=false;$('drawer').hidden=true}
 function endAttempt(){
-  if(!window.KRAX_PREVIEW&&state==='play'&&mode==='classic'&&window.BBplay)BBplay.end('abort');
+  if(!window.KRAX_PREVIEW&&state==='play'&&window.BBplay)BBplay.end('abort');
 }
 function home(){
   endAttempt();state='menu';runSerial++;cancelInput();hideHint();pauseGame(false);stopMusic();

@@ -17,7 +17,7 @@ window.KRAX_PREVIEW=(()=>{
 </script>
 
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-20-1048',busy=false;window.BBV=BUILD;
+(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-20-1117',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -303,7 +303,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
 <script src="snd/day.js?v=5"></script>
 <script src="stern/figur.js?v=7"></script>
 <script src="stern/zeiten.js?v=1"></script>
-<script src="stern/nacht.js?v=8"></script>
+<script src="stern/nacht.js?v=9"></script>
 <script src="stern/rueckblick.js?v=5"></script>
 <script>
 'use strict';
@@ -684,6 +684,7 @@ function tickCourse(dt){
   }
   if(maxY>=race.finish){
     recordFinish(mode,race,stats.bells,night.count);
+    if(!window.KRAX_PREVIEW&&window.BBplay)BBplay.end('win');saveCourse(true);
     rememberFrame(true);$('qBtn').hidden=true;state='won';deadT=0;cancelInput();hideHint();$('hud').classList.add('hidden');$('cb').className='';
     stopMusic();SFX.big();firework(6,70);buzz([30,35,60]);
     banner(mode==='sprint'?'ZIEL!':'ETAPPE GESCHAFFT',mode==='sprint'?secs(Math.max(0,race.elapsed-.75*stats.bells)):ZONES[race.index][1]);
@@ -1214,7 +1215,7 @@ function die(){
   if(mode==='classic'){const L=lsGet('bb_krax_falls',[]),m=Math.floor(pl.y/PPM);if(m>=8){L.unshift(Math.max(m,Math.floor(maxY/PPM)-2));lsSet('bb_krax_falls',L.slice(0,3))}}$('qBtn').hidden=true;state='dead';deadT=0;aim=null;slow=0;SFX.splash();setTimeout(()=>noise(.5,.15,300,'lowpass'),200);buzz([80,50,160]);shake=.6;
   puff(pl.x,wineY,60,'#c0183c',360,700);puff(pl.x,wineY,26,'#ffb347',300,700);puff(pl.x,wineY,16,'#ffffff',240,700);RING.push({x:pl.x,y:wineY,t:0,c:'#ff6a7a'});RING.push({x:pl.x,y:wineY+4,t:-.15,c:'#ffd08a'});
   banner('PLATSCH!',deathLine);ev('gluehwein');
-  if(!window.KRAX_PREVIEW&&mode==='classic'&&window.BBplay)BBplay.end('lose');stopMusic();$('cb').className='';
+  if(!window.KRAX_PREVIEW&&window.BBplay)BBplay.end('lose');if(mode!=='classic')saveCourse(false);stopMusic();$('cb').className='';
   const round=runSerial,save=mode==='classic'?saveRound():null;
   setTimeout(()=>{if(round===runSerial&&state==='dead')showOver(save)},1800)}
 
@@ -1866,7 +1867,7 @@ function start(quick){
     const id=runSerial,g=GH[0];
     setTimeout(()=>{if(id===runSerial&&state==='play'&&!started)float(180,140,g.local?'Dein Bestlauf klettert mit!':'Geist von '+nm(g.id)+' klettert mit!',g.local?'#90eeff':pcol(g.id),1)},500);
   }
-  if(!window.KRAX_PREVIEW&&mode==='classic'&&window.BBplay)BBplay.begin(GAME,1,()=>(window.__paused?pausedAt:performance.now())-runT0)}
+  if(!window.KRAX_PREVIEW&&window.BBplay)BBplay.begin(GAME,playLevel(),()=>(window.__paused?pausedAt:performance.now())-runT0)}
 async function showOver(save){
   if(mode!=='classic')return showCourse(false);
   state='over';$('hud').classList.add('hidden');hideHint();
@@ -1895,6 +1896,26 @@ async function showOver(save){
   if(round!==runSerial||state!=='over')return;
   $('oBest').innerHTML=result;
   if(!window.KRAX_PREVIEW&&window.BBday)BBday(GAME,me,PEOPLE,['oDay']);await loadBoard();loadKrax();
+}
+// Sprint und Lichterreise: jede Runde für die Präsentation mitschreiben (keine Pokalwertung).
+// Spielzeit-Level: 1 = Gipfeljagd, 100 = 100-m-Sprint, 201–208 = Lichterreise Etappe 1–8.
+function playLevel(){return mode==='sprint'?100:mode==='train'?201+(race?.index||0):1}
+function saveCourse(won){
+  try{
+    if(window.KRAX_PREVIEW||window.BB_TEST||mode==='classic'||!meKnown||!race)return;
+    const r1=x=>Math.round(x*10)/10,sprint=mode==='sprint',ms=performance.now()-runT0;
+    const active=Math.round(window.BBplay?.active?Math.min(ms,BBplay.active()):ms);
+    const net=Math.max(0,race.elapsed-(sprint?.75*stats.bells:0));
+    const k={v:2,mode,won:!!won,etappe:sprint?0:race.index+1,zone:ZONES[sprint?0:race.index][1],
+      time:won?Math.round(net*100)/100:null,rawTime:Math.round(race.elapsed*100)/100,
+      lights:sprint?0:(night?.count||0),m:Math.max(0,Math.floor((maxY-race.base)/PPM)),startM:Math.floor(race.base/PPM),
+      record:!!(sprint&&won&&(!race.best||net<race.best.time)),splits:sprint?race.splits.map(x=>Math.round(x*100)/100):[],
+      cause:won?'ziel':(lastHit&&lastHit!=='komet'&&T-lastHitT<3?'geschubst_'+lastHit:'gluehwein'),line:won?'':deathLine,
+      secs:r1(ms/1000),active:r1(active/1000),simSecs:started?r1(T-tStart):0,hits,
+      ua:/iPhone|iPad/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':'andere'};
+    Object.keys(stats).forEach(x=>{const v=stats[x];k[x]=typeof v==='number'?r1(v):v});
+    postRound({player:me,kstat:k});
+  }catch(e){}
 }
 async function postRound(data){
   if(window.KRAX_PREVIEW)return null;
