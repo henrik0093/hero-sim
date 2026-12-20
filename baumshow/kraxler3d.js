@@ -288,7 +288,8 @@ export function createWorld(){
     for(const t of TH){
       const p=t.plat;if(p.y<cam-130||p.y>cam+LH+110||t.knock>0||t.pukeT>0)continue;
       load('m_'+ITEM[t.id]);
-      if(model('m3_'+t.id,p.x,p.y,-6,69,-t.side*.48,t.wind?t.side*.24:Math.sin(T*3+p.id)*.04,t.wind?.92:1))api.actors.add(t);
+      const motion=throwPose(t);
+      if(model('m3_'+t.id,p.x+motion.dx,p.y-motion.dy,-6,69,-t.side*.48+motion.turn,-motion.tilt))api.actors.add(t);
     }
   }
   function projectiles(){

@@ -15,7 +15,7 @@ const nextZone=m=>{const z=ZONES[zoneOf(m)+1];return z?z[1]+' in '+(z[0]-m)+' m'
 const format=n=>Number(n).toLocaleString('de-DE');
 function setupNight(){
   setupRecap();
-  $('trial').hidden=!window.KRAX_PREVIEW;
+  $('trial').hidden=$('probeNote').hidden=!window.KRAX_PREVIEW;
   $('profile').onclick=$('cast').onclick=()=>openDrawer('whoBox');
   $('settings').onclick=()=>openDrawer('prefs');
   $('close').onclick=closeDrawer;
@@ -136,7 +136,7 @@ function renderJournal(){
 }
 function nightStart(){
   clearRecap();
-  Object.assign(night,{samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,sampleT:0,lag:0,fast:0,queued:null,nextParcel:20,magnet:0,parcel:null,delivered:-1,
+  Object.assign(night,{bonuses:new Map(),doubled:0,samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,sampleT:0,lag:0,fast:0,queued:null,nextParcel:20,magnet:0,parcel:null,delivered:-1,
     style:glowStyles[lsGet('thread_'+me,0)]||glowStyles[0]});
   lastCam=cam;
   $('lamps').hidden=mode!=='train';$('lamps').innerHTML=lampString(0);
@@ -192,6 +192,17 @@ function nightHud(m,gap){
     $('top').style.setProperty('--progress',clamp((m-from)/(to-from)*100,0,100)+'%');
   }else $('top').style.setProperty('--progress','0%');
 }
+function pointsReceipt(m){
+  const summary=format(m*10)+' Höhenpunkte <span>+</span> '+format(bonus)+' Bonus';
+  if(!night.bonuses.size)return '<div class="breakdown">'+summary+'</div>';
+  const rows=[...night.bonuses].map(([label,{sum,count}])=>
+    '<div><span>'+count+' × '+label+'</span><b>+'+format(sum)+'</b></div>').join('');
+  return '<details class="receipt"><summary class="breakdown">'+summary+'</summary>'+
+    '<section><div><span>'+format(m)+' m × 10</span><b>'+format(m*10)+'</b></div>'+rows+
+    '<div><span>Gesamt</span><b>'+format(pts())+'</b></div>'+
+    (night.doubled?'<small>Davon '+format(night.doubled)+' extra durch den heißen Lauf</small>':'')+
+    '</section></details>';
+}
 function nightResult(won){
   $('film').hidden=recap.frames.length<8;
   const m=Math.floor(maxY/PPM),s=pts();
@@ -210,7 +221,7 @@ function nightResult(won){
     box.innerHTML=lampString(night.count);
     $('oSub').textContent=unlocked>0?glowStyles[unlocked][1]+' freigespielt und aktiviert!':won?totalLights()+' von 24 Lichtern gesammelt':'Erreiche das Ziel, um die Lichter zu behalten.';
   }else if(mode==='classic'){
-    $('oSub').innerHTML+='<div class="breakdown">'+format(m*10)+' Höhenpunkte <span>+</span> '+format(bonus)+' Bonus</div>';
+    $('oSub').innerHTML+=pointsReceipt(m);
     $('oGoal').textContent=stats.perf?stats.perf+' perfekte Landung'+(stats.perf===1?'':'en')+' bei '+stats.jumps+' Sprüngen':'Ziele auf den goldenen Streifen.';
     if(night.samples.length>=4)drawGraph(box);
   }
@@ -416,4 +427,28 @@ function winterSky(height){
     sparkle(x,y,5,T,'#fff4d8');glow(x,y,15,'#feaf66',.25);
   }
   ctx.restore();
+}
+
+// Separate menu clock; the first wave also plays when a new character is chosen.
+function animateMenu(now){
+  const c=$('heroPose');
+  if(typeof KraxFigur==='undefined'||!$('drawer').hidden||document.hidden||
+     (!prefs.motion&&!c.hidden)||now-night.menuFrame<33)return;
+  night.menuFrame=now;
+  const g=c.getContext('2d');if(!g)return;
+  g.clearRect(0,0,c.width,c.height);
+  if(KraxFigur.paint(g,me,IM['f_'+me],272,542,500,(now-night.hello)/1000,{on:true,menu:true},!prefs.motion)){
+    $('heroMe').hidden=true;c.hidden=false;
+  }
+}
+
+// The same anticipation and recovery drive the 2D and the 3D throwers.
+function throwPose(t){
+  if(!prefs.motion)return {dx:0,dy:0,tilt:0,turn:0};
+  const u=t.wind?clamp(1-t.cd/.5,0,1):0,age=T-(t.released??-2),
+    pull=u*u*(3-2*u),snap=clamp(age/.095,0,1),release=clamp(1-(age-.095)/.34,0,1),
+    swing=age<.435?(-1+2.35*snap)*release**2:-pull,
+    idle=Math.sin(3*T+t.plat.id)*.04;
+  return {dx:-t.side*swing*5,dy:Math.max(0,-swing)*4-Math.max(0,swing)*2.7,
+    tilt:idle-t.side*swing*.2,turn:t.side*swing*.58};
 }

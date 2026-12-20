@@ -25,6 +25,8 @@ body{background:#03102b;font-weight:500}
 @keyframes wink{0%,32%,100%{transform:rotate(0) scale(0)}12%{transform:rotate(90deg) scale(1.05)}}
 #cast{position:absolute;width:40%;left:30%;bottom:37.9%;height:28%;padding:0;animation:arrive .72s cubic-bezier(.27,.58,.24,1.22)}
 #heroMe{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #030e36a1) drop-shadow(0 0 6px #fff1c784);transform-origin:center bottom;animation:breathe 3s ease-in-out infinite}
+#heroPose{position:absolute;height:108%;width:auto;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 2px #030e36a1) drop-shadow(0 0 6px #fff1c784)}
+#guide #probeNote{margin:8px 0 0;color:#ffdd85;font-weight:600}
 #heroShadow{position:absolute;bottom:37.05%;left:34%;width:32%;height:2.6%;background:radial-gradient(ellipse closest-side,#411d1daa,transparent)}
 @keyframes breathe{0%,100%{transform:rotate(-1.5deg)}50%{transform:scale(1.01,.977) rotate(1.25deg)}}
 @keyframes arrive{from{transform:translateY(-44px);opacity:0}}
@@ -181,3 +183,10 @@ body{background:#03102b;font-weight:500}
  #cast{height:26.8%}
 }
 @media(max-width:359px){#hud #hm{font-size:27px}#hud #nx{font-size:10px}#top{padding:7px 8px}#hud.journey #lamps{left:16px}#sc{font-size:19px}}
+.receipt{min-width:min(280px,80vw)}
+.receipt summary{cursor:pointer;line-height:2.2}
+.receipt summary::marker{color:var(--gold)}
+.receipt section{padding:10px 15px;margin-bottom:8px;background:#061432bd;border:1px solid #6398c984;border-radius:16px;line-height:1.55}
+.receipt section div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.receipt section div:last-of-type{border-top:1px solid #6089a8;margin-top:5px;padding-top:5px;color:var(--gold);font-weight:600}
+.receipt small{font-size:14px;color:#afdffc}

@@ -7,7 +7,7 @@ import {runInNewContext} from 'node:vm';
 import {performance} from 'node:perf_hooks';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
-const core=read('../kraxler.html').split('<script src="stern/rueckblick.js"></script>')[1].split('<script>')[1].split('</script>')[0];
+const core=read('../kraxler.html').split('src="stern/rueckblick.js')[1].split('<script>')[1].split('</script>')[0];
 function simulate(fn){
   const noop=()=>{},ui=new Map(),storage=new Map(),requests=[];
   function element(){
@@ -16,7 +16,7 @@ function simulate(fn){
       style:{setProperty:noop},querySelector:element,querySelectorAll:()=>[],
       appendChild:noop,children:[],options:[],value:'0',dataset:{}};
   }
-  const sandbox={assert,performance,innerWidth:390,innerHeight:844,devicePixelRatio:2,
+  const sandbox={assert,performance,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
     document:{...element(),body:element(),documentElement:element(),createElement:element,
       getElementById(id){if(!ui.has(id))ui.set(id,element());return ui.get(id)}},
     navigator:{},Image:class {},addEventListener:noop,requestAnimationFrame:noop,
@@ -24,7 +24,7 @@ function simulate(fn){
     KRAX_PREVIEW:true,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
   sandbox.window=sandbox;
-  const result=runInNewContext([read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
+  const result=runInNewContext([read('figur.js'),read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
   assert.equal(requests.length,0);
   assert.ok([...storage.keys()].every(k=>k.startsWith('sternennacht1:')));
   return result;
@@ -71,4 +71,51 @@ test('Only classic runs get sleigh mail, the effect expires and recap is bounded
 test('A preview round and a restart do not submit any scores',()=>simulate(()=>{
   start();started=true;maxY=1876;bonus=165;die();assert.equal(pts(),785);
   start();assert.equal(pts(),0);
+}));
+
+test('The breakdown includes each bonus once and counts only the extra half of a doubled award',()=>simulate(()=>{
+  start();maxY=1876;
+  addBonus(5,0,0,'');addBonus(10,0,0,'PERFEKT',null,'Perfekt');
+  addBonus(50,0,0,'Schlittenpost');fever=1;addBonus(50,0,0,'Geschenk');
+  assert.equal(pts(),785);assert.equal(night.doubled,50);
+  assert.equal([...night.bonuses.values()].reduce((acc,b)=>acc+b.sum,0),165);
+  assert.match(pointsReceipt(62),/620 Höhenpunkte.*165 Bonus.*1 × Geschenk.*\+100.*785/);
+  start();assert.equal(night.bonuses.size,0);assert.equal(night.doubled,0);
+  for(const entry of ['sprint','train']){
+    selectMode(entry);start();addBonus(50,0,0,'Geschenk');
+    assert.equal(night.bonuses.size,0);assert.equal(FLO.at(-1).s,'Geschenk');
+  }
+}));
+test('All eight articulated characters keep a finite pose, a consistent replay and unchanged physics',()=>simulate(()=>{
+  const transforms=[];
+  const painter=new Proxy({canvas:{}},{get:(target,key)=>target[key]||((...args)=>{
+    if(key==='createLinearGradient')return {addColorStop:()=>{}};
+    if(key==='rotate'||key==='translate'||key==='scale'){
+      assert.ok(args.every(Number.isFinite));transforms.push(...args);
+    }
+  })});
+  document.createElement=()=>({getContext:()=>painter});
+  start();assert.equal(PEOPLE.length,8);
+  for(const {id} of PEOPLE){
+    const original=JSON.stringify(pl),photo={complete:true,naturalWidth:320};
+    const draw=p=>{
+      transforms.length=0;
+      const head=KraxFigur.paint(painter,id,photo,180,520,96,2,p);
+      assert.ok(head.y>385&&head.y<455);assert.ok(transforms.length>50);return transforms.slice();
+    };
+    const idle=draw(pl);
+    const jump={...pl,on:null,vx:230,vy:685,takeoff:1.9,lead:-1};
+    const first=draw(jump);assert.notDeepEqual(first,idle);
+    assert.notDeepEqual(first,draw({...jump,vy:-600}));
+    assert.notDeepEqual(idle,draw({...pl,pull:.9,aimX:-.3}));
+    draw({...pl,touch:1.93,force:1.1});draw({...jump,grab:{side:-1}});
+    draw({...jump,stun:.3});draw({...jump,rocket:2});draw({...pl,won:true});
+    assert.deepEqual(draw(jump),first);assert.equal(JSON.stringify(pl),original);
+  }
+}));
+test('Drawing a later position cannot alter the recorded edge balance or charge',()=>simulate(()=>{
+  start();started=true;
+  const edge=P[1];pl.on=edge;aim={sx:100,cx:96,sy:190,cy:310,air:false};
+  const x=edge.x;rememberFrame(true);edge.x+=20;aim=null;
+  assert.equal(recap.frames.at(-1).pl.on.x,x);assert.equal(recap.frames.at(-1).charge.pow,1);
 }));

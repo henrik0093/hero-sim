@@ -11,7 +11,7 @@ function rememberFrame(force=false){
   const near=a=>a.y>=cam-230&&a.y<=cam+LH+260;
   const copy=a=>({...a});
   const platformList=P.slice(lb(cam-230),lb(cam+LH+260)).map(copy);
-  const a={T,cam,h:LH,pl:{...pl,grab:pl.grab?{...pl.grab}:null,face:pl.face?{...pl.face}:null},
+  const a={T,cam,h:LH,charge:aim?launchVec():null,pl:{...pl,on:pl.on?copy(pl.on):null,grab:pl.grab?{...pl.grab}:null,face:pl.face?{...pl.face}:null},
     wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
     P:platformList,TH:TH.filter(t=>near(t.plat)).map(t=>({...t,plat:copy(t.plat),say:t.say?copy(t.say):null})),
     PROJ:PROJ.map(copy),BAUB:BAUB.filter(near).map(copy),ITEMS:ITEMS.filter(it=>!it.got&&near(it)).map(copy),
@@ -67,7 +67,7 @@ function animateRecap(dt){
   try{
     ({T,cam,pl,wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
       P,TH,PROJ,BAUB,ITEMS,TRAIL,FLO,RING}=a);
-    cam+=(a.h-LH)*.36;lastCam=cam;race.elapsed=a.elapsed;
+    recap.charge=a.charge;cam+=(a.h-LH)*.36;lastCam=cam;race.elapsed=a.elapsed;
     for(const k of ['lanterns','shines','ribbon','parcel','magnet','delivered'])night[k]=a[k];
     PART=[];SPK=[];FWR=[];shake=0;aim=null;slow=0;draw();
   }finally{
