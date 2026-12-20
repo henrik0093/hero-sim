@@ -12,11 +12,11 @@ function rememberFrame(force=false){
   const copy=a=>({...a});
   const platformList=P.slice(lb(cam-230),lb(cam+LH+260)).map(copy);
   const a={T,cam,h:LH,charge:aim?launchVec():null,pl:{...pl,on:pl.on?copy(pl.on):null,grab:pl.grab?{...pl.grab}:null,face:pl.face?{...pl.face}:null},
-    wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
+    wineY,maxY,lastLandY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
     P:platformList,TH:TH.filter(t=>near(t.plat)).map(t=>({...t,plat:copy(t.plat),say:t.say?copy(t.say):null})),
     PROJ:PROJ.map(copy),BAUB:BAUB.filter(near).map(copy),ITEMS:ITEMS.filter(it=>!it.got&&near(it)).map(copy),
-    TRAIL:TRAIL.map(copy),FLO:FLO.map(copy),RING:RING.map(copy),elapsed:race.elapsed,
-    ribbon:night.ribbon.slice(),shines:night.shines.slice(),lanterns:platformList.filter(p=>p.lantern),
+    FLO:FLO.map(copy),RING:RING.map(copy),elapsed:race.elapsed,
+    snowDrift:night.snowDrift,ribbon:night.ribbon.slice(),shines:night.shines.slice(),lanterns:platformList.filter(p=>p.lantern),
     parcel:night.parcel?copy(night.parcel):null,magnet:night.magnet,delivered:night.delivered};
   const frames=recap.frames;
   frames.push(a);
@@ -62,17 +62,17 @@ function animateRecap(dt){
   $('filmTime').textContent=(a.T-end.T).toFixed(1).replace('.',',')+' s';
   $('filmHeight').textContent=Math.max(0,Math.floor(a.pl.y/PPM))+' m';
   // Restore every binding before leaving the frame. The clock, score and round stay frozen.
-  const prev={T,cam,pl,wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
-    P,TH,PROJ,BAUB,ITEMS,TRAIL,FLO,RING,PART,SPK,FWR,shake,aim,slow,lastCam},priorNight={...night},time=race.elapsed;
+  const prev={T,cam,pl,wineY,maxY,lastLandY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
+    P,TH,PROJ,BAUB,ITEMS,FLO,RING,PART,SPK,FWR,shake,aim,slow},priorNight={...night},time=race.elapsed;
   try{
-    ({T,cam,pl,wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
-      P,TH,PROJ,BAUB,ITEMS,TRAIL,FLO,RING}=a);
-    recap.charge=a.charge;cam+=(a.h-LH)*.36;lastCam=cam;race.elapsed=a.elapsed;
-    for(const k of ['lanterns','shines','ribbon','parcel','magnet','delivered'])night[k]=a[k];
+    ({T,cam,pl,wineY,maxY,lastLandY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
+      P,TH,PROJ,BAUB,ITEMS,FLO,RING}=a);
+    recap.charge=a.charge;cam+=(a.h-LH)*.36;race.elapsed=a.elapsed;
+    for(const k of ['lanterns','shines','snowDrift','ribbon','parcel','magnet','delivered'])night[k]=a[k];
     PART=[];SPK=[];FWR=[];shake=0;aim=null;slow=0;draw();
   }finally{
-    ({T,cam,pl,wineY,maxY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
-      P,TH,PROJ,BAUB,ITEMS,TRAIL,FLO,RING,PART,SPK,FWR,shake,aim,slow,lastCam}=prev);
+    ({T,cam,pl,wineY,maxY,lastLandY,bonus,fever,freeze,drunk,guardReady,guardUntil,ringUntil,windDir,windPh,windT,
+      P,TH,PROJ,BAUB,ITEMS,FLO,RING,PART,SPK,FWR,shake,aim,slow}=prev);
     Object.assign(night,priorNight);race.elapsed=time;
   }
 }

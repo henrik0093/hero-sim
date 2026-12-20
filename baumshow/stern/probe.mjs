@@ -8,20 +8,25 @@ import {performance} from 'node:perf_hooks';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const core=read('../kraxler.html').split('src="stern/rueckblick.js')[1].split('<script>')[1].split('</script>')[0];
-function simulate(fn,liveStorage=false){
+function simulate(fn,liveStorage=false,search='',preview=true){
   const noop=()=>{},ui=new Map(),storage=new Map(),requests=[];
   function element(){
-    return {getContext:noop,pause:noop,play:()=>Promise.resolve(),addEventListener:noop,
+    const paint=new Proxy({
+      createLinearGradient:()=>({addColorStop:noop}),
+      createRadialGradient:()=>({addColorStop:noop}),
+      isContextLost:()=>false,measureText:s=>({width:String(s).length*6})
+    },{get:(t,k)=>t[k]??noop});
+    return {getContext:()=>paint,pause:noop,play:()=>Promise.resolve(),addEventListener:noop,
       classList:{toggle:noop,add:noop,remove:noop},setAttribute:noop,
       style:{setProperty:noop},querySelector:element,querySelectorAll:()=>[],
       appendChild:noop,children:[],options:[],value:'0',dataset:{}};
   }
-  const sandbox={assert,performance,AbortController,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
+  const sandbox={assert,performance,location:{search},AbortController,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
     document:{...element(),body:element(),documentElement:element(),createElement:element,
       getElementById(id){if(!ui.has(id))ui.set(id,element());return ui.get(id)}},
     navigator:{},Image:class {},addEventListener:noop,requestAnimationFrame:noop,
     setTimeout:noop,clearTimeout:noop,matchMedia:()=>({matches:false}),
-    KRAX_PREVIEW:true,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
+    KRAX_PREVIEW:preview,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
   sandbox.window=sandbox;
   const result=runInNewContext([read('figur.js'),read('zeiten.js'),read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
@@ -94,8 +99,8 @@ test('All eight articulated characters keep a finite pose, a consistent replay a
       assert.ok(args.every(Number.isFinite));transforms.push(...args);
     }
   })});
-  document.createElement=()=>({getContext:()=>painter});
   start();assert.equal(PEOPLE.length,8);
+  document.createElement=()=>({getContext:()=>painter});
   for(const {id} of PEOPLE){
     const original=JSON.stringify(pl),photo={complete:true,naturalWidth:320};
     const draw=p=>{
@@ -164,3 +169,150 @@ test('Only a confirmed, long enough classic run submits a score. Replay and both
     assert.equal(sent.length,4);
   },true);
 });
+
+test('The first frame inherits the exact crouch, flight opens at the apex, and each boot returns to the branch',()=>simulate(()=>{
+  for(const {id} of PEOPLE){
+    me=id;start();T=1;
+    aim={sx:150,sy:310,cx:136,cy:425,air:false};
+    const sample=()=>KraxFigur.capture(id,T,playerPose(aim&&launchVec()),false);
+    const ready=sample(),v=launchVec();release();
+    assert.deepEqual(sample(),ready);
+    assert.equal(pl.vx,v.vx);assert.equal(pl.vy,v.vy);
+    for(let i=0;i<18;i++)step(1/120);
+    const high=sample();
+    assert.ok(high.arms[1].b>2.65);
+    assert.ok(high.legs[0].y+28<high.legs[1].y);
+    const mid=KraxFigur.capture(id,T+.3,{...pl,vy:0},false);
+    assert.ok(mid.legs[1].x-mid.legs[0].x>132);
+    pl.vy=-610;const air=sample();land(P[1]);assert.deepEqual(sample(),air);
+    T+=.08;const squat=sample();T+=.4;const rest=sample();
+    assert.ok(squat.hipY-rest.hipY>36);
+    for(const a of [squat,rest])assert.ok(a.legs.every(l=>l.y===-51));
+  }
+}));
+
+test('A star jump blends from flight, keeps its own momentum and can be replayed without changing the scarf',()=>simulate(()=>{
+  start();prefs.motion=true;pl.stars=1;aim={sx:148,sy:240,cx:119,cy:360};release();
+  for(let i=0;i<27;i++)step(1/120);
+  const old=KraxFigur.capture(me,T,playerPose(null),false);
+  aim={sx:148,sy:240,cx:184,cy:360,air:true};
+  const v=launchVec();release();assert.equal(pl.stars,0);assert.ok(pl.boost);
+  assert.deepEqual(pl.fromPose,old);assert.equal(pl.vy,v.vy);assert.equal(pl.vx,v.vx);
+  rememberFrame(true);
+  const sample=recap.frames.at(-1),angles=[...sample.pl.scarf];
+  for(let i=0;i<35;i++)step(1/120);
+  assert.deepEqual([...sample.pl.scarf],angles);assert.notDeepEqual([...pl.scarf],angles);
+  assert.ok(pl.scarf.every(Number.isFinite));
+  assert.equal(sample.pl.pushFX.kind,'star');
+  assert.equal(stats.starJumps,1);assert.equal(stats.jumps,2);
+  assert.ok(pl.scarf[0]>0);
+}));
+
+test('Ornament response and branch bounce are cosmetic, bounded and disabled for reduced motion',()=>simulate(()=>{
+  start();prefs.motion=true;
+  pl.contactFX={x:170,y:100,t:T,power:1};T+=.21;
+  const p={bob:.87,type:'normal',y:100};
+  assert.ok(branchDip(p)>2);assert.equal(p.y,100);
+  assert.ok(ornamentSway(280,100)>0);
+  assert.equal(ornamentSway(170,550),0);
+  prefs.motion=false;assert.equal(ornamentSway(280,100),0);assert.equal(branchDip(p),0);
+}));
+
+test('The 62 m shortcut is isolated and only works in a preview',()=>{
+  simulate(()=>{
+    start();assert.equal(Math.floor(maxY/PPM),62);assert.equal(pl.stars,1);
+    assert.ok(pl.on&&Math.abs(pl.y-1848)<1);
+    assert.match(storageKey('bb_krax_best'),/^sternennacht62:/);
+    for(let i=0;i<120;i++)step(1/120);
+    assert.ok(pl.on);aim={sx:170,sy:560,cx:200,cy:673,air:false};release();
+    assert.ok(pl.vy>0);assert.equal(stats.jumps,1);
+  },false,'?probe=62');
+  simulate(()=>{
+    meKnown=true;start();assert.equal(pl.y,0);assert.equal(pts(),0);assert.equal(pl.stars,0);
+  },true,'?probe=62',false);
+});
+test('Clear ledges leave the forecast unchanged and keep text off faces and landing surfaces',()=>simulate(()=>{
+  start();assert.equal(prefs.lessContrast,false);
+  aim={sx:170,sy:400,cx:164,cy:520,air:false};
+  const v=launchVec(),f=forecast(v);
+  prefs.lessContrast=true;assert.deepEqual(forecast(v),f);
+  const p=P[1],placed=[],y=scoreLane(p.x,sy(p.y),38,placed);
+  assert.ok(y!==null);assert.ok(Math.abs(y-sy(p.y))>17);
+  assert.ok(y<sy(pl.y)-104||y>sy(pl.y)+12||Math.abs(p.x-pl.x)>65);
+  p.bob=.8;
+  const old=JSON.stringify(p);
+  assert.ok(Number.isFinite(branchDip(p)));assert.equal(JSON.stringify(p),old);
+}));
+
+test('The 62 m view paints the branch and character before hiding the menu, even with no images loaded',()=>simulate(()=>{
+  let drawn=0,hidden=false;
+  const paint=drawPlayer;
+  drawPlayer=()=>{paint();drawn++};
+  $('menu').classList.add=k=>{if(k==='hidden'){hidden=true;assert.ok(drawn>0)}};
+  assert.equal(prefs.quality,false);
+  assert.equal(prefs.lessContrast,false);
+  start();assert.equal(state,'play');assert.ok(hidden);assert.equal(drawn,1);
+  assert.equal(Math.floor(maxY/PPM),62);assert.ok(pl.on);
+  prefs.lessContrast=true;savePreferences();
+  assert.equal(lsGet('kraxPrefs',null).quality,true);
+  assert.equal(lsGet('kraxPrefs',null).lessContrast,true);
+  draw();assert.equal(drawn,2);
+},false,'?probe=62&v=6'));
+
+test('A failed 3D canvas copy redraws the same frame in 2D and the jump remains available',()=>simulate(()=>{
+  start();const edge=P.find(p=>Math.abs(p.y-1848)<1);
+  Object.assign(pl,{x:edge.x,y:edge.y,on:edge});cam=edge.y-LH*.36;maxY=1876;wineY=edge.y-260;
+  let tried=0,painted=0;
+  const sentinel={},paint=drawPlayer,copy=ctx.drawImage,old=console.warn;
+  drawPlayer=()=>{paint();painted++};
+  world={canvas:sentinel,render(){tried++},lost:false};
+  ctx.drawImage=(img,...args)=>{if(img===sentinel)throw Error('WebGL transfer failed');copy(img,...args)};
+  try{
+    console.warn=()=>{};draw();
+    assert.equal(tried,1);assert.equal(painted,1);assert.equal(worldActive,false);assert.equal(prefs.quality,false);
+    assert.equal(pl.on,edge);assert.equal(pts(),620);
+    aim={sx:150,sy:310,cx:151,cy:390,air:false};release();
+    assert.equal(stats.jumps,1);assert.ok(pl.vy>0);draw();
+    assert.equal(painted,2);assert.equal(tried,1);
+  }finally{console.warn=old}
+}));
+
+test('A temporarily empty viewport and one lost frame recover without a blank start screen',()=>simulate(()=>{
+  innerHeight=innerWidth=0;resize();
+  assert.ok(cv.width>0&&cv.height>0&&Number.isFinite(LH)&&SC>0);
+  let attempts=0;const paint=drawScene,old=console.warn;
+  drawScene=()=>{if(++attempts===1)throw Error('Frame unavailable');paint()};
+  try{console.warn=()=>{};start();assert.equal(attempts,2);assert.equal(state,'play');assert.ok(pl.on)}
+  finally{console.warn=old}
+},false,'?probe=62'));
+
+test('Gipfeljagd reaches the 62 m ledge from the ground and continues in both contrast settings',()=>simulate(()=>{
+  for(const soft of [false,true]){
+    prefs.lessContrast=soft;
+    start();
+    assert.equal(pl.y,0);
+    let atLedge=false;
+    for(let n=0;n<26&&pl.y<PPM*65;n++){
+      // After a snowball hit the controls unlock when the stun wears off.
+      for(let i=0;i<120&&!canAim();i++)step(1/120);
+      assert.ok(canAim());
+      const target=P.find(p=>p.y>pl.y+8&&!p.side&&p.type!=='perch');
+      assert.ok(target);
+      // Aim for the centre of the next snowy branch after 72 physics ticks.
+      const d=72/120,vx=(target.x-pl.x)/d,vy=(target.y-pl.y)/d+G*(d+1/120)/2;
+      const speed=Math.hypot(vx,vy),pull=PULL*(speed-300)/(VMAX-300);
+      aim={sx:160,sy:310,cx:160-pull*vx/speed,cy:310+pull*vy/speed,air:false};
+      release();
+      assert.equal(pl.on,null);
+      for(let i=0;i<180&&!pl.on&&state==='play';i++){
+        step(1/120);
+        if(i%24===0)draw();
+      }
+      assert.equal(state,'play');assert.ok(pl.on);
+      draw();
+      if(Math.abs(pl.y-1848)<1)atLedge=true;
+    }
+    assert.ok(atLedge);
+    assert.ok(pl.y>=65*PPM);
+  }
+}));

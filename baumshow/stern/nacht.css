@@ -206,3 +206,6 @@ body{background:#03102b;font-weight:500}
 #standings .rank b{font-variant-numeric:tabular-nums}
 #refreshTimes{margin-top:10px;padding:6px 14px;font-size:14px}
 @media(max-width:355px){#standings .rank{font-size:13px;gap:5px}#standings .rank img{width:28px}#backHome{font-size:13px;padding:8px 10px}}
+#prefs .contrastHelp{font-size:14px;line-height:1.28;text-align:left;color:#c9dcf9;margin:6px 12px 12px}
+#qSheet button[data-setting] span{font-size:14px;color:#c5d6ef}
+#qSheet button[data-setting][aria-pressed=true] span{color:#8fffe7}

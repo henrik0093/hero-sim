@@ -100,74 +100,176 @@ const KraxFigur=(()=>{
     c.save();c.translate(x,y);c.rotate(-angle);c.scale(side*width,length/part.len);
     c.drawImage(part.im,-part.u,-part.v);c.restore();
   }
-  // Sample the pose from simulation time. No free-running physics here: seeking
-  // a replay, pausing and rendering the same frame all give the same joints.
+  // A pose contains only screen-space joints. Blend from a frozen pose on
+  // launch, wall contact and touchdown, including fast chained jumps.
+  function blendPose(to,from,u){
+    if(!from||u>=1)return to;
+    const blend=(a,b)=>{for(const k in a)if(typeof a[k]==='number')a[k]=mix(b[k],a[k],u)};
+    blend(to,from);
+    for(let i=0;i<2;i++){blend(to.arms[i],from.arms[i]);blend(to.legs[i],from.legs[i])}
+    return to;
+  }
   function pose(d,t,p,quiet){
-    const time=t*d.tempo, idle=quiet?0:1,breath=sin(time*3.65)*idle,
+    const time=t*d.tempo,idle=quiet?0:1,breath=sin(time*3.65)*idle,
       shift=sin(time*2.35)*idle,dir=p.dir||1,ground=!!p.on,
       vx=p.vx||0,vy=p.vy||0,travel=Math.max(-1,Math.min(1,vx/370)),
-      age=t-(p.takeoff??-10),land=t-(p.touch??-10),
-      air=ground?0:smooth(0,.1,age),push=ground?0:1-smooth(.04,.23,age),
-      up=air*smooth(-125,450,vy),down=air*smooth(50,-490,vy),
-      apex=air-up-down,hit=smooth(.03,.38,p.stun||0),
-      won=p.won?1:0,ride=p.rocket>0?1:0,grab=p.grab?1:0,
-      fall=down*(1-grab)*(1-ride),
-      // Absorb a faster landing deeper, then release the knees.
-      impact=ground&&land<.42?(p.force??1)*sin(land*18)*Math.exp(-land*8):0,
-      pull=ground?p.pull||0:0,side=ground?(p.aimX||0):travel,
+      age=Math.max(0,t-(p.takeoff??-10)),land=Math.max(0,t-(p.touch??-10)),
+      // Follow the velocity, including a shortened launch or a bounce.
+      lift=Math.max(185,p.launchVy||800),rise=ground?0:unit(vy/lift),
+      drive=smooth(.41,.89,rise),float=ground?0:1-smooth(24,Math.min(340,lift*.62),abs(vy)),
+      fall=ground?0:smooth(25,570,-vy),brace=ground?0:smooth(180,580,-vy),
+      reach=ground?0:smooth(-55,280,vy)*(1-.07*drive),
+      kick=ground?0:smooth(.012,.13,age)*(1-smooth(80,490,-vy)),
+      stretch=ground?0:(1-smooth(.03,.16,age))*(p.spring||0),
+      star=!ground&&p.boost?smooth(.012,.112,age)*smooth(.46,.19,age):0,
+      rebound=ground?0:smooth(.27,.025,t-(p.wallTime??-2)),
+      hit=smooth(.03,.38,p.stun||0),won=p.won?1:0,ride=p.rocket>0?1:0,
+      grip=p.grab?unit((p.grab.t||0)/.38):0,
+      hook=p.grab?sin(PI*grip):0,pull=ground?p.pull||0:0,
+      loading=ground&&land<.42?(p.force??1)*(smooth(0,.071,land)
+        -1.12*smooth(.074,.236,land)+.12*smooth(.236,.377,land)):0,
+      impact=loading*(1-pull*.75),residual=ground?(p.touchX||0)*smooth(.34,0,land):0,
+      side=ground?(p.aimX||0):travel,slide=ground?travel:0,
       wobble=p.tipsy?sin(t*6)*.103:0,
       balance=ground?Math.max(-1,Math.min(1,p.balance||0)):0,
-      lean=side*(ground?.19:.25)+shift*.027+wobble+hit*sin(t*24)*.22
-        -balance*.12-(p.grab?.side||0)*.21,
-      crouch=57*pull+88*impact+grab*35+(won?12*(1+sin(t*13)):0),
+      lean=side*(ground?.19:.14+drive*.17+reach*.08-.10*brace)+shift*.026+wobble+
+        hit*sin(t*24)*.22-balance*.17-(p.grab?.side||0)*.24*hook+
+        residual*.16-slide*.24+dir*(.09*stretch-.12*star)+travel*rebound*.16,
+      crouch=60*pull+57*impact+hook*39+abs(slide)*22+(won?14*(1+sin(t*13)):0),
       waveT=time%5.1,wave=idle*(p.menu||p.waiting?1:0)*smooth(.08,.51,waveT)*smooth(2.04,1.66,waveT)*(1-pull),
-      hipX=shift*7*(1-air)-side*pull*20+balance*4,
-      hipY=d.waist[1]-512+14+crouch+3*breath+air*4+push*(p.spring||0)*35*(1-air),
+      tap=(p.menu||p.waiting?1:0)*idle*(1-pull)*smooth(2.39,2.77,waveT)*smooth(3.43,3.04,waveT),
+      hipX=shift*7-side*pull*27+balance*8+tap*14+residual*14-travel*stretch*10,
+      hipY=d.waist[1]-512+14+crouch+3*breath+kick*9-stretch*10-float*4+tap*6,
       nod=idle*(.04*sin(time*3.25)+.032*sin(time*1.6))-.07*wave
-        -.23*lean+dir*.06*push+.072*impact+wobble+hit*.14*sin(t*25),
+        -.42*lean+dir*(.092*drive-.075*float+.066*fall)+.124*impact+wobble+hit*.14*sin(t*25),
       arms=[],legs=[];
     for(const s of [-1,1]){
-      const lead=s===dir,step=s===(p.lead||-dir),loose=s*shift;
-      let a=.4+loose*.115+.055*breath,b=.02+.17*loose;
-      a+=pull*(.65-side*s*.48)+impact*.83+abs(balance)*.66;
-      b+=pull*(1-side*s*.52)+impact*.32+abs(balance)*.5;
+      const step=s===(p.lead||-dir),loose=s*shift,forward=s*travel,
+        flutter=idle*sin(13*time+s)*fall,hand=s*(p.aimX||0);
+      let a=.39+loose*.115+.055*breath,b=.02+.17*loose;
+      a+=pull*(.65-hand*.64)+impact*.96+abs(balance)*(.77+s*balance*.29)+abs(slide);
+      b+=pull*(1-hand*.72)+impact*.29+abs(balance)*.7+abs(slide)*1.32;
       if(!ground){
-        // Opposed swing of arms and legs, full extension at take-off,
-        // floating at the apex, then spread hands for balance on descent.
-        a=mix(.81,(lead?2.36:.77)*up+(lead?1.86:1.13)*apex+1.1*down,air);
-        b=mix(1,(lead?2.85:.31)*up+(lead?2.29:1.22)*apex+1.65*down,air);
-        a+=loose*.12+s*.2*sin(t*15)*fall+push*.34;
-        b+=loose*.16+s*.35*sin(t*15-.7)*fall+push*.28;
+        // The hand opposite the leading knee reaches first. The rear arm
+        // catches up at the apex. Both wrists lead on the way down.
+        a=1.44+(.4+loose*.08)*float-.21*fall+.12*flutter;
+        b=1.88+.20*float+.19*fall+.31*flutter;
+        a=mix(a,step?.68-.3*drive:2.38+.09*drive,reach);
+        b=mix(b,step?-.12+.51*drive:3.02-.1*drive,reach);
+        a+=rebound*(forward<0?.46:-.44)+s*.24*fall*travel;
+        b+=rebound*(forward<0?.56:-.85)+s*.26*fall*travel;
+        a=mix(a,2.17+s*.16,star);b=mix(b,2.62+s*.19,star);
       }
       if(wave&&s===1){a=mix(a,1.6+.1*sin(time*13),wave);b=mix(b,2.88+.53*sin(time*13),wave)}
-      if(grab){a=s===p.grab.side?1.32:.67;b=s===p.grab.side?1.99:-.66}
+      if(p.grab){
+        const inside=s===-p.grab.side;
+        a=inside?.64-.34*hook:1.55-.73*hook;
+        b=inside?-.33-.34*hook:1.88-1.6*hook;
+      }
       if(ride){a=.48+.08*sin(t*16);b=-.65}
       if(won||p.splash){a=2+.23*sin(13*t+s);b=2.58+.25*sin(15*t+s)}
       if(hit){a=mix(a,1.6+.64*sin(t*24+s),hit);b=mix(b,2+.9*sin(t*22+s),hit)}
       const jab=s===p.punch?smooth(.36,.07,t-p.counter)*smooth(0,.08,t-p.counter):0;
       if(jab){a=mix(a,1.48,jab);b=mix(b,1.98,jab)}
       arms.push({s,a,b});
-      const footX=s*43,ankle=-51;
-      // Foreshortening at the hip lets the knees move towards the viewer
-      // while the soles stay fixed at the actual platform height.
-      const bend=unit(crouch/65),tuck=step?up*.87+apex*.62:up*.09+apex*.2;
-      let x=mix(footX,hipX+s*(49+apex*27+fall*14)-travel*(step?13:44),air);
-      let y=ankle+tuck*(-65)-air*8-(step?fall*13:0)+air*4*sin(time*13+s);
-      if(grab){x=hipX+s*54;y=ankle-(s===p.grab.side?57:19)}
+      const bend=unit(crouch/65),ankle=-51;
+      // Scissor the boots past each other at the top. On the way down
+      // return the first sole to the contact line before the other one.
+      let tuck=kick*(step?.91-.51*float:.19+.39*float)+(!step?.36*fall:0)*(1-.69*brace);
+      let x=s*43+(s<0?-tap*13:0),y=ankle-(s<0?tap*31:0),toe=s*.09;
+      if(!ground){
+        x=hipX+s*(44+float*30+kick*12+brace*8+star*38)-travel*(step?4:51)*(1-brace*.74);
+        y=ankle-67*tuck-6*float-7*stretch-12*star+(step?0:-7*fall);
+        toe+=s*(.47*tuck+.1*float+.13*star)-travel*(.17+.28*drive)*(1-brace);
+      }
+      if(p.grab){
+        const inside=s===-p.grab.side;
+        tuck=inside?1-grip:.37*hook;
+        x=hipX+s*(49+hook*19);y=ankle-65*tuck;
+      }
       if(ride){x=hipX+s*62;y=ankle-28}
       const hip=hipX+s*21,
-        kneeX=mix(hip,x,.46)+s*(5+21*bend+30*tuck+ride*24)+16*travel,
-        kneeY=mix(hipY+16,y,.46)-12*tuck-10*bend;
-      legs.push({s,hip,kneeX,kneeY,x,y,toe:s*(.09+.4*tuck+.16*apex)-travel*.18});
+        kneeX=mix(hip,x,.46)+s*(5+25*bend+34*tuck+ride*24)+16*travel+6*residual,
+        kneeY=mix(hipY+16,y,.46)-15*tuck-10*bend;
+      legs.push({s,hip,kneeX,kneeY,x,y,toe});
     }
-    return {hipX,hipY,lean,nod,arms,legs,breath,pull};
+    const result={hipX,hipY,lean,nod,arms,legs,breath,pull};
+    return blendPose(result,p.fromPose,smooth(0,p.blendTime||.09,t-(p.blendAt??-5)));
   }
-
+  function capture(id,t,p,quiet){
+    return cast[id]?pose(cast[id],t,p,quiet):null;
+  }
+  // Angular springs for a short knit scarf. Angles are measured from down,
+  // with fixed-length links. Return a fresh state so rewind never mutates
+  // a previous frame. Only the player's scarf needs to be simulated.
+  const palettes={
+    henrik:['#981124','#ee233b','#ffbe55'],eric:['#144078','#187eb4','#ffcb54'],
+    fred:['#115351','#11a487','#ffd576'],jerome:['#72265d','#c54486','#ffb46f'],
+    alica:['#b22646','#f44952','#ffd19e'],moni:['#723c9e','#bc70e9','#ffdc90'],
+    sophia:['#056673','#18babf','#ffe299'],selina:['#983069','#fa6489','#ffe0aa']
+  };
+  function scarfStep(p,t,dt,wind){
+    const n=10,last=p.scarf,chain=new Float32Array(2*n);
+    const vx=(p.vx||0)-.44*wind,vy=p.on?0:p.vy||0,
+      dir=abs(vx)>65?-Math.sign(vx):Math.sign(last?.[0])||-1,
+      strength=unit(abs(vx)/350),rise=unit(vy/630),sink=unit(-vy/650),
+      flutter=.1+.19*(strength+rise+sink);
+    for(let i=0;i<n;i++){
+      const u=(i+.5)/n;
+      const aim=dir*(1.55-.91*u+.58*strength*u-.36*rise*u+sink*(.27+.79*u))
+        +flutter*sin(t*9.4-u*6.3)*u+.085*cos(t*4.3-u*4);
+      const old=last?.[i]??aim,prev=i?chain[i-1]:aim;
+      const omega=(last?.[n+i]||0)+(aim-old)*dt*(i?340:720)+(prev-old)*dt*530;
+      chain[i+n]=omega*Math.exp(-dt*30);
+      chain[i]=Math.max(-2.66,Math.min(2.66,old+chain[i+n]*dt));
+    }
+    return chain;
+  }
+  function scarfTail(c,palette,chain,t,quiet){
+    const [deep,main,gold]=palette,pts=[[0,0]];
+    for(let i=0;i<10;i++){
+      const a=quiet?-1.49+i*.09:chain?.[i]??(-1.55+i*.082+.17*sin(t*5-i*.45));
+      pts.push([pts[i][0]+sin(a)*20,pts[i][1]+cos(a)*20]);
+    }
+    function strand(lo,hi,w,col,y=0){
+      c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(pts[lo][0],pts[lo][1]+y);
+      for(let j=lo+1;j<hi;j++){
+        const a=pts[j],b=pts[j+1];
+        c.quadraticCurveTo(a[0],a[1]+y,(a[0]+b[0])/2,(a[1]+b[1])/2+y);
+      }
+      c.lineTo(pts[hi][0],pts[hi][1]+y);c.stroke();
+    }
+    c.lineJoin='round';c.lineCap='butt';
+    strand(0,10,35,'#330e29',3);strand(0,10,34,deep);
+    strand(0,10,24,main,-4);strand(0,10,3,gold,-13);
+    strand(7,8,33,'#fff1c8');strand(8,9,33,gold);strand(9,10,33,deep);
+    c.translate(...pts[10]);c.rotate(Math.atan2(pts[10][1]-pts[9][1],pts[10][0]-pts[9][0]));
+    c.lineCap='round';c.lineWidth=5;
+    for(let j=-2;j<=2;j++){
+      c.beginPath();c.moveTo(-2,6*j);c.lineTo(12+3*sin(j),j*7+(quiet?0:4*sin(t*20+j)));
+      c.strokeStyle=j%2?gold:'#fff1d2';c.stroke();
+    }
+  }
+  function collar(c,palette){
+    const [deep,main,gold]=palette,g=c.createLinearGradient(-53,0,50,0);
+    g.addColorStop(0,deep);g.addColorStop(.47,main);g.addColorStop(1,deep);
+    c.save();c.lineCap='round';
+    for(const [dy,w,col] of [[4,28,'#491429'],[0,28,g],[9,4,gold],[-4,3,'#fff2bf']]){
+      c.beginPath();c.moveTo(-45,dy);c.quadraticCurveTo(-4,dy+23,44,dy);
+      c.lineWidth=w;c.strokeStyle=col;c.stroke();
+    }
+    c.restore();
+  }
   function paint(c,id,photo,x,y,h,t,p,quiet=false){
     const d=rig(id,photo);if(!d)return null;
     const {hipX,hipY,lean,nod,arms,legs,breath,pull}=pose(d,t,p,quiet);
     const [cx,cy]=d.waist,[nx,ny]=d.neck,scale=h/500;
     c.save();c.translate(x,y);c.scale(scale,scale);
+    const neckX=(nx-cx)*.8,neckY=ny-cy+breath*1.7+pull*4;
+    if(!p.ghost){
+      c.save();c.translate(hipX,hipY);c.rotate(lean);c.translate(neckX,neckY+3);
+      c.rotate(-lean);scarfTail(c,palettes[id],p.scarf,t,quiet);c.restore();
+    }
     // The overlapping denim yoke sits behind both articulated legs.
     c.fillStyle='#192334';c.beginPath();c.ellipse(hipX,hipY+9,48,25,0,0,2*PI);c.fill();
     for(const {s,hip,kneeX,kneeY,x:fx,y:fy,toe} of legs){
@@ -181,26 +283,27 @@ const KraxFigur=(()=>{
     c.translate(hipX,hipY);c.rotate(lean);
     const shoulderY=d.arm[1]-cy+breath*1.8;
     for(const {s,a,b} of arms){
-      const x=s*53,len=51;
+      const x=s*53,len=54;
       link(c,d.sleeve,x,shoulderY,s*a,len,s*d.side,1.14);
-      link(c,d.cuff,x+s*len*sin(a),shoulderY+len*cos(a),s*b,45,s*d.side,1.14);
+      link(c,d.cuff,x+s*len*sin(a),shoulderY+len*cos(a),s*b,49,s*d.side,1.14);
     }
     c.drawImage(d.shirt,-79,-158);
     // A real pivot at the collar, with the original face kept at a fixed
     // aspect ratio. Return the head position for the crown and sparkles.
-    const neckX=(nx-cx)*.8,neckY=ny-cy+breath*1.7+pull*4;
     if(id==='selina'||id==='alica'||id==='sophia'){
       const neck=c.createLinearGradient(neckX-18,0,neckX+17,0);
       neck.addColorStop(0,'#a35236');neck.addColorStop(.58,'#dc9064');neck.addColorStop(1,'#ac5939');
       c.fillStyle=neck;
       c.beginPath();c.ellipse(neckX,ny-cy-9,18,17,0,0,PI*2);c.fill();
     }
-    c.translate(neckX,neckY);c.rotate(nod);
+    c.translate(neckX,neckY);
+    if(!p.ghost)collar(c,palettes[id]);
+    c.rotate(nod);
     c.drawImage(d.head,-120,-ny);
     c.restore();
     const rot=lean+nod;
     return {x:x+scale*(hipX+neckX*cos(lean)-neckY*sin(lean)+ny*sin(rot)),
       y:y+scale*(hipY+neckX*sin(lean)+neckY*cos(lean)-ny*cos(rot)),rot};
   }
-  return {paint};
+  return {paint,capture,scarfStep};
 })();
