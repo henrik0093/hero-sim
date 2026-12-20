@@ -1,0 +1,419 @@
+'use strict';
+// This script shares the game's fixed-step clock. The atlas and unlocks belong to each player.
+const glowStyles=[
+  [0,'Mondlicht','#99eaff','#e9ffff'],
+  [3,'Goldstaub','#ffb332','#fff6a2'],
+  [8,'Nordlicht','#37f9c4','#9d8aff'],
+  [15,'Glutspur','#fc3564','#ffcb51'],
+  [24,'Sternenkrone','#fff1ac','#ff80e2']
+];
+const night={samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,scale:1,lag:0,fast:0,modeTip:0};
+const lights=()=>lsGet('lights_'+me,{});
+const totalLights=()=>Object.values(lights()).reduce((a,b)=>a+b,0);
+const routeName=()=>mode==='classic'?'Gipfeljagd':mode==='sprint'?'100 m Sprint':ZONES[race.index][1];
+const nextZone=m=>{const z=ZONES[zoneOf(m)+1];return z?z[1]+' in '+(z[0]-m)+' m':'Über den Wolken'};
+const format=n=>Number(n).toLocaleString('de-DE');
+function setupNight(){
+  setupRecap();
+  $('trial').hidden=!window.KRAX_PREVIEW;
+  $('profile').onclick=$('cast').onclick=()=>openDrawer('whoBox');
+  $('settings').onclick=()=>openDrawer('prefs');
+  $('close').onclick=closeDrawer;
+  $('drawer').onclick=e=>{if(e.target===$('drawer'))closeDrawer()};
+  for(const el of document.querySelectorAll('[data-open]'))el.onclick=()=>openDrawer(el.dataset.open);
+  $('qBtn').onclick=()=>pauseGame(true);
+  $('qGo').onclick=()=>pauseGame(false);
+  $('qHome').onclick=home;
+  $('restart').onclick=()=>{endAttempt();start()};
+  addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(state==='replay')exitRecap();
+    else if(!$('drawer').hidden)closeDrawer();
+    else if(state==='play')pauseGame(!window.__paused);
+    else if(state==='over')home();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame(true)});
+  window.addEventListener('pagehide',()=>{if(state==='play')pauseGame(true)});
+  $('who').innerHTML=PEOPLE.map(p=>'<button data-id="'+p.id+'"><img src="img/h_'+p.id+'.png" alt="">'+p.name+'</button>').join('');
+  for(const b of $('who').children)b.onclick=()=>{
+    me=b.dataset.id;lsSet('bb_me',me);GH=[];chooseStage();refreshProfile();closeDrawer();
+    if(!window.KRAX_PREVIEW)loadBoard().then(loadKrax);
+  };
+  for(const b of document.querySelectorAll('[data-setting]')){
+    b.dataset.label=b.textContent;
+    b.onclick=()=>{
+      const k=b.dataset.setting;prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
+      syncPrefs();if(prefs.effects){audioOn();chord(784)}
+    };
+  }
+  const r=rngMaker(272);
+  for(let i=0;i<42;i++){
+    const t=document.createElement('i');
+    t.style.cssText='left:'+100*r()+'%;animation-delay:-'+r()*17+'s;animation-duration:'+(5+r()*14)+'s;width:'+(1+3*r())+'px';
+    $('glints').appendChild(t);
+  }
+  for(const [x,y] of [[11,18],[79,22],[52,28],[89,5],[20,42],[33,66],[66,67],[73,50]]){
+    const t=document.createElement('b');t.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:-'+r()*4+'s';$('glints').appendChild(t);
+  }
+  img('gifts','stern/gifts.webp');img('canopy','stern/fir.webp');img('laterne','stern/laterne.svg');img('bough','stern/bough.webp');
+  syncPrefs();chooseStage();refreshProfile();
+}
+function chooseStage(){
+  const stamps=lsGet(stampsKey(),{});
+  $('practice').value=String(Math.max(0,ZONES.findIndex((z,i)=>!stamps[i])));
+}
+function syncPrefs(){
+  document.body.classList.toggle('still',!prefs.motion);
+  for(const b of document.querySelectorAll('[data-setting]')){
+    const on=prefs[b.dataset.setting];b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=b.dataset.label+'<span>'+(on?'An':'Aus')+'</span>';
+  }
+  $('engine').textContent=!prefs.quality?'Energiesparansicht mit gezeichneten Ästen.':world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
+}
+function openDrawer(id){
+  const panel=$('drawer');
+  $('drawerTitle').textContent=({atlas:'Lichterreise',whoBox:'Wer klettert?',prefs:'Einstellungen',journal:'Rekorde',guide:'Spieltipps'})[id];
+  for(const e of panel.querySelectorAll('section'))e.hidden=e.id!==id;
+  for(const e of $('who').children)e.classList.toggle('on',e.dataset.id===me);
+  if(id==='atlas')renderAtlas();
+  if(id==='journal')renderJournal();
+  if(id==='prefs')syncPrefs();
+  panel.hidden=false;panel.querySelector('.paper').scrollTop=0;
+  $('stage').inert=true;
+}
+function closeDrawer(){$('stage').inert=false;$('drawer').hidden=true}
+function endAttempt(){
+  if(!window.KRAX_PREVIEW&&state==='play'&&mode==='classic'&&window.BBplay)BBplay.end('abort');
+}
+function home(){
+  endAttempt();state='menu';runSerial++;cancelInput();hideHint();pauseGame(false);stopMusic();
+  $('banner').className=$('cb').className='';$('hud').classList.add('hidden');
+  $('over').classList.add('hidden');$('menu').classList.remove('hidden');$('qBtn').hidden=true;
+  $('practice').value=String(race.index);refreshProfile();
+}
+let pausedAt=0;
+function pauseGame(on){
+  if(on&&state!=='play')return;
+  if(on===!!window.__paused)return;
+  window.__paused=on;$('qSheet').hidden=!on;cancelInput();
+  if(on){
+    pausedAt=performance.now();stopMusic();
+    $('pauseZone').textContent=routeName()+' · '+Math.floor(maxY/PPM)+' m';
+    $('pauseTip').textContent=mode==='train'?night.count+' von 3 Laternen entzündet.':mode==='sprint'?'Jede Glocke spart 0,75 Sekunden.':TDAY.task.t+(taskDone?' · geschafft!':' · Tagesaufgabe');
+  }else{
+    last=performance.now();runT0+=last-pausedAt;acc=0;
+    if(state==='play')playMusic();
+  }
+}
+function lampString(n){
+  return '<span class="litrow" aria-label="'+n+' von 3 Laternen">'+[0,1,2].map(i=>'<img alt="" class="'+(n>i?'lit':'')+'" src="stern/laterne.svg">').join('')+'</span>';
+}
+function renderAtlas(){
+  const high=lights(),t=lsGet(stampsKey(),{}),n=totalLights();
+  const next=glowStyles.find(g=>g[0]>n);
+  $('atlas').innerHTML='<p>Lande auf den Laternenästen und schaffe 50 m. Dein bestes Ergebnis pro Etappe zählt.</p>'+
+    '<div class="tally"><b>'+n+' / 24</b>'+(next?next[1]+' ab '+next[0]+' Lichtern':'Alle Spuren freigespielt!')+'</div>'+
+    '<div id="map">'+ZONES.map(([m,title],i)=>'<button data-route="'+i+'" style="background-image:linear-gradient(0deg,#020b23eb,#07183022),url(img/bg_k'+i+'.jpg)">'+
+    '<small>'+(i+1)+' · '+(t[i]?secs(t[i]):m+' m')+'</small><strong>'+title+'</strong>'+lampString(high[i]||0)+'</button>').join('')+'</div>';
+  for(const b of $('map').children)b.onclick=()=>{
+    $('practice').value=b.dataset.route;selectMode('train');start();
+  };
+}
+function renderJournal(){
+  const lb=lsGet('bb_krax_best',{}),spr=lsGet(sprintKey(),null),n=totalLights(),style=lsGet('thread_'+me,0);
+  const rows=PEOPLE.map(p=>[p,lsGet('score_'+p.id,null)]).filter(a=>a[1]).sort((a,b)=>b[1].s-a[1].s);
+  $('personal').innerHTML='<div class="record">'+
+    '<img src="img/h_'+me+'.png" alt=""> <div>'+nm(me)+'<b>'+format(lb.s||0)+' Punkte</b></div><strong>'+(lb.m||0)+' m</strong></div>'+
+    '<div class="tally"><b>100 m</b>'+(spr?secs(spr.time):'Noch keine Zeit')+'</div>'+
+    '<div class="tally"><b>Sprungspur</b>'+n+' von 24 Lichtern</div>'+
+    '<div id="styles">'+glowStyles.map(([min,name,c,d],i)=>'<button data-style="'+i+'" style="--c:'+c+';--d:'+d+'" aria-pressed="'+(style===i)+'" '+(n<min?'disabled':'')+'><i></i>'+name+'<span>'+(n<min?min+' Lichter':i===style?'Aktiv':'Wählen')+'</span></button>').join('')+'</div>'+
+    (window.KRAX_PREVIEW?'<h3>Gipfeljagd auf diesem Gerät</h3>'+(rows.map(([p,r],i)=>'<div class="rank"><strong>'+(i+1)+'</strong><img alt="" src="img/h_'+p.id+'.png">'+p.name+'<span>'+r.m+' m</span><b>'+format(r.s)+'</b></div>').join('')||'<p>Hier erscheinen eure besten Proberunden.</p>'):'');
+  for(const b of $('styles').children)b.onclick=()=>{lsSet('thread_'+me,+b.dataset.style);renderJournal()};
+  const done=lsGet('bb_krax_task_'+TDAY.k,false);
+  $('taskBox').innerHTML='<b class="h">Tagesaufgabe · '+(done?'Geschafft':'+100 Punkte')+'</b>'+TDAY.task.t;
+  $('kInfo').hidden=window.KRAX_PREVIEW;
+  if(!window.KRAX_PREVIEW&&window.BBday)BBday(GAME,me,PEOPLE,['dayBox']);
+}
+function nightStart(){
+  clearRecap();
+  Object.assign(night,{samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,sampleT:0,lag:0,fast:0,queued:null,nextParcel:20,magnet:0,parcel:null,delivered:-1,
+    style:glowStyles[lsGet('thread_'+me,0)]||glowStyles[0]});
+  lastCam=cam;
+  $('lamps').hidden=mode!=='train';$('lamps').innerHTML=lampString(0);
+  $('hud').classList.toggle('journey',mode==='train');
+  if(window.KRAX_PREVIEW){
+    KINFO.flags=lsGet('flags',{});for(const f of Object.values(KINFO.flags))f.local=0;
+    GH=[];const pb=lsGet('score_'+me,null);
+    if(mode==='classic'&&prefs.ghost&&pb?.data?.length>=12)GH.push({id:me,role:'Bestlauf',local:true,level:pb.m,score:pb.s,data:pb.data});
+  }
+  if(mode!=='train')return;
+  // Anchor lamps to three distinct, reachable primary platforms without advancing the course RNG.
+  const path=P.filter(p=>p.y>race.base+3*PPM&&p.y<race.finish-1.6*PPM&&!p.side&&!['ground','perch','star'].includes(p.type));
+  for(const h of [10,25,40]){
+    const target=race.base+h*PPM;
+    const cost=p=>Math.abs(p.y-target)+(p.bell?65:0)+(p.type==='crack'?40:0);
+    const a=path.filter(p=>!p.lantern).sort((a,b)=>cost(a)-cost(b))[0];
+    if(a){a.lantern=true;night.lanterns.push(a)}
+  }
+}
+function lightLanding(p){
+  if(p.parcel&&!p.opened){
+    p.opened=true;night.magnet=T+8;stats.gifts++;SFX.big();buzz(24);
+    night.shines.push({x:p.x,y:p.y,t:T,col:'#fff596'});
+    addBonus(50,p.x,p.y+80,'Schlittenpost');hint('Geschenksog · 8 Sekunden<i>Plätzchen, Sterne und Geschenke fliegen zu dir.</i>',2);
+  }
+  if(!p.lantern||p.lit)return;
+  p.lit=true;night.count++;$('lamps').innerHTML=lampString(night.count);
+  freeze=Math.max(2,freeze);pl.inv=Math.max(pl.inv,1.3);
+  const pitch=[523,659,784][night.count-1];
+  chord(pitch);night.shines.push({x:p.x,y:p.y,t:T,col:'#ffd056'});
+  float(p.x,p.y+78,'Licht '+night.count+' / 3','#ffe083',1);
+  if(night.count===3){firework(3,120);banner('Alle Lichter an!','Jetzt noch ins Ziel.')}
+}
+function nightStep(dt){
+  parcelStep(dt);
+  night.sampleT-=dt;
+  if(night.sampleT<=0){
+    night.sampleT+=1/8;night.samples.push(Math.round((pl.y-race.base)/PPM*10)/10);
+    if(night.samples.length>4800)night.samples.shift();
+  }
+  if(T-night.stamp>.015){
+    night.stamp=T;
+    if(!pl.on&&!pl.grab)night.ribbon.push({x:pl.x,y:pl.y+9,t:T});
+    while(night.ribbon.length&&(T-night.ribbon[0].t>.34||night.ribbon.length>23))night.ribbon.shift();
+    while(night.shines.length&&T-night.shines[0].t>1)night.shines.shift();
+  }
+}
+function nightHud(m,gap){
+  $('top').classList.toggle('hot',fever>0);
+  $('route').classList.toggle('danger',started&&gap<=4&&fever<=0&&freeze<=0);
+  if(mode==='classic'){
+    const z=zoneOf(m),from=ZONES[z][0],to=ZONES[z+1]?.[0]||from+250;
+    $('top').style.setProperty('--progress',clamp((m-from)/(to-from)*100,0,100)+'%');
+  }else $('top').style.setProperty('--progress','0%');
+}
+function nightResult(won){
+  $('film').hidden=recap.frames.length<8;
+  const m=Math.floor(maxY/PPM),s=pts();
+  $('over').scrollTop=0;$('banner').className='';
+  $('oKicker').textContent=routeName()+(window.KRAX_PREVIEW?' · Proberunde':'');
+  if(mode==='classic'&&window.KRAX_PREVIEW){
+    const best=lsGet('score_'+me,null);
+    if(started&&(!best||s>best.s))lsSet('score_'+me,{m,s,data:GREC});
+  }
+  const box=$('summary');box.innerHTML='';
+  if(mode==='train'){
+    const high=lights(),n=totalLights();
+    if(won&&night.count>(high[race.index]||0)){high[race.index]=night.count;lsSet('lights_'+me,high)}
+    const unlocked=glowStyles.findIndex(g=>g[0]>n&&g[0]<=totalLights());
+    if(unlocked>0)lsSet('thread_'+me,unlocked);
+    box.innerHTML=lampString(night.count);
+    $('oSub').textContent=unlocked>0?glowStyles[unlocked][1]+' freigespielt und aktiviert!':won?totalLights()+' von 24 Lichtern gesammelt':'Erreiche das Ziel, um die Lichter zu behalten.';
+  }else if(mode==='classic'){
+    $('oSub').innerHTML+='<div class="breakdown">'+format(m*10)+' Höhenpunkte <span>+</span> '+format(bonus)+' Bonus</div>';
+    $('oGoal').textContent=stats.perf?stats.perf+' perfekte Landung'+(stats.perf===1?'':'en')+' bei '+stats.jumps+' Sprüngen':'Ziele auf den goldenen Streifen.';
+    if(night.samples.length>=4)drawGraph(box);
+  }
+  $('changeMode').textContent=mode==='train'?'Etappen auswählen':'Zum Startbild';
+  $('changeMode').onclick=()=>{home();if(mode==='train')openDrawer('atlas')};
+}
+function drawGraph(box){
+  const arr=night.samples,peak=Math.max(1,...arr),top=arr.indexOf(peak);
+  const points=arr.map((h,i)=>[+(300*i/(arr.length-1)).toFixed(1),+(47-clamp(h/peak,0,1)*39).toFixed(1)]);
+  const path='M'+points.map(p=>p.join(' ')).join(' L');
+  const [x,y]=points[Math.max(0,top)];
+  box.innerHTML='<svg viewBox="-4 0 308 50" role="img" aria-label="Höhenverlauf"><defs><linearGradient id="rise" x2="0" y2="1"><stop stop-color="#66eeff" stop-opacity=".44"/><stop offset="1" stop-color="#66eeff" stop-opacity=".02"/></linearGradient></defs><path d="'+path+' L300 50 L0 50Z" fill="url(#rise)"/><path d="'+path+'" stroke="#8cecff" fill="none" stroke-width="2" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffdb6a"/></svg>';
+}
+// Pulses, flight ribbons and the guiding lights all live in the same camera space.
+function sparkle(x,y,r,angle,col){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();
+  ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.1,-r*.1,r*.74,0);ctx.quadraticCurveTo(r*.1,r*.1,0,r);
+  ctx.quadraticCurveTo(-r*.1,r*.1,-r*.74,0);ctx.quadraticCurveTo(-r*.1,-r*.1,0,-r);
+  ctx.fillStyle=col;ctx.fill();ctx.restore();
+}
+function drawLanterns(){
+  drawPost();
+  if(mode!=='train')return;
+  for(const p of night.lanterns){
+    const y=sy(p.y)-23,x=p.x-(p.bell?p.w*.27:0);
+    if(p.fall||y<-60||y>LH+50)continue;
+    ctx.save();
+    if(p.lit){
+      glow(p.x,y+24,56,'#ffb62c',.68);
+      for(let i=0;i<5;i++)sparkle(p.x+Math.sin(i*4+T)*24,y+18-(T*21+i*8)%42,3,T,'#ffe899');
+    }else{
+      const k=y+Math.sin(T*3+p.id)*2;
+      glow(x,k,47,'#ffa015',.84);glow(x,k,24,'#ffe469',.52);
+      dimg('laterne',x,k,38,{c:true,rot:.08*Math.sin(T*4)});
+      for(let i=0;i<3;i++)sparkle(x+Math.sin(T*2+i*2)*20,k+Math.cos(T*2+i*2)*20,3.8,T,'#fffaae');
+    }
+    ctx.restore();
+  }
+}
+function drawSilk(){
+  const arr=night.ribbon,col=fever>0?'#ff8b1e':night.style[2],edge=fever>0?'#fff08c':night.style[3];
+  ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+  for(let i=1;i<arr.length;i++){
+    const p=arr[i],q=arr[i-1],a=clamp(1-(T-p.t)/.34,0,1);
+    if(p.t-q.t>.036)continue;
+    ctx.beginPath();ctx.moveTo(q.x,sy(q.y));ctx.lineTo(p.x,sy(p.y));
+    ctx.strokeStyle=col;ctx.lineWidth=(fever>0?15:9)*a+.1;ctx.globalAlpha=.28*a;ctx.stroke();
+    ctx.strokeStyle=edge;ctx.lineWidth=3*a+.1;ctx.globalAlpha=.8*a;ctx.stroke();
+    if(i%3===0)sparkle(p.x+12*Math.sin(p.t*56),sy(p.y)+8,a*6,p.t*8,edge);
+  }
+  ctx.restore();
+  if(pl.on&&state==='play'&&!started){
+    const a=sy(pl.y),k=(T*1.25)%1;
+    ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#ffde81';ctx.globalAlpha=.9*(1-k);
+    ctx.beginPath();ctx.ellipse(pl.x,a,20+24*k,4+4*k,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+}
+function traceShot(f,c,blind){
+  if(blind||!f.dots.length)return;
+  ctx.save();ctx.strokeStyle=c;ctx.globalAlpha=.48;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pl.x,sy(pl.y));
+  for(const d of f.dots)ctx.lineTo(d.x,sy(d.y));
+  if(f.p)ctx.lineTo(f.x,sy(f.p.y));ctx.stroke();
+  const t=(T*1.5)%1,d=f.dots[Math.floor(t*f.dots.length)];
+  ctx.globalAlpha=1;glow(d.x,sy(d.y),17,c,.7);sparkle(d.x,sy(d.y),6,T*5,'#fff');
+  ctx.restore();
+}
+function nightOverlay(){
+  if(state!=='play')return;
+  for(const s of night.shines){
+    const t=T-s.t;
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,x=s.x+Math.cos(a)*76*t,y=sy(s.y)-25+Math.sin(a)*58*t-35*t;
+      sparkle(x,y,7*(1-t),a+t*3,s.col);
+    }
+  }
+  if(!started&&!aim&&pl.on&&autoGo===0&&prefs.motion){
+    const t=(T*.8)%1,y=sy(pl.y)+28+39*t;
+    ctx.save();ctx.globalAlpha=Math.sin(t*Math.PI);ctx.strokeStyle='#062149';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(180,y-20);ctx.lineTo(180,y);ctx.moveTo(172,y-8);ctx.lineTo(180,y);ctx.lineTo(188,y-8);ctx.stroke();
+    ctx.strokeStyle='#fff7d6';ctx.lineWidth=2.3;ctx.stroke();ctx.restore();
+  }
+  if(fever>0){
+    for(let i=0;i<10;i++){
+      const y=LH-((T*200+i*97)%LH),x=i%2?7:LW-7;
+      glow(x,y,55,'#ff8900',.26);sparkle(x,y,6,T*2+i,'#fff09a');
+    }
+  }
+  if(aim?.air&&slow){
+    ctx.save();ctx.strokeStyle='#fff2a1';ctx.lineWidth=3;ctx.beginPath();
+    ctx.arc(pl.x,sy(pl.y)-32,38,-Math.PI/2,Math.PI*2*(1-aim.t/1.5)-Math.PI/2);ctx.stroke();ctx.restore();
+  }
+}
+function checkFrame(dt){
+  if(!worldActive||!prefs.quality)return;
+  night.lag=Math.max(0,night.lag+(dt>.026?1:-.35));
+  night.fast=dt<.019?night.fast+1:0;
+  if(night.lag>26){night.scale=Math.max(.56,night.scale-.14);night.lag=night.fast=0}
+  if(night.fast>240){night.scale=Math.min(1,night.scale+.08);night.fast=0}
+}
+function chord(f){
+  // Tuned chimes with a short strike and a much softer, long shimmer.
+  for(const [mul,volume,decay] of [[1,.056,.42],[2,.021,.34],[3.008,.012,.22],[4.2,.005,.12]]){
+    tone(f*mul,decay,'sine',volume);
+  }
+}
+function foreground(){
+  const y=sy(0);
+  if(y>LH+10||!ok(IM.gifts))return;
+  ctx.save();
+  const g=ctx.createLinearGradient(0,y,0,y+206);
+  g.addColorStop(0,'#7096d000');g.addColorStop(.51,'#4368aaae');g.addColorStop(1,'#0e2859');
+  ctx.fillStyle=g;ctx.fillRect(-2,y,364,LH-y);
+  const x=prefs.motion?clamp((180-pl.x)*.08,-12,12):0;
+  ctx.drawImage(IM.gifts,x-20,y-29,400,200);
+  const shade=ctx.createLinearGradient(0,y+121,0,y+176);
+  shade.addColorStop(0,'#132b5b00');shade.addColorStop(.9,'#122c58');shade.addColorStop(1,'#122c58');
+  ctx.fillStyle=shade;ctx.fillRect(0,y+121,LW,LH);
+  glow(x+327,y+57,58,'#ffa33a',.26+.04*Math.sin(T*8));
+  ctx.restore();
+}
+// The sleigh signals a detour, never a compulsory jump. Selection is by height, not elapsed time.
+function parcelStep(dt){
+  if(mode!=='classic'||!started)return;
+  if(maxY/PPM>=night.nextParcel-15){
+    const target=night.nextParcel*PPM;
+    const p=P.slice(lb(target)).find(a=>!a.side&&!a.bell&&a.type==='normal'&&a.y<target+16*PPM&&!ITEMS.some(i=>i.on===a));
+    if(p){p.parcel=true;night.parcel=p;night.delivered=-1}
+    night.nextParcel+=65;
+  }
+  const p=night.parcel;
+  if(p&&night.delivered<0&&sy(p.y)>80){
+    night.delivered=T;
+    if(!lsGet('bb_krax_post',false)){
+      hint('Schlittenpost!<i>Lande auf dem Ast mit dem goldenen Päckchen.</i>',2.4);
+      lsSet('bb_krax_post',true);
+    }
+    chord(659);
+  }
+  if(T>=night.magnet)return;
+  for(const item of ITEMS){
+    if(item.got||!['cookie','geschenk','stern'].includes(item.k))continue;
+    const dx=pl.x-item.x,dy=pl.y+25-item.y;
+    if(dx*dx+dy*dy<125*125||item.moving){
+      item.on=null;item.moving=true;
+      item.x+=dx*Math.min(1,dt*16);item.y+=dy*Math.min(1,dt*16);
+      if(dx*dx+dy*dy<29*29)collect(item);
+    }
+  }
+}
+function drawPost(){
+  if(mode!=='classic')return;
+  const p=night.parcel;
+  ctx.save();
+  if(p&&night.delivered>=0){
+    const t=T-night.delivered,x=p.x,y=sy(p.y);
+    if(!p.opened&&y<LH+60){
+      const k=y-25+2*Math.cos(T*4);
+      glow(x,k,52,'#ffb526',.78);
+      dimg('geschenk',x,k,37,{c:true,rot:.08*Math.sin(T*4)});
+      for(let j=0;j<5;j++)sparkle(x+23*Math.sin(T*2+j*1.257),k+22*Math.cos(T*2+j*1.257),4,T,'#ffec92');
+      ctx.strokeStyle='#ffde65';ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(x-p.w*.45,y+3);ctx.lineTo(x+p.w*.45,y+3);ctx.stroke();
+    }
+    if(t<2.1&&prefs.motion){
+      const sx=-59+t*232,py=LH*.21+19*Math.sin(t*2.7);
+      for(let j=0;j<12;j++)sparkle(sx-j*7,py+5*Math.sin(j+T*5),4-j*.29,T,'#ffd582');
+      dimg('sled',sx,py+13,42,{rot:.13*Math.cos(t*2.7)});
+    }
+  }
+  if(night.magnet>T){
+    for(let i=0;i<8;i++){
+      const a=i*.785+T*3,r=60-((T*68+i*10)%38);
+      sparkle(pl.x+Math.cos(a)*r,sy(pl.y)-30+Math.sin(a)*r,5,a,'#fff0ab');
+    }
+  }
+  ctx.restore();
+}
+function winterSky(height){
+  // Faint curtains behind the branches at altitude. Their own depth keeps the jump surface still.
+  if(!prefs.motion)return;
+  ctx.save();
+  if(height>540){
+    const alpha=clamp((height-540)/160,0,1);
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<2;i++){
+      const y=LH*(.25+i*.12)+36*Math.sin(T*.27+height*.008+i*3);
+      const g=ctx.createLinearGradient(0,y-135,0,y+69);
+      g.addColorStop(0,'#1c534500');g.addColorStop(.64,i?'#8a57e2':'#24ebb9');g.addColorStop(1,'#0a384600');
+      ctx.fillStyle=g;ctx.globalAlpha=.18*alpha;
+      ctx.beginPath();ctx.moveTo(-2,y-160);ctx.lineTo(LW+2,y-160);
+      for(let x=LW+2;x>=-4;x-=5)ctx.lineTo(x,y+36*Math.sin(x/86+T*.6+i)+12*Math.cos(x/39-T*.33));
+      ctx.fill();
+    }
+  }
+  const u=(T/7.2)%1*5;
+  if(u<1){
+    const x=LW+42-u*(LW+110),y=LH*.08+u*203;
+    ctx.globalAlpha=Math.sin(u*Math.PI);ctx.globalCompositeOperation='lighter';
+    const fade=ctx.createLinearGradient(x,y,x+87,y-38);
+    fade.addColorStop(0,'#fff8c5');fade.addColorStop(1,'#97e3ff00');
+    ctx.fillStyle=fade;ctx.beginPath();ctx.moveTo(x,y-1.6);ctx.lineTo(x+87,y-38);ctx.lineTo(x,y+1.6);ctx.fill();
+    sparkle(x,y,5,T,'#fff4d8');glow(x,y,15,'#feaf66',.25);
+  }
+  ctx.restore();
+}

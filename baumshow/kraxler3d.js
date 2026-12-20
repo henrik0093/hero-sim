@@ -67,64 +67,71 @@ export function createWorld(){
     cylinder(x,y-r*.05,z,r*1.012,r*.095,r*1.012,gold);
     cylinder(x,y-r*.24,z,r*.986,r*.044,r*.986,gold);
   }
-  // An evergreen spray has its own needle geometry, reused at varying depths.
-  function spruce(){
-    const pos=[],rgb=[],r=rngMaker(812);
-    function tri(a,b,c,shade){
-      pos.push(...a,...b,...c);color.set(shade);for(let n=0;n<3;n++)rgb.push(color.r,color.g,color.b);
-    }
-    for(let i=0;i<18;i++){
-      const u=i/18,angle=i*2.4,rad=.24*(1-u*.72),v=Math.cos(angle)*rad,z=Math.sin(angle)*rad;
-      const shade=[0x087062,0x085146,0x0d6250,0x1c8971,0x084439][i%5];
-      for(let j=0;j<6;j++){
-        const t=j/6,x=u+t*.16,y=v*t,w=z*t;
-        const tip=[x+.09+r()*.05,y+.065*(j%2?1:-1),w+.08*(r()-.5)];
-        tri([x,y,w],[x+.035,y+.03,w-.023],tip,shade);
-        tri([x,y,w],[x+.04,y-.026,w+.04],tip,shade);
-      }
-    }
-    const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
-    return batch(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),440);
+  // Printed colour on cut-out, depth-tested planes. Instancing keeps the whole canopy to one draw.
+  function illustratedPlane(url,limit){
+    const map=new THREE.TextureLoader().load(url);
+    map.colorSpace=THREE.SRGBColorSpace;
+    const paint=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,alphaTest:.32});
+    const stamp=batch(new THREE.PlaneGeometry(1,1),paint,limit);
+    return (...args)=>{if(!map.image)return false;stamp(...args);return true};
   }
-  const sprig=spruce();
+  const fir=illustratedPlane('stern/fir.webp',60);
+  const ledge=illustratedPlane('stern/bough.webp',44);
+  const trim=new THREE.Color();
+  // Rounded double loops, folded tails and a gold bead.
+  const satin=batch(new THREE.TorusGeometry(1,.38,6,16),glossy,50);
+  function ribbon(x,y,z,k){
+    for(const dir of [-1,1]){
+      const a=dir*.38;
+      satin(x+dir*11*k,y+4*k,z,10*k,6*k,9*k,0xc80d32,a,dir*.15);
+      block(x+dir*7*k,y-10*k,z,7*k,22*k,3*k,0xa80724,a);
+      block(x+dir*9*k,y-9*k,z+1.5,1.1*k,22*k,1,0xffbc53,a);
+    }
+    orb(x,y,z+4,5*k,5*k,4*k,gold);
+  }
   function tree(){
     if(cam>TREE_TOP+350)return;
     const top=Math.min(cam+LH+360,TREE_TOP),bottom=Math.max(-120,cam-370);
     const radius=36-19*clamp(cam/TREE_TOP,0,1);
     cylinder(180,(top+bottom)/2,-149,radius,top-bottom,radius,0x582623);
-    for(let i=0;i<18;i++){
-      const a=i*Math.PI/9;
+    for(let i=0;i<13;i++){
+      const a=i*Math.PI*2/13;
       cylinder(180+Math.sin(a)*radius,(top+bottom)/2,-149+Math.cos(a)*radius,
-        3+i%4,top-bottom,4,[0x72362a,0x482022,0x854633][i%3]);
+        3+i%5,top-bottom,5,[0x302336,0x23182b,0x542a2a][i%3]);
     }
-    for(let k=Math.floor(bottom/127);k*127<top;k++){
-      const y=k*127,r=rngMaker(k*13+778);
+    const z=zoneOf(Math.max(0,pl.y/PPM));
+    trim.set([0x829caf,0x9fafcb,0xbd91ba,0x92cafa,0xd39883,0x8795ba,0x92cce9,0xc8bcff][z]);
+    for(let k=Math.floor(bottom/147);k*147<top;k++){
+      const y=k*147,r=rngMaker(k*13+778);
       for(const side of [-1,1]){
-        const len=139+r()*76,z=-225+r()*102;
-        const tilt=side*(.21+r()*.27);
-        line([180,y+50,-152],[180+side*len,y-27,z],7,0x43252a);
-        for(let j=0;j<13;j++){
-          const t=j/13,x=180+side*t*len,h=y+48-78*t,d=z+r()*48;
-          const size=(78+r()*51)*(1-t*.26);
-          sprig(x,h,d,size,size,size,0xffffff,-Math.abs(tilt)+(r()-.5)*.98,side<0?Math.PI:0);
-          if(j%3===0)snow(x+side*23,h+6,d+20,26,4+r()*6,18,0xc0e2f5,-side*.27);
-          if(j%3===1)lamp(x+side*13,h-8,d+37,1.9+.38*Math.sin(T*3+j+k),j%2?0xa9ffff:0xffae35);
+        const width=180+r()*95,depth=-265+r()*90;
+        const tilt=(.14+r()*.33),h=y+33+r()*18;
+        // Two layers of blue shaded fir behind the warm playable ledges.
+        for(let l=0;l<2;l++){
+          const w=width*(l?.75:1),d=depth+l*68;
+          fir(180+side*w*.46,h-l*49,d,w,w*.47,1,l?trim:0x688394,
+              tilt-.25+Math.sin(k+T*.86)*.016,side<0?Math.PI:0);
+          for(let j=1;j<=4;j++){
+            const t=j/5;
+            lamp(180+side*w*t,h-l*49-w*t*.13,d+4,1.45+.32*Math.sin(j+T*2+k),j%2?0xffaa23:0x97dbff);
+          }
         }
-        const bx=180+side*(85+r()*98),by=y-34,depth=z+50;
+        const offset=width*(.50+r()*.26);
+        const bx=180+side*offset,by=h-67,dd=depth+79;
+        line([180+side*offset*.8,h,depth],[bx,by+34,dd],.85,0xb18a3d);
         const swing=5*Math.sin(T*1.35+k+side);
-        line([bx,by+33,depth],[bx+swing,by,depth],.75,gold);
-        bauble(bx+swing,by-13,depth,11+r()*8,[red,gold,0x106ab8,0xb51449][Math.abs(k+(side>0?1:0))%4]);
+        line([bx,by+34,dd],[bx+swing,by,dd],.74,gold);
+        bauble(bx+swing,by-13,dd,11+r()*8,[0xbe0a2e,gold,0x144eac,0x8e0737][Math.abs(k+(side>0?1:0))%4]);
+        if((k+side+1)%3===0)ribbon(bx,by+27,dd,.72);
       }
     }
     // A second string crosses the canopy. Its sag stays anchored in world coordinates.
-    for(let k=Math.ceil(bottom/255);k*255<top;k++){
+    for(let k=Math.ceil(bottom/340);k*340<top;k++){
       let last;
       for(let j=0;j<=22;j++){
-        const u=j/22,point=[-34+428*u,k*255+60-Math.sin(u*Math.PI)*70+(u-.5)*(k%2?50:-50),-89+Math.sin(Math.PI*u)*20];
+        const u=j/22,point=[-34+428*u,k*340+60-Math.sin(u*Math.PI)*70+(u-.5)*(k%2?50:-50),-89+Math.sin(Math.PI*u)*20];
         if(last)line(last,point,1,0x684221);
-        if(j%2===0)lamp(point[0],point[1]-3,point[2],2.65+.65*Math.sin(T*3+j*.34),[0xfb4c3a,0xffcb45,0x6fffff][j%3]);
+        if(j%2===0)lamp(point[0],point[1]-3,point[2],1.9+.5*Math.sin(T*3+j*.34),[0xfb4c3a,0xffcb45,0x6fffff][j%3]);
         last=point;
       }
     }
@@ -132,16 +139,9 @@ export function createWorld(){
     for(let i=Math.ceil(bottom/5);i*5<top;i++){
       const angle=i*.154,pt=[180+Math.sin(angle)*(radius+11),i*5,-149+Math.cos(angle)*(radius+11)];
       if(prev)line(prev,pt,1.6,0xb77b2b);
-      if(i%2===0)lamp(...pt,2.9+Math.sin(i+T*3)*.6,0xffa02a);
+      if(i%2===0)lamp(...pt,2.1+Math.sin(i+T*3)*.42,0xffa02a);
       prev=pt;
-      if(i%42===0){
-        const x=180+(i%84===0?1:-1)*radius,y=i*5;
-        for(const side of [-1,1]){
-          orb(x+side*11,y,-84,12,9,6,red,side*.36);
-          block(x+side*8,y-11,-85,8,24,4,red,side*.39);
-        }
-        orb(x,y,-77,6,6,5,gold);
-      }
+      if(i%64===0)ribbon(180+(i%128===0?1:-1)*radius,i*5,-84,.93);
     }
   }
   const bellMetal=new THREE.MeshPhongMaterial({color:0xffffff,specular:0xffefb5,shininess:54});
@@ -162,21 +162,23 @@ export function createWorld(){
       }
     }
     const theta=p.fall?p.rot:0;
-    block(x,y-11,-5,w,16,27,ice?0x36b5e0:crack?0xae4825:move?0xb8642f:0x743c26,theta);
-    if(p.fall)return;
-    if(!crack&&!move){
-      for(let j=0;j<w/9;j++){
-        const px=x-w*.46+j*9;
-        if(ice)spike(px,y-19,4,4,12+Math.sin(j*4)*10,4,0x95ecff,Math.PI);
-        else sprig(px,y-10,9,19,37,35,0xffffff,-.7-j%3*.17,j%2?0:Math.PI);
+    if(p.fall){block(x,y-11,-5,w,16,27,0xae4825,theta);return}
+    const h=Math.min(36,Math.max(20,w*.3));
+    const natural=!crack&&!ice&&ledge(x,y-h*.27,-1,w*1.045,h,1,move?0xcaefff:0xffffff);
+    if(!natural){
+      block(x,y-11,-5,w,16,27,ice?0x36b5e0:crack?0xae4825:0x743c26,theta);
+      if(ice)for(let j=0;j<w/9;j++)spike(x-w*.46+j*9,y-19,4,4,12+Math.sin(j*4)*10,4,0x95ecff,Math.PI);
+      if(crack){
+        for(let j=-1;j<2;j++)block(x+j*w*.32,y-4,0,w*.29,6,23,0xe5954b,j*.09);
+        for(let j=-1;j<=1;j+=2)block(x+j*w*.15,y-11,9,3,14,2,0x361617,j*.32);
+      }else{
+        block(x,y-3,-3,w+2,8,30,ice?0x9feaff:cream);
+        for(let j=0;j<w/11;j++)snow(x-w*.45+j*10,y-3,7,8,4+Math.sin(j+p.id)*1.5,6,ice?0xb4f8ff:cream);
       }
-    }
-    if(crack){
-      for(let j=-1;j<2;j++)block(x+j*w*.32,y-4,0,w*.29,6,23,0xe5954b,j*.09);
-      for(let j=-1;j<=1;j+=2)block(x+j*w*.15,y-11,9,3,14,2,0x361617,j*.32);
     }else{
-      block(x,y-3,-3,w+2,8,30,ice?0x9feaff:cream);
-      for(let j=0;j<w/11;j++)snow(x-w*.45+j*10,y-3,7,8,4+Math.sin(j+p.id)*1.5,6,ice?0xb4f8ff:cream);
+      // The collision surface is always at z=0. Round the snow into the distance only.
+      block(x,y-6,-6,w*.928,7,9,0xcce3fc);
+      if(move)for(const d of [-1,1])orb(x+d*(w/2-7),y-6,1,4,4,4,0x53eeff);
     }
     if(p.bell&&!p.taken){
       const tilt=.17*Math.sin(T*4+p.y),bx=x+w*.29,by=y+19;
@@ -185,11 +187,11 @@ export function createWorld(){
       cylinder(bx,by-5,1,10,1.5,10,0xa84c12);
       for(const s of [-1,1])orb(bx+s*4,by+10,1,5,3.8,3,red,s*.37);
       flare(bx,by,12,39,39,1,0xffb526);
-      block(x,y-11,13,w*.81,3.5,3,0xe99412);
+      flare(x,by,15,62,47,1,0xff9513);
     }
-    block(x,y+.4,0,w*.24,3.8,24,gold);
-    bulb(x,y+1,11,w*.115,1.3,1.4,0xffe677);
-    for(let j=0;j<4;j++)lamp(x+w*(j/3-.5)*.82,y-11,12,2.15,[0xff394f,0xffaa11,0x33efff,0xffb900][j]);
+    block(x,y-.8,1,w*.24,5.5,6,gold);
+    bulb(x,y+.6,4,w*.112,1.25,1.4,0xffe577);
+    for(let j=0;j<3;j++)flare(x+w*(j-1)*.34,y-12,5,21,21,1,0xffb84f);
   }
   const loader=new GLTFLoader(),models=new Map(),pool=[];
   let used=0;
@@ -265,7 +267,7 @@ export function createWorld(){
   }
   function village(){
     if(cam>320)return;
-    snow(180,-88,-80,460,90,620,0xd3e6ff);
+    snow(180,-88,-80,460,90,620,0xbfd2fa);
     for(const [id,x,h,z] of [['whchurch',-5,122,-154],['dkchurch',375,134,-158],['koeck',105,62,-104],['mueck',255,65,-105]]){
       model('m_'+id,x,-5,z,h,x<180?.28:-.3);
     }
@@ -275,26 +277,8 @@ export function createWorld(){
       block(x,53,-4,12,16,12,0xffac3a);
       spike(x,65,-4,12,10,12,0x334156);
       lamp(x,53,4,5,0xff8832);
-      for(let j=0;j<4;j++){
-        const px=180+side*(153+j*12);
-        for(let tier=0;tier<3;tier++){
-          const h=13+tier*17-j*4,w=19-tier*4;
-          spike(px,h,-58,w,37,w,0x0b554a);
-          spike(px,h+6,-58,w*.85,34,w*.85,cream);
-        }
-      }
+      ribbon(x,42,4,.34);
     }
-    for(let side of [-1,1]){
-      const x=180+side*82;
-      for(let j=0;j<8;j++){
-        const px=x+side*(j-3.5)*10;
-        block(px,-37,320,8,37+Math.cos(j)*4,9,0x714338);
-        snow(px,-18+Math.cos(j)*2,320,6,4,7,cream);
-      }
-      block(x,-40,324,85,8,6,0x442622);
-      for(let j=0;j<8;j++)lamp(x+(j-3.5)*10,-26+Math.cos(j*1.6 )*4,329,1.95,0xff9312);
-    }
-    for(let i=0;i<13;i++)snow(16+i*28,-50-9*Math.cos(i),60,48,20,34,0xe3f4ff);
   }
   function characters(){
     api.actors.clear();
@@ -344,13 +328,17 @@ export function createWorld(){
     }
   }
   function render(){
-    const ratio=Math.min(1.9,DPR*SC);
+    const ratio=Math.max(1,Math.min(2,DPR*SC)*night.scale);
     if(canvas.width!==Math.floor(LW*ratio)||canvas.height!==Math.floor(LH*ratio)){
       renderer.setSize(LW*ratio,LH*ratio,false);
       camera.aspect=LW/LH;camera.fov=2*Math.atan(LH/(2*distance))*180/Math.PI;
       camera.near=10;camera.far=1900;camera.updateProjectionMatrix();
     }
-    camera.position.set(180,cam+LH/2,distance);
+    // Asymmetric frustum: only objects above or behind the plane of play drift.
+    const slide=prefs.motion?clamp((pl.x-180)*.22,-31,31):0;
+    camera.position.set(180+slide,cam+LH/2,distance);
+    camera.projectionMatrix.elements[8]=-slide/180;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     for(const m of batches)m.count=0;
     used=0;
     tree();village();
