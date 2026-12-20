@@ -8,7 +8,7 @@ import {performance} from 'node:perf_hooks';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const core=read('../kraxler.html').split('src="stern/rueckblick.js')[1].split('<script>')[1].split('</script>')[0];
-function simulate(fn){
+function simulate(fn,liveStorage=false){
   const noop=()=>{},ui=new Map(),storage=new Map(),requests=[];
   function element(){
     return {getContext:noop,pause:noop,play:()=>Promise.resolve(),addEventListener:noop,
@@ -16,7 +16,7 @@ function simulate(fn){
       style:{setProperty:noop},querySelector:element,querySelectorAll:()=>[],
       appendChild:noop,children:[],options:[],value:'0',dataset:{}};
   }
-  const sandbox={assert,performance,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
+  const sandbox={assert,performance,AbortController,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
     document:{...element(),body:element(),documentElement:element(),createElement:element,
       getElementById(id){if(!ui.has(id))ui.set(id,element());return ui.get(id)}},
     navigator:{},Image:class {},addEventListener:noop,requestAnimationFrame:noop,
@@ -24,9 +24,9 @@ function simulate(fn){
     KRAX_PREVIEW:true,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
   sandbox.window=sandbox;
-  const result=runInNewContext([read('figur.js'),read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
+  const result=runInNewContext([read('figur.js'),read('zeiten.js'),read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
   assert.equal(requests.length,0);
-  assert.ok([...storage.keys()].every(k=>k.startsWith('sternennacht1:')));
+  if(!liveStorage)assert.ok([...storage.keys()].every(k=>k.startsWith('sternennacht1:')));
   return result;
 }
 
@@ -119,3 +119,48 @@ test('Drawing a later position cannot alter the recorded edge balance or charge'
   const x=edge.x;rememberFrame(true);edge.x+=20;aim=null;
   assert.equal(recap.frames.at(-1).pl.on.x,x);assert.equal(recap.frames.at(-1).charge.pow,1);
 }));
+
+test('The two time awards never write to the cup. A faster incomplete stage is ineligible',()=>simulate(()=>{
+  window.KRAX_PREVIEW=false;meKnown=true;
+  start();const before=pts();
+  recordFinish('sprint',{elapsed:22.25},3,0);
+  recordFinish('sprint',{elapsed:23.1},1,0);
+  assert.equal(timeLeaders(localTimes(),'sprint')[0].cs,2000);
+  for(let i=0;i<8;i++)recordFinish('train',{index:i,elapsed:12},0,i===7?2:3);
+  assert.equal(timeLeaders(localTimes(),'train')[0].rank,undefined);
+  recordFinish('train',{index:7,elapsed:15},0,3);
+  recordFinish('train',{index:7,elapsed:9},0,2);
+  assert.equal(timeLeaders(localTimes(),'train')[0].cs,9900);
+  recordFinish('train',{index:7,elapsed:14.25},0,3);
+  assert.equal(timeLeaders(localTimes(),'train')[0].cs,9825);
+  assert.equal(localTimes().length,9);assert.equal(pts(),before);
+  assert.equal(timeLeaders([...localTimes(),{player:'moni',slot:0,cs:1930,lights:0}],'sprint')[0].id,'moni');
+  window.KRAX_PREVIEW=true;assert.equal(localTimes().length,0);
+},true));
+
+test('New devices must pick a player before ranked play',()=>simulate(()=>{
+  window.KRAX_PREVIEW=false;meKnown=false;start();
+  assert.equal(state,'menu');assert.equal($('drawer').hidden,false);
+  meKnown=true;start();assert.equal(state,'play');
+},true));
+
+test('Only a confirmed, long enough classic run submits a score. Replay and both side modes stay separate',async()=>{
+  await simulate(async()=>{
+    const sent=[];
+    window.KRAX_PREVIEW=false;meKnown=true;
+    window.fetch=async(url,opt)=>{
+      assert.equal(url,API);sent.push(JSON.parse(opt.body));
+      return {ok:true,json:async()=>({ok:true})};
+    };
+    start();runT0=performance.now()-14000;started=true;maxY=1876;bonus=165;
+    GREC=Array(20).fill(10);await saveRound();
+    assert.equal(sent.filter(b=>b.game==='krax'&&b.score===785).length,1);
+    assert.equal(sent.filter(b=>b.kstat?.m===62&&b.kstat.score===785).length,1);
+    assert.equal(sent.filter(b=>b.kghost).length,1);
+    runT0=performance.now()-7000;await saveRound();
+    assert.equal(sent.length,4);assert.ok(sent[3].kstat);
+    for(const which of ['sprint','train']){mode=which;await saveRound()}
+    window.BB_TEST=4;mode='classic';await saveRound();
+    assert.equal(sent.length,4);
+  },true);
+});

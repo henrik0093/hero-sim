@@ -2,11 +2,21 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<!-- Independent test branch. A production integration must explicitly opt in to league writes. -->
-<script>window.KRAX_PREVIEW=true</script>
+<script>
+// Isolate explicit test sessions before loading the production play tracker.
+window.KRAX_PREVIEW=(()=>{
+  const q=new URLSearchParams(location.search);
+  let mode=q.get('test');
+  try{
+    if(mode===null)mode=sessionStorage.getItem('bb_test');
+    else if(mode==='0')sessionStorage.removeItem('bb_test');
+  }catch(_){}
+  return parseInt(mode,10)>0;
+})();
+</script>
 
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-20-0046',busy=false;window.BBV=BUILD;
+(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-20-0823',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -151,7 +161,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
 #oHits .behind{color:#ffb1b1}
 #over #oHits{opacity:1}
 </style>
-<link rel="stylesheet" href="stern/nacht.css?v=2">
+<link rel="stylesheet" href="stern/nacht.css?v=3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -184,7 +194,8 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
     <button id="cast" aria-label="Spielfigur wechseln"><img id="heroMe" src="img/f_henrik.png" alt=""><canvas hidden id="heroPose" width="544" height="544" aria-hidden="true"></canvas></button>
     <div id="toolbar">
       <button id="profile" aria-label="Spieler wechseln"></button>
-      <span id="trial">Proberunde</span>
+      <span id="trial" hidden>Proberunde</span>
+      <a id="backHome" href="index.html">Baumshow</a>
       <button id="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="8.5" cy="18" r="2.2"/></svg></button>
     </div>
     <div id="dock">
@@ -216,7 +227,9 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
       <button data-setting="quality">3D-Grafik</button>
       <p id="engine"></p>
     </section>
-    <section id="journal" hidden><div id="personal"></div>
+    <section id="journal" hidden>
+      <div id="standings"></div>
+      <div id="personal"></div>
       <div id="taskBox" class="box"></div>
       <div id="kInfo" class="box"></div><div id="dayBox"></div><div id="mBoard"></div>
     </section>
@@ -229,6 +242,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
       <p>Plätzchen und Kugelsprung bringen je 5 Punkte, Stern und Glocke je 25, Glühwein 40, Geschenk und Schlittenpost je 50. Ein Treffer beim Kontern bringt 60 Punkte.</p>
       <p>Die Tagesaufgabe bringt einmal am Tag 100 Punkte. Für eine Erstbesteigung gibt es 150, für das Überholen eines Werfers auf Rekordhöhe 50 und für den Sturz des Königs 250 Punkte.</p>
     </details>
+    <div class="box"><b class="h">Zwei Sonderpreise</b>Für den Weihnachtsblitz zählt die schnellste Zeit über 100 m. Jede Glocke zieht 0,75 s ab. Lichtermeister wird, wer alle 24 Laternen in der kürzesten Gesamtzeit holt. Wir addieren deine schnellste Zeit mit drei Laternen aus jeder der acht Etappen.</div>
     <div class="box"><b class="h">Schlittenpost</b>Bei der Gipfeljagd bringt der Schlitten ab 20 m goldene Pakete. Lande auf dem markierten Ast. Für acht Sekunden fliegen Sterne, Plätzchen und Geschenke zu dir.</div>
     <p>Lande möglichst mittig auf dem Goldstreifen. Fünf perfekte Landungen in Folge verdoppeln deine Bonuspunkte für fünf Sekunden.</p>
     <div class="box"><b class="h">Lichterreise</b>Jede der acht Etappen ist 50 Meter lang. Lande auf den drei Ästen mit Laterne. Deine beste Ausbeute zählt, sobald du das Ziel erreichst. Die Laternen schalten neue Sprungspuren frei.</div>
@@ -268,7 +282,8 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
   <button id="changeMode">Modus wechseln</button>
   <div id="oStats"></div>
   <div id="oHits"></div>
-  <div id="oBest"></div>
+  <div id="oBest" role="status"></div>
+  <button id="openTimes" hidden>Rangliste ansehen</button>
   <div id="oDay" style="width:300px;max-width:100%"></div>
 
 </div>
@@ -283,7 +298,8 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
 <script src="snd/board.js"></script>
 <script src="snd/day.js?v=5"></script>
 <script src="stern/figur.js?v=2"></script>
-<script src="stern/nacht.js?v=2"></script>
+<script src="stern/zeiten.js?v=1"></script>
+<script src="stern/nacht.js?v=3"></script>
 <script src="stern/rueckblick.js?v=2"></script>
 <script>
 'use strict';
@@ -309,13 +325,23 @@ let FWR=[],SPK=[];
 const BGI=[];function bgImg(z){z=Math.max(0,Math.min(7,z));if(!BGI[z]){const i=new Image();i.src='img/bg_k'+z+'.jpg';BGI[z]=i}return BGI[z]}bgImg(0);bgImg(1);
 const $=id=>document.getElementById(id);
 function storageKey(k){
-  if(!window.KRAX_PREVIEW)return k;
   const perPlayer=k.startsWith('bb_krax_')?'_'+me:'';
-  return 'sternennacht1:'+k+perPlayer;
+  return (window.KRAX_PREVIEW?'sternennacht1:':'')+k+perPlayer;
 }
 function lsGet(k,d){k=storageKey(k);try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){k=storageKey(k);try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let me=lsGet('bb_me',null);const meKnown=!!PEOPLE.find(p=>p.id===me);if(!meKnown)me='henrik';
+let me=lsGet('bb_me',null);let meKnown=PEOPLE.some(p=>p.id===me);
+if(!meKnown)me='henrik';
+// Attribute pre-upgrade local progress to the previously selected player once.
+if(meKnown&&!window.KRAX_PREVIEW&&!lsGet('krax_portraits_v1',false)){
+  try{
+    for(const k of ['bb_krax_best','bb_krax_falls','bb_krax_task_'+TDAY.k]){
+      const old=localStorage.getItem(k);
+      if(old&&!localStorage.getItem(storageKey(k)))localStorage.setItem(storageKey(k),old);
+    }
+    lsSet('krax_portraits_v1',true);
+  }catch(_){}
+}
 const MUTE=lsGet('bb_mute',false);
 const prefs=lsGet('kraxPrefs',{effects:true,ghost:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:true});
 const API='https://cfenuthulbpndrqboimq.supabase.co/functions/v1/baumshow';
@@ -385,7 +411,9 @@ const FLAGM=[250,500,750,1000],GHZ=6;
 async function loadBoard(){if(window.KRAX_PREVIEW)return;try{const b=await (await fetch(API+'?game='+GAME+'&t='+Date.now(),{cache:'no-store'})).json();if(!b||b.game!==GAME)return;board=b;REC={};
   (b.best||[]).forEach(x=>{if(PEOPLE.find(p=>p.id===x.player))REC[x.player]=Math.max(REC[x.player]||0,x.level||0)});
   kingId=(b.best||[]).length&&PEOPLE.find(p=>p.id===b.best[0].player)?b.best[0].player:null;
-  if((b.best||[]).length)$('mBoard').innerHTML=BB.html(b,me,PEOPLE,GAME)}catch(e){}}
+  if((b.best||[]).length)$('mBoard').innerHTML=BB.html(b,me,PEOPLE,GAME);
+  if(state==='menu'&&!$('journal').hidden)renderStandings();
+  if(state==='menu'&&mode==='classic')selectMode(mode)}catch(e){}}
 
 // ---------- Welt ----------
 let P,ITEMS=[],TH=[],BAUB=[],PROJ=[],genY,genX,R,nextStar,nextM5,nextShield,nextThrow,nextMug,starDone;
@@ -490,7 +518,7 @@ window.addEventListener('pagehide',stopMusic);
 window.addEventListener('pageshow',()=>{if(carols.paused)playMusic()});
 cv.addEventListener('pointerdown',()=>{if(carols.paused)playMusic()});
 
-// The sprint and training course stay local and never submit competition runs.
+// Sprint and lantern results have their own ranking and never submit cup runs.
 let mode='classic',race,charge=0,ringUntil=0,runSerial=0;
 const stampsKey=()=> 'krax_zones_v1_'+me;
 function refreshZones(){
@@ -502,11 +530,15 @@ function refreshZones(){
 }
 const sprintKey=()=> 'krax_sprint_100_v1_'+me;
 const secs=n=>n.toFixed(2).replace('.',',')+' s';
+function classicBest(){
+  const local=lsGet('bb_krax_best',{}),official=board?.best?.find(b=>b.player===me);
+  return official?{m:official.level,s:official.score}:local;
+}
 function selectMode(next){
   mode=next;refreshZones();
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   $('practice').hidden=true;
-  const best=lsGet(sprintKey(),null),record=lsGet('bb_krax_best',{}),idx=+$('practice').value;
+  const best=lsGet(sprintKey(),null),record=classicBest(),idx=+$('practice').value;
   $('blurb').textContent=mode==='sprint'?(best?'Bestzeit '+secs(best.time)+' · Glocken sparen Zeit':'Jede Glocke spart 0,75 Sekunden.') :
     mode==='train'?'Etappe '+(idx+1)+' · '+ZONES[idx][1]+' · '+(lights()[idx]||0)+'/3 Lichter':
     record.m?'Dein Rekord  ·  '+record.m+' m  ·  '+record.s.toLocaleString('de-DE')+' Punkte':'Spring höher, als der Glühwein steigt.';
@@ -592,6 +624,7 @@ function tickCourse(dt){
     }
   }
   if(maxY>=race.finish){
+    recordFinish(mode,race,stats.bells,night.count);
     rememberFrame(true);$('qBtn').hidden=true;state='won';deadT=0;cancelInput();hideHint();$('hud').classList.add('hidden');$('cb').className='';
     stopMusic();SFX.big();firework(6,70);buzz([30,35,60]);
     banner(mode==='sprint'?'ZIEL!':'ETAPPE GESCHAFFT',mode==='sprint'?secs(Math.max(0,race.elapsed-.75*stats.bells)):ZONES[race.index][1]);
@@ -628,9 +661,10 @@ function showCourse(won){
   }else if(!sprint){
     $('oHits').textContent='Kantengriffe '+stats.grabs+' · Konter '+stats.counters+' · '+Object.keys(lsGet(stampsKey(),{})).length+'/8 Zonen';
   }else $('oHits').textContent='Erste Zwischenzeit bei 25 m';
-  $('oBest').textContent='Nur auf diesem Gerät · ohne Pokalwertung';$('oDay').innerHTML='';
+  $('oDay').innerHTML='';
   $('advance').hidden=sprint||!won||race.index>=ZONES.length-1;
   $('again').textContent='Nochmal';nightResult(won);
+  renderFinish(won);
 }
 $('advance').onclick=()=>{$('practice').value=String(race.index+1);start()};
 $('changeMode').onclick=home;
@@ -1530,7 +1564,7 @@ function hud(){const m=Math.floor(maxY/PPM),s=pts();
   if(!nxt&&mode==='classic')nxt=nextZone(m);
   const cb=fever>0?'HEISSER LAUF · Serie ×'+combo:combo>1?'Serie ×'+combo:'';
   const gap=Math.max(0,Math.ceil((pl.y-wineY)/PPM));
-  const readout=fever>0?'×2 · '+Math.ceil(fever)+' s':freeze>0||T<ringUntil?'Gestoppt':gap+' m Luft';
+  const readout=fever>0?(mode==='classic'?'×2 · ':'Stopp · ')+Math.ceil(fever)+' s':freeze>0||T<ringUntil?'Gestoppt':gap+' m Luft';
   if(mode!=='classic'){
     nxt=mode==='sprint'?(race.best?'Bestzeit '+secs(race.best.time):'100 m Sprint'):'Noch '+Math.ceil((race.finish-maxY)/PPM)+' m';
     $('meter').style.width=clamp(100*(maxY-race.base)/(race.finish-race.base),0,100)+'%';
@@ -1558,7 +1592,9 @@ function frame(now){requestAnimationFrame(frame);const rdt=Math.min(.05,(now-las
   draw()}catch(e){if(!window.__kerr){window.__kerr=1;console.error(e)}}}
 
 // ---------- Start / Ende ----------
-function start(quick){closeDrawer();pauseGame(false);audioOn();reset();state='play';playMusic();stats.quickStart=quick===true;autoGo=stats.quickStart?1.6:0;acc=0;runT0=performance.now();hudS='';hud();
+function start(quick){
+  if(!meKnown&&!window.KRAX_PREVIEW){openDrawer('whoBox');return}
+  closeDrawer();pauseGame(false);audioOn();reset();state='play';playMusic();stats.quickStart=quick===true;autoGo=stats.quickStart?1.6:0;acc=0;runT0=performance.now();hudS='';hud();
   $('qBtn').hidden=false;$('menu').classList.add('hidden');$('over').classList.add('hidden');$('hud').classList.remove('hidden');
   if(mode!=='classic'){
     autoGo=0;hint(mode==='sprint'?'100 m · Start beim ersten Sprung<i>Jede Glocke spart 0,75 Sekunden.</i>':ZONES[race.index][1]+' · 50 m<i>Lande auf den drei Laternenästen.</i>',0);
@@ -1591,7 +1627,7 @@ async function showOver(save){
   const fl=FLAGM.filter(x=>{const f=(KINFO.flags||{})[x];return flagHit[x]&&f&&f.local&&f.player===me}).map(x=>x+' m');
   $('oHits').innerHTML+='<div id="oTask">'+(taskDone?'<b style="color:#7be07b">Tagesaufgabe geschafft</b>'+(taskNew?' (+100)':''):'Tagesaufgabe')+': '+TDAY.task.t+'</div>';
   $('oHits').innerHTML+=(gl?'<br>'+gl:'')+(fl.length?'<br><b style="color:#ffd54a">Erstbesteigung: '+fl.join(', ')+'</b>'+(window.BB_TEST?' (im Testmodus nicht gespeichert)':''):'')+(kingGone?'<br><b style="color:#ffd54a">Du hast '+nm(kingId)+' vom Thron gestoßen!</b>':'');
-  $('oBest').textContent='Speichere Runde …';$('over').classList.remove('hidden');SFX.over();
+  $('openTimes').hidden=true;$('oBest').textContent='Speichere Runde …';$('over').classList.remove('hidden');SFX.over();
   nightResult(false);
   const result=await save;
   if(round!==runSerial||state!=='over')return;
@@ -1610,7 +1646,7 @@ async function postRound(data){
 }
 // Direkt beim Sturz senden. Ein Neustart darf weder Spieler noch Aufzeichnung austauschen.
 async function saveRound(){
-  if(window.KRAX_PREVIEW)return 'Proberunde · ohne Pokalwertung';
+  if(window.KRAX_PREVIEW||window.BB_TEST||mode!=='classic'||!meKnown)return 'Proberunde · ohne Pokalwertung';
   const m=Math.floor(maxY/PPM),score=pts(),ms=performance.now()-runT0;
   const active=Math.round(window.BBplay?.active?Math.min(ms,BBplay.active()):ms);
   const blame=lastHit&&lastHit!=='komet'&&T-lastHitT<3?lastHit:null;
@@ -1644,13 +1680,15 @@ function refreshProfile(){
   night.hello=performance.now();night.menuFrame=0;selectMode(mode);
 }
 setupNight();
-loadBoard().then(loadKrax);
+setupStandings();
+if(!meKnown&&!window.KRAX_PREVIEW)openDrawer('whoBox');
+else loadBoard().then(loadKrax);
 $('go').onclick=()=>start();
 $('again').onclick=()=>start(true);
 genInit();cam=-LH*.3;
 requestAnimationFrame(frame);
-window.__hits=()=>hits;window.__stats=()=>stats;window.__grec=()=>GREC;window.__krax={get s(){return{state,pl,maxY,wineY,combo,P:P&&P.length,TH:TH&&TH.length,PROJ:PROJ&&PROJ.length,score:pts(),cam}},start,step:(n,dt)=>{for(let i=0;i<n&&state==='play';i++)step(dt||1/120)},
-  jump(vx,vy){if(!pl.on)return false;hideHint();pl.vx=vx;pl.vy=vy;pl.on=null;if(!started){started=true;tStart=T}return true},plats:()=>P,land:()=>pl.on,setY(y){pl.y=y;maxY=y;cam=y-LH*.36;wineY=y-400}};
+if(window.KRAX_PREVIEW){window.__hits=()=>hits;window.__stats=()=>stats;window.__grec=()=>GREC;window.__krax={get s(){return{state,pl,maxY,wineY,combo,P:P&&P.length,TH:TH&&TH.length,PROJ:PROJ&&PROJ.length,score:pts(),cam}},start,step:(n,dt)=>{for(let i=0;i<n&&state==='play';i++)step(dt||1/120)},
+  jump(vx,vy){if(!pl.on)return false;hideHint();pl.vx=vx;pl.vy=vy;pl.on=null;if(!started){started=true;tStart=T}return true},plats:()=>P,land:()=>pl.on,setY(y){pl.y=y;maxY=y;cam=y-LH*.36;wineY=y-400}};}
 </script>
 <script type="module">
 if(!new URLSearchParams(location.search).has('flat')){

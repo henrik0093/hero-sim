@@ -8,7 +8,11 @@ const glowStyles=[
   [24,'Sternenkrone','#fff1ac','#ff80e2']
 ];
 const night={samples:[],ribbon:[],lanterns:[],shines:[],count:0,stamp:0,scale:1,lag:0,fast:0,modeTip:0};
-const lights=()=>lsGet('lights_'+me,{});
+const lights=()=>{
+  const counts=lsGet('lights_'+me,{}),best=personalTimes(me);
+  for(let i=0;i<8;i++)if(best[i+1])counts[i]=Math.max(counts[i]||0,best[i+1].lights);
+  return counts;
+};
 const totalLights=()=>Object.values(lights()).reduce((a,b)=>a+b,0);
 const routeName=()=>mode==='classic'?'Gipfeljagd':mode==='sprint'?'100 m Sprint':ZONES[race.index][1];
 const nextZone=m=>{const z=ZONES[zoneOf(m)+1];return z?z[1]+' in '+(z[0]-m)+' m':'Über den Wolken'};
@@ -16,6 +20,7 @@ const format=n=>Number(n).toLocaleString('de-DE');
 function setupNight(){
   setupRecap();
   $('trial').hidden=$('probeNote').hidden=!window.KRAX_PREVIEW;
+  $('backHome').hidden=!!window.KRAX_PREVIEW;
   $('profile').onclick=$('cast').onclick=()=>openDrawer('whoBox');
   $('settings').onclick=()=>openDrawer('prefs');
   $('close').onclick=closeDrawer;
@@ -36,7 +41,7 @@ function setupNight(){
   window.addEventListener('pagehide',()=>{if(state==='play')pauseGame(true)});
   $('who').innerHTML=PEOPLE.map(p=>'<button data-id="'+p.id+'"><img src="img/h_'+p.id+'.png" alt="">'+p.name+'</button>').join('');
   for(const b of $('who').children)b.onclick=()=>{
-    me=b.dataset.id;lsSet('bb_me',me);GH=[];chooseStage();refreshProfile();closeDrawer();
+    me=b.dataset.id;meKnown=true;lsSet('bb_me',me);GH=[];chooseStage();refreshProfile();closeDrawer();
     if(!window.KRAX_PREVIEW)loadBoard().then(loadKrax);
   };
   for(const b of document.querySelectorAll('[data-setting]')){
@@ -59,8 +64,8 @@ function setupNight(){
   syncPrefs();chooseStage();refreshProfile();
 }
 function chooseStage(){
-  const stamps=lsGet(stampsKey(),{});
-  $('practice').value=String(Math.max(0,ZONES.findIndex((z,i)=>!stamps[i])));
+  const counts=lights();
+  $('practice').value=String(Math.max(0,ZONES.findIndex((z,i)=>counts[i]!==3)));
 }
 function syncPrefs(){
   document.body.classList.toggle('still',!prefs.motion);
@@ -76,7 +81,7 @@ function openDrawer(id){
   for(const e of panel.querySelectorAll('section'))e.hidden=e.id!==id;
   for(const e of $('who').children)e.classList.toggle('on',e.dataset.id===me);
   if(id==='atlas')renderAtlas();
-  if(id==='journal')renderJournal();
+  if(id==='journal'){renderJournal();openStandings(mode);if(!window.KRAX_PREVIEW)loadBoard()}
   if(id==='prefs')syncPrefs();
   panel.hidden=false;panel.querySelector('.paper').scrollTop=0;
   $('stage').inert=true;
@@ -109,29 +114,28 @@ function lampString(n){
   return '<span class="litrow" aria-label="'+n+' von 3 Laternen">'+[0,1,2].map(i=>'<img alt="" class="'+(n>i?'lit':'')+'" src="stern/laterne.svg">').join('')+'</span>';
 }
 function renderAtlas(){
-  const high=lights(),t=lsGet(stampsKey(),{}),n=totalLights();
+  const high=lights(),n=totalLights(),best=personalTimes(me);
   const next=glowStyles.find(g=>g[0]>n);
-  $('atlas').innerHTML='<p>Lande auf den Laternenästen und schaffe 50 m. Dein bestes Ergebnis pro Etappe zählt.</p>'+
+  $('atlas').innerHTML='<p>Für den Lichtermeister zählen deine acht schnellsten Etappen mit je drei Laternen. Schaffe dafür jeweils 50 m.</p>'+
     '<div class="tally"><b>'+n+' / 24</b>'+(next?next[1]+' ab '+next[0]+' Lichtern':'Alle Spuren freigespielt!')+'</div>'+
     '<div id="map">'+ZONES.map(([m,title],i)=>'<button data-route="'+i+'" style="background-image:linear-gradient(0deg,#020b23eb,#07183022),url(img/bg_k'+i+'.jpg)">'+
-    '<small>'+(i+1)+' · '+(t[i]?secs(t[i]):m+' m')+'</small><strong>'+title+'</strong>'+lampString(high[i]||0)+'</button>').join('')+'</div>';
+    '<small>'+(i+1)+' · '+(best[i+1]?.lights===3?clockText(best[i+1].cs):m+' m')+'</small><strong>'+title+'</strong>'+lampString(high[i]||0)+'</button>').join('')+'</div>';
   for(const b of $('map').children)b.onclick=()=>{
     $('practice').value=b.dataset.route;selectMode('train');start();
   };
 }
 function renderJournal(){
-  const lb=lsGet('bb_krax_best',{}),spr=lsGet(sprintKey(),null),n=totalLights(),style=lsGet('thread_'+me,0);
-  const rows=PEOPLE.map(p=>[p,lsGet('score_'+p.id,null)]).filter(a=>a[1]).sort((a,b)=>b[1].s-a[1].s);
+  const lb=classicBest(),spr=lsGet(sprintKey(),null),n=totalLights(),style=lsGet('thread_'+me,0),ranked=personalTimes(me)[0];
+
   $('personal').innerHTML='<div class="record">'+
     '<img src="img/h_'+me+'.png" alt=""> <div>'+nm(me)+'<b>'+format(lb.s||0)+' Punkte</b></div><strong>'+(lb.m||0)+' m</strong></div>'+
-    '<div class="tally"><b>100 m</b>'+(spr?secs(spr.time):'Noch keine Zeit')+'</div>'+
+    '<div class="tally"><b>100 m</b>'+(ranked?clockText(ranked.cs):spr?secs(spr.time)+' · lokal':'Noch keine Zeit')+'</div>'+
     '<div class="tally"><b>Sprungspur</b>'+n+' von 24 Lichtern</div>'+
-    '<div id="styles">'+glowStyles.map(([min,name,c,d],i)=>'<button data-style="'+i+'" style="--c:'+c+';--d:'+d+'" aria-pressed="'+(style===i)+'" '+(n<min?'disabled':'')+'><i></i>'+name+'<span>'+(n<min?min+' Lichter':i===style?'Aktiv':'Wählen')+'</span></button>').join('')+'</div>'+
-    (window.KRAX_PREVIEW?'<h3>Gipfeljagd auf diesem Gerät</h3>'+(rows.map(([p,r],i)=>'<div class="rank"><strong>'+(i+1)+'</strong><img alt="" src="img/h_'+p.id+'.png">'+p.name+'<span>'+r.m+' m</span><b>'+format(r.s)+'</b></div>').join('')||'<p>Hier erscheinen eure besten Proberunden.</p>'):'');
+    '<div id="styles">'+glowStyles.map(([min,name,c,d],i)=>'<button data-style="'+i+'" style="--c:'+c+';--d:'+d+'" aria-pressed="'+(style===i)+'" '+(n<min?'disabled':'')+'><i></i>'+name+'<span>'+(n<min?min+' Lichter':i===style?'Aktiv':'Wählen')+'</span></button>').join('')+'</div>';
   for(const b of $('styles').children)b.onclick=()=>{lsSet('thread_'+me,+b.dataset.style);renderJournal()};
   const done=lsGet('bb_krax_task_'+TDAY.k,false);
   $('taskBox').innerHTML='<b class="h">Tagesaufgabe · '+(done?'Geschafft':'+100 Punkte')+'</b>'+TDAY.task.t;
-  $('kInfo').hidden=window.KRAX_PREVIEW;
+  $('kInfo').hidden=window.KRAX_PREVIEW||times.mode!=='classic';
   if(!window.KRAX_PREVIEW&&window.BBday)BBday(GAME,me,PEOPLE,['dayBox']);
 }
 function nightStart(){
@@ -214,8 +218,8 @@ function nightResult(won){
   }
   const box=$('summary');box.innerHTML='';
   if(mode==='train'){
-    const high=lights(),n=totalLights();
-    if(won&&night.count>(high[race.index]||0)){high[race.index]=night.count;lsSet('lights_'+me,high)}
+    const high=lights(),n=race.previousLights??totalLights();
+    if(won){high[race.index]=Math.max(night.count,high[race.index]||0);lsSet('lights_'+me,high)}
     const unlocked=glowStyles.findIndex(g=>g[0]>n&&g[0]<=totalLights());
     if(unlocked>0)lsSet('thread_'+me,unlocked);
     box.innerHTML=lampString(night.count);
