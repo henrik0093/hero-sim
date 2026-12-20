@@ -8,7 +8,7 @@ import {performance} from 'node:perf_hooks';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const core=read('../kraxler.html').split('src="stern/rueckblick.js')[1].split('<script>')[1].split('</script>')[0];
-function simulate(fn,liveStorage=false){
+function simulate(fn,liveStorage=false,search='',preview=true){
   const noop=()=>{},ui=new Map(),storage=new Map(),requests=[];
   function element(){
     return {getContext:noop,pause:noop,play:()=>Promise.resolve(),addEventListener:noop,
@@ -16,12 +16,12 @@ function simulate(fn,liveStorage=false){
       style:{setProperty:noop},querySelector:element,querySelectorAll:()=>[],
       appendChild:noop,children:[],options:[],value:'0',dataset:{}};
   }
-  const sandbox={assert,performance,AbortController,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
+  const sandbox={assert,performance,location:{search},AbortController,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,
     document:{...element(),body:element(),documentElement:element(),createElement:element,
       getElementById(id){if(!ui.has(id))ui.set(id,element());return ui.get(id)}},
     navigator:{},Image:class {},addEventListener:noop,requestAnimationFrame:noop,
     setTimeout:noop,clearTimeout:noop,matchMedia:()=>({matches:false}),
-    KRAX_PREVIEW:true,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
+    KRAX_PREVIEW:preview,fetch:(...a)=>{requests.push(a);throw Error('Network access')},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
   sandbox.window=sandbox;
   const result=runInNewContext([read('figur.js'),read('zeiten.js'),read('nacht.js'),read('rueckblick.js'),core,'Math.random=rngMaker(2612);('+fn+')()'].join('\n;'),sandbox);
@@ -211,4 +211,30 @@ test('Ornament response and branch bounce are cosmetic, bounded and disabled for
   assert.ok(ornamentSway(280,100)>0);
   assert.equal(ornamentSway(170,550),0);
   prefs.motion=false;assert.equal(ornamentSway(280,100),0);assert.equal(branchDip(p),0);
+}));
+
+test('The 62 m shortcut is isolated and only works in a preview',()=>{
+  simulate(()=>{
+    start();assert.equal(Math.floor(maxY/PPM),62);assert.equal(pl.stars,1);
+    assert.ok(pl.on&&Math.abs(pl.y-1848)<1);
+    assert.match(storageKey('bb_krax_best'),/^sternennacht62:/);
+    for(let i=0;i<120;i++)step(1/120);
+    assert.ok(pl.on);aim={sx:170,sy:560,cx:200,cy:673,air:false};release();
+    assert.ok(pl.vy>0);assert.equal(stats.jumps,1);
+  },false,'?probe=62');
+  simulate(()=>{
+    meKnown=true;start();assert.equal(pl.y,0);assert.equal(pts(),0);assert.equal(pl.stars,0);
+  },true,'?probe=62',false);
+});
+test('Clear ledges leave the forecast unchanged and keep text off faces and landing surfaces',()=>simulate(()=>{
+  start();assert.equal(prefs.clarity,true);
+  aim={sx:170,sy:400,cx:164,cy:520,air:false};
+  const v=launchVec(),f=forecast(v);
+  prefs.clarity=false;assert.deepEqual(forecast(v),f);prefs.clarity=true;
+  const p=P[1],placed=[],y=scoreLane(p.x,sy(p.y),38,placed);
+  assert.ok(y!==null);assert.ok(Math.abs(y-sy(p.y))>17);
+  assert.ok(y<sy(pl.y)-104||y>sy(pl.y)+12||Math.abs(p.x-pl.x)>65);
+  p.bob=.8;
+  const old=JSON.stringify(p);
+  assert.ok(Number.isFinite(branchDip(p)));assert.equal(JSON.stringify(p),old);
 }));

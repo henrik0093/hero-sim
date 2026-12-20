@@ -48,7 +48,8 @@ function setupNight(){
     b.dataset.label=b.textContent;
     b.onclick=()=>{
       const k=b.dataset.setting;
-      if(k==='motion'){$('heroPose').hidden=true;$('heroMe').hidden=false}prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
+      if(k==='motion'){$('heroPose').hidden=true;$('heroMe').hidden=false}
+      prefs[k]=!prefs[k];lsSet('kraxPrefs',prefs);
       syncPrefs();if(prefs.effects){audioOn();chord(784)}
     };
   }
@@ -351,7 +352,7 @@ function snowSpray(fx){
   ctx.restore();
 }
 function drawSilk(){
-  if(!prefs.motion)return;
+  if(!prefs.motion||(prefs.clarity&&aim))return;
   const arr=night.ribbon,gold=fever>0||pl.boost,col=gold?'#ff8b1e':night.style[2],edge=gold?'#fff08c':night.style[3];
   ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
   // Twin filaments follow the normal of the sampled trajectory. Their offset
@@ -391,9 +392,9 @@ function traceShot(f,c,blind){
 }
 function nightOverlay(){
   if(state!=='play'&&state!=='replay')return;
-  if(prefs.motion)for(const s of night.shines){
+  if(prefs.motion&&!(prefs.clarity&&aim))for(const s of night.shines){
     const t=T-s.t;
-    for(let i=0;i<12;i++){
+    for(let i=0;i<12;i+=prefs.clarity?2:1){
       const a=i*Math.PI/6,x=s.x+Math.cos(a)*76*t,y=sy(s.y)-25+Math.sin(a)*58*t-35*t;
       sparkle(x,y,7*(1-t),a+t*3,s.col);
     }
@@ -503,7 +504,7 @@ function drawPost(){
 }
 function winterSky(height){
   // Faint curtains behind the branches at altitude. Their own depth keeps the jump surface still.
-  if(!prefs.motion)return;
+  if(!prefs.motion||(prefs.clarity&&aim))return;
   ctx.save();
   if(height>540){
     const alpha=clamp((height-540)/160,0,1);
@@ -571,4 +572,121 @@ function throwPose(t){
     idle=Math.sin(3*T+t.plat.id)*.04;
   return {dx:-t.side*swing*5,dy:Math.max(0,-swing)*4-Math.max(0,swing)*2.7,
     tilt:idle-t.side*swing*.2,turn:t.side*swing*.58};
+}
+// A shared foreground pass keeps the playable width, spring and surface type
+// identical in WebGL, the canvas fallback and replays. Only scene decoration
+// is shaded. No filtering of the player portrait or the HUD.
+function softenScenery(strength){
+  if(!prefs.clarity)return;
+  ctx.save();
+  ctx.fillStyle='#061730';ctx.globalAlpha=strength+(aim?.07:0);
+  ctx.fillRect(-OX/SC,0,LW+2*OX/SC,LH);ctx.restore();
+}
+function ledgeSurface(p){
+  if(p.fall||p.type==='ground')return;
+  const y=sy(p.y)+branchDip(p);
+  if(y<-18||y>LH+10)return;
+  const x=p.x,w=p.w,half=w*.5,ice=p.type==='ice',split=p.type==='crack',
+    moving=p.type==='move'||p.type==='sled',mini=p.type==='perch',muck=p.puke;
+  const cold=ice?'#53dcff':split?'#f4af61':moving?'#84f6ea':'#c3dafa';
+  const base=ice?'#126399':split?'#974218':moving?'#137673':'#54779e';
+  const h=mini?5:7;
+  ctx.save();ctx.translate(x,y);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  // A dark silhouette and a continuous snow crest remain visible even
+  // against white buildings. Horizontal endpoints are the ledge bounds.
+  ctx.fillStyle='#081329b8';rr(-half-.8,-2,w+1.6,h+5,4);ctx.fill();
+  const g=ctx.createLinearGradient(0,-2.5,0,h);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.38,ice?'#c3fbff':'#fffdf4');
+  g.addColorStop(.73,cold);g.addColorStop(1,base);
+  ctx.fillStyle=g;ctx.strokeStyle='#0a1a33';ctx.lineWidth=2.3;
+  if(!ice&&!split&&!moving&&!muck){
+    // Leave the actual landing line straight. Give the lower edge a
+    // scalloped snow lip instead of a second straight line like a gauge.
+    ctx.beginPath();ctx.moveTo(-half+5,-2.7);ctx.lineTo(half-5,-2.7);
+    ctx.quadraticCurveTo(half,-2.7,half,2);ctx.quadraticCurveTo(half,h+1,half-5,h);
+    const n=Math.max(4,Math.round((w-10)/11)),step=(w-10)/n;
+    for(let i=0;i<n;i++){
+      const end=half-5-step*i,drop=1.5+2.3*Math.sin(p.id*5+i*11);
+      ctx.quadraticCurveTo(end-step*.61,h+drop,end-step,h);
+    }
+    ctx.quadraticCurveTo(-half,h,-half,2);ctx.quadraticCurveTo(-half,-2.7,-half+5,-2.7);ctx.closePath();
+  }else rr(-half,-2.7,w,h+2.7,Math.min(4,h*.58));
+  ctx.stroke();ctx.fill();
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(-half+4,-1.5);ctx.lineTo(half-4,-1.5);ctx.stroke();
+  if(ice){
+    for(let i=0;i<Math.floor(w/18);i++){
+      const a=-half+9+i*18;
+      ctx.fillStyle='#8feaff';ctx.beginPath();ctx.moveTo(a-3,h-2);ctx.lineTo(a,h+5+(i%2)*3);
+      ctx.lineTo(a+3,h-2);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(a-3,3);ctx.lineTo(a+1,-1);ctx.stroke();
+    }
+  }
+  if(moving){
+    ctx.strokeStyle='#0b5560';ctx.lineWidth=1.6;
+    for(const s of [-1,1]){
+      ctx.beginPath();ctx.moveTo(s*(half-12),.3);ctx.lineTo(s*(half-9),2.5);ctx.lineTo(s*(half-12),4.7);ctx.stroke();
+    }
+  }
+  if(split){
+    ctx.strokeStyle='#40212b';ctx.lineWidth=2.8;
+    for(const s of [-1,1]){
+      const a=s*w*.275;
+      ctx.beginPath();ctx.moveTo(a-1,-3);ctx.lineTo(a+2,1);ctx.lineTo(a-1,4);ctx.lineTo(a+1,h+1);ctx.stroke();
+    }
+  }
+  if(muck){
+    ctx.fillStyle='#a1cc30';rr(-half+1,-3,w-2,6,3);ctx.fill();
+    ctx.fillStyle='#cbe657';rr(-half+5,-2,w-10,1.8,.9);ctx.fill();
+  }
+  // The golden section always spans the existing perfect-landing window.
+  if(p.y>lastLandY+8){
+    const r=w*.12,medal=ctx.createLinearGradient(0,-3,0,5);
+    medal.addColorStop(0,'#fff6a4');medal.addColorStop(.34,'#ffd64b');medal.addColorStop(1,'#e28113');
+    ctx.fillStyle=medal;ctx.strokeStyle='#713814';ctx.lineWidth=1.25;
+    ctx.beginPath();ctx.moveTo(-r,-2.6);ctx.lineTo(r,-2.6);ctx.lineTo(r-1,4.7);
+    ctx.quadraticCurveTo(0,8,-r+1,4.7);ctx.closePath();ctx.stroke();ctx.fill();
+    ctx.strokeStyle='#fffbcc';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(-r+2,-1);ctx.lineTo(r-2,-1);ctx.stroke();
+    if(r>8)sparkle(0,1.9,3.8,0,'#fffbe1');
+  }
+  ctx.restore();
+}
+function highlightLanding(f,color){
+  const p=f.p,y=sy(p.y)+branchDip(p),w=p.w;
+  ctx.save();ctx.translate(p.x,y);
+  // Only the real platform gets solid brackets. The faint dashed position
+  // shows where a moving ledge will be when the player reaches it.
+  for(const s of [-1,1]){
+    const x=s*(w/2+3);
+    ctx.beginPath();ctx.moveTo(x-s*6,-6);ctx.lineTo(x,-6);ctx.lineTo(x,10);ctx.lineTo(x-s*6,10);
+    ctx.strokeStyle='#09162e';ctx.lineWidth=5;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.stroke();
+  }
+  if(Math.abs(f.cx-p.x)>5){
+    ctx.setLineDash([4,4]);ctx.strokeStyle=color;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(f.cx-p.x-w/2,-5);ctx.lineTo(f.cx-p.x+w/2,-5);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.translate(f.x-p.x,0);ctx.fillStyle=color;ctx.strokeStyle='#061934';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-6,-15);ctx.lineTo(6,-15);ctx.lineTo(0,-7);ctx.closePath();ctx.stroke();ctx.fill();
+  ctx.restore();
+}
+// Keep score popups away from the head, other popups and the next step.
+function scoreLane(x,y,r,placed){
+  const head=sy(pl.y),origin=y;
+  for(let n=0;n<10;n++){
+    y=origin+((n+1)>>1)*19*(n%2?-1:1);
+    if(y<90||y>LH-22)continue;
+    if(Math.abs(x-pl.x)<r+27&&y>head-104&&y<head+12)continue;
+    if(placed.some(a=>Math.abs(a.x-x)<r+a.r&&Math.abs(a.y-y)<20))continue;
+    let blocked=false;
+    const worldY=cam+LH-y;
+    for(let i=lb(worldY-18);i<P.length&&P[i].y<worldY+24;i++){
+      const p=P[i];
+      if(!p.fall&&Math.abs(x-p.x)<r+p.w/2+3){blocked=true;break}
+    }
+    if(!blocked){placed.push({x,y,r});return y}
+  }
+  return null;
 }

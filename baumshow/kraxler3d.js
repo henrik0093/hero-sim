@@ -111,15 +111,16 @@ export function createWorld(){
   function tree(){
     if(cam>TREE_TOP+350)return;
     const top=Math.min(cam+LH+360,TREE_TOP),bottom=Math.max(-120,cam-370);
-    const radius=36-19*clamp(cam/TREE_TOP,0,1);
-    cylinder(180,(top+bottom)/2,-149,radius,top-bottom,radius,0x582623);
+    const radius=36-19*clamp(cam/TREE_TOP,0,1),quiet=prefs.clarity;
+    cylinder(180,(top+bottom)/2,-149,radius,top-bottom,radius,quiet?0x381e23:0x582623);
     for(let i=0;i<13;i++){
       const a=i*Math.PI*2/13;
       cylinder(180+Math.sin(a)*radius,(top+bottom)/2,-149+Math.cos(a)*radius,
-        3+i%5,top-bottom,5,[0x302336,0x23182b,0x542a2a][i%3]);
+        3+i%5,top-bottom,5,(quiet?[0x211c2b,0x1d1928,0x392020]:[0x302336,0x23182b,0x542a2a])[i%3]);
     }
     const z=zoneOf(Math.max(0,pl.y/PPM));
     trim.set([0x829caf,0x9fafcb,0xbd91ba,0x92cafa,0xd39883,0x8795ba,0x92cce9,0xc8bcff][z]);
+    if(quiet)trim.multiplyScalar(.48);
     for(let k=Math.floor(bottom/147);k*147<top;k++){
       const y=k*147,r=rngMaker(k*13+778);
       for(const side of [-1,1]){
@@ -128,9 +129,10 @@ export function createWorld(){
         // Two layers of blue shaded fir behind the warm playable ledges.
         for(let l=0;l<2;l++){
           const w=width*(l?.75:1),d=depth+l*68;
-          fir(180+side*w*.46,h-l*49,d,w,w*.47,1,l?trim:0x688394,
+          fir(180+side*w*.46,h-l*49,d,w,w*.47,1,l?trim:quiet?0x435b6d:0x688394,
               tilt-.25+(prefs.motion?Math.sin(k+T*.86)*.016:0)+brush*.071,side<0?Math.PI:0);
-          for(let j=1;j<=4;j++){
+          for(let j=1;j<=4;j+=quiet?2:1){
+            if(quiet&&l)continue;
             const t=j/5;
             lamp(180+side*w*t,h-l*49-w*t*.13,d+4,1.45+.32*Math.sin(j+T*2+k),j%2?0xffaa23:0x97dbff);
           }
@@ -152,7 +154,7 @@ export function createWorld(){
       for(let j=0;j<=22;j++){
         const u=j/22,point=[-34+428*u,k*340+60-Math.sin(u*Math.PI)*70+(u-.5)*(k%2?50:-50),-89+Math.sin(Math.PI*u)*20];
         if(last)line(last,point,1,0x684221);
-        if(j%2===0)lamp(point[0],point[1]-3,point[2],1.9+.5*Math.sin(T*3+j*.34),[0xfb4c3a,0xffcb45,0x6fffff][j%3]);
+        if(j%(quiet?4:2)===0)lamp(point[0],point[1]-3,point[2],1.9+.5*Math.sin(T*3+j*.34),[0xfb4c3a,0xffcb45,0x6fffff][j%3]);
         last=point;
       }
     }
@@ -160,7 +162,7 @@ export function createWorld(){
     for(let i=Math.ceil(bottom/5);i*5<top;i++){
       const angle=i*.154,pt=[180+Math.sin(angle)*(radius+11),i*5,-149+Math.cos(angle)*(radius+11)];
       if(prev)line(prev,pt,1.6,0xb77b2b);
-      if(i%2===0)lamp(...pt,2.1+Math.sin(i+T*3)*.42,0xffa02a);
+      if(i%(quiet?4:2)===0)lamp(...pt,(quiet?1.58:2.1)+Math.sin(i+T*3)*.34,0xffa02a);
       prev=pt;
       if(i%64===0)ribbon(180+(i%128===0?1:-1)*radius,i*5,-84,.93);
     }
@@ -216,11 +218,13 @@ export function createWorld(){
       flare(bx,by,12,39,39,1,0xffb526);
       flare(x,by,15,62,47,1,0xff9513);
     }
-    block(x,y-.8,1,w*.24,5.5,6,gold);
-    bulb(x,y+.6,4,w*.112,1.25,1.4,0xffe577);
+    if(!prefs.clarity){
+      block(x,y-.8,1,w*.24,5.5,6,gold);
+      bulb(x,y+.6,4,w*.112,1.25,1.4,0xffe577);
+    }
     const flash=prefs.motion&&p.bob>0?p.bob**3:0;
     for(let j=0;j<3;j++){
-      const lx=x+w*(j-1)*.34,sz=18+26*flash;
+      const lx=x+w*(j-1)*.34,sz=prefs.clarity?9+14*flash:18+26*flash;
       flare(lx,y-12,5,sz,sz,1,ice?0x50caff:0xffb84f);
     }
   }
