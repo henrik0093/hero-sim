@@ -76,7 +76,7 @@ function syncPrefs(){
     const on=prefs[b.dataset.setting];b.setAttribute('aria-pressed',String(on));
     b.innerHTML=b.dataset.label+'<span>'+(on?'An':'Aus')+'</span>';
   }
-  $('engine').textContent=!prefs.quality?(trialLedge?'Der 62-m-Test startet mit gezeichneten Ästen.':'Energiesparansicht mit gezeichneten Ästen.'):world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
+  $('engine').textContent=!prefs.quality?(trialLedge?'Der '+trialLedge+'-m-Test startet mit gezeichneten Ästen.':'Energiesparansicht mit gezeichneten Ästen.'):world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
 }
 function openDrawer(id){
   const panel=$('drawer');

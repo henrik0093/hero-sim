@@ -319,7 +319,7 @@ export function createWorld(){
     aura.position.set(pl.x-14,pl.y+53,72);
     aura.color.set(fever>0?0xffa014:0xffe6c6);
     for(const t of TH){
-      const p=t.plat;if(p.y<cam-130||p.y>cam+LH+110||t.knock>0||t.pukeT>0)continue;
+      const p=t.plat;if(p.y<cam-130||p.y>cam+LH+110||t.knock>0||t.pukeT>0||sharesSpace(t))continue;
       load('m_'+ITEM[t.id]);
       const motion=throwPose(t);
       if(model('m3_'+t.id,p.x+motion.dx,p.y-motion.dy,-6,69,-t.side*.48+motion.turn,-motion.tilt))api.actors.add(t);
