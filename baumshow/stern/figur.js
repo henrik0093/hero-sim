@@ -63,6 +63,24 @@ const KraxFigur=(()=>{
   }
   // Rasterise each piece once. Mirroring the unobstructed side of the
   // jumper restores the knit behind the raised fist in the running photo.
+  // Wool mittens are painted once per outfit. Separate thumbs and cuffs
+  // let the wrist turn without stretching the little hand in the source.
+  function mitten(id){
+    const c=part(72,88),[deep,main,gold]=palettes[id];
+    c.translate(36,43);
+    const wool=c.createLinearGradient(-24,-5,24,7);
+    for(const [x,col] of [[0,'#390f28'],[.24,deep],[.78,main],[1,gold]])wool.addColorStop(x,col);
+    c.fillStyle=wool;c.strokeStyle='#310d2d88';c.lineWidth=2;
+    c.beginPath();c.moveTo(-17,-18);c.quadraticCurveTo(-31,-9,-28,6);
+    c.quadraticCurveTo(-25,13,-18,8);c.bezierCurveTo(-19,38,21,34,22,10);
+    c.quadraticCurveTo(25,-3,17,-18);c.closePath();c.fill();c.stroke();
+    c.lineCap='round';c.lineWidth=4;c.strokeStyle=gold;c.beginPath();
+    for(let i=0;i<3;i++){const a=i*PI/3;c.moveTo(2-9*cos(a),3-9*sin(a));c.lineTo(2+9*cos(a),3+9*sin(a))}
+    c.stroke();c.lineWidth=13;c.strokeStyle='#fff0ce';
+    c.beginPath();c.moveTo(-17,-18);c.lineTo(17,-18);c.stroke();
+    c.lineWidth=3;c.strokeStyle=gold;c.stroke();
+    return c.canvas;
+  }
   function rig(id,photo){
     if(rigs.has(id))return rigs.get(id);
     const d=cast[id];if(!d||!photo?.naturalWidth||!photo.complete)return null;
@@ -88,7 +106,7 @@ const KraxFigur=(()=>{
       g.rotate(Math.atan2(X-x,Y-y));g.drawImage(photo,-x,-y);
       return {im:g.canvas,u,v,len};
     }
-    const model={...d,head:head.canvas,shirt:shirt.canvas,side,
+    const model={...d,head:head.canvas,shirt:shirt.canvas,side,mitt:mitten(id),
       sleeve:bone(ax,ay,ex,ey,22,18,20,16),
       cuff:bone(ex,ey,hx,hy,18,21,14,23),
       thigh:bone(ux,uy,kx,ky,24,17,8,11),
@@ -104,6 +122,7 @@ const KraxFigur=(()=>{
   // launch, wall contact and touchdown, including fast chained jumps.
   function blendPose(to,from,u){
     if(!from||u>=1)return to;
+    if(u<=0)return from;
     const blend=(a,b)=>{for(const k in a)if(typeof a[k]==='number')a[k]=mix(b[k],a[k],u)};
     blend(to,from);
     for(let i=0;i<2;i++){blend(to.arms[i],from.arms[i]);blend(to.legs[i],from.legs[i])}
@@ -122,6 +141,16 @@ const KraxFigur=(()=>{
       kick=ground?0:smooth(.012,.13,age)*(1-smooth(80,490,-vy)),
       stretch=ground?0:(1-smooth(.03,.16,age))*(p.spring||0),
       star=!ground&&p.boost?smooth(.012,.112,age)*smooth(.46,.19,age):0,
+      // The hips lead, then the shoulder, elbow and wrist. Separate timings
+      // keep the climb alive through the longer jumps, also in slow motion.
+      air=!ground&&!p.grab&&!p.won&&!p.splash&&!p.rocket&&!quiet,
+      prepare=air?unit(p.approach||0):0,
+      lead=p.lead||-dir,arc=air?unit(1-vy/lift):0,
+      power=.55+.45*(p.spring??.65),
+      push=air?smooth(.012,.085,age)*smooth(.28,.11,age)*power:0,
+      fold=air?smooth(.16,.76,arc)*smooth(1.47,.93,arc)*(1-prepare):0,
+      sweep=air?smooth(.4,.99,arc)*smooth(1.58,1.15,arc)*(1-prepare):0,
+      spread=air?star*(1-prepare):0,
       rebound=ground?0:smooth(.27,.025,t-(p.wallTime??-2)),
       hit=smooth(.03,.38,p.stun||0),won=p.won?1:0,ride=p.rocket>0?1:0,
       grip=p.grab?unit((p.grab.t||0)/.38):0,
@@ -132,16 +161,21 @@ const KraxFigur=(()=>{
       side=ground?(p.aimX||0):travel,slide=ground?travel:0,
       wobble=p.tipsy?sin(t*6)*.103:0,
       balance=ground?Math.max(-1,Math.min(1,p.balance||0)):0,
-      lean=side*(ground?.19:.14+drive*.17+reach*.08-.10*brace)+shift*.026+wobble+
+      roll=lead*(.15*fold-.13*push-.1*prepare)+dir*.28*spread,
+      lean=roll+side*(ground?.19:.14+drive*.17+reach*.08-.10*brace)+shift*.026+wobble+
         hit*sin(t*24)*.22-balance*.17-(p.grab?.side||0)*.24*hook+
         residual*.16-slide*.24+dir*(.09*stretch-.12*star)+travel*rebound*.16,
-      crouch=60*pull+57*impact+hook*39+abs(slide)*22+(won?14*(1+sin(t*13)):0),
+      settle=ground&&!quiet?(p.force??1)*smooth(.045,.15,land)*smooth(.38,.17,land)*(1-pull):0,
+      crouch=72*pull+65*impact+hook*39+abs(slide)*22+(won?14*(1+sin(t*13)):0),
       waveT=time%5.1,wave=idle*(p.menu||p.waiting?1:0)*smooth(.08,.51,waveT)*smooth(2.04,1.66,waveT)*(1-pull),
       tap=(p.menu||p.waiting?1:0)*idle*(1-pull)*smooth(2.39,2.77,waveT)*smooth(3.43,3.04,waveT),
-      hipX=shift*7-side*pull*27+balance*8+tap*14+residual*14-travel*stretch*10,
-      hipY=d.waist[1]-512+14+crouch+3*breath+kick*9-stretch*10-float*4+tap*6,
+      hipX=shift*7-side*pull*30-balance*14+tap*14+residual*14-travel*stretch*10+
+        lead*(fold*13-push*8+settle*10)-dir*spread*12,
+      hipY=d.waist[1]-512+14+crouch+3*breath+kick*9-stretch*10-float*4+tap*6+
+        16*fold-8*push-12*prepare-15*spread,
       nod=idle*(.04*sin(time*3.25)+.032*sin(time*1.6))-.07*wave
-        -.42*lean+dir*(.092*drive-.075*float+.066*fall)+.124*impact+wobble+hit*.14*sin(t*25),
+        -.54*lean+dir*(.092*drive-.075*float+.066*fall)+
+        .135*impact-.1*settle+lead*(.093*sweep-.06*push)+wobble+hit*.14*sin(t*25),
       arms=[],legs=[];
     for(const s of [-1,1]){
       const step=s===(p.lead||-dir),loose=s*shift,forward=s*travel,
@@ -160,6 +194,19 @@ const KraxFigur=(()=>{
         b+=rebound*(forward<0?.56:-.85)+s*.26*fall*travel;
         a=mix(a,2.17+s*.16,star);b=mix(b,2.62+s*.19,star);
       }
+      if(air){
+        // Open out from the tucked jump, then sweep both arms back to
+        // counterbalance the forward foot. Do not mask the player's face.
+        a+=step?.15*push+.59*fold-.33*sweep:-.09*push-.1*fold+.13*sweep;
+        b+=step?-.44*push+.78*fold-.32*sweep:-.13*push-.08*fold+.32*sweep;
+        a=mix(a,step?1.45:2.52,spread);
+        b=mix(b,step?1.74:2.8,spread);
+        a=mix(a,step?1.64:1.04,prepare);
+        b=mix(b,step?2.16:1.39,prepare);
+      }else if(ground&&!quiet){
+        a+=pull*(.34+hand*.11)-settle*.29;
+        b+=pull*.31+settle*(step?-.34:.41);
+      }
       if(wave&&s===1){a=mix(a,1.6+.1*sin(time*13),wave);b=mix(b,2.88+.53*sin(time*13),wave)}
       if(p.grab){
         const inside=s===-p.grab.side;
@@ -171,7 +218,11 @@ const KraxFigur=(()=>{
       if(hit){a=mix(a,1.6+.64*sin(t*24+s),hit);b=mix(b,2+.9*sin(t*22+s),hit)}
       const jab=s===p.punch?smooth(.36,.07,t-p.counter)*smooth(0,.08,t-p.counter):0;
       if(jab){a=mix(a,1.48,jab);b=mix(b,1.98,jab)}
-      arms.push({s,a,b});
+      const swing=step?1:-1;
+      arms.push({s,a,b,
+        rise:swing*(13*push+12*fold-7*prepare-9*impact+7*pull),
+        depth:swing*(.7*push-.76*sweep+.45*prepare-.63*pull)+s*.42*travel,
+        fist:step?-.38*fold+.33*push:.34*sweep-.19*push});
       const bend=unit(crouch/65),ankle=-51;
       // Scissor the boots past each other at the top. On the way down
       // return the first sole to the contact line before the other one.
@@ -182,6 +233,26 @@ const KraxFigur=(()=>{
         y=ankle-67*tuck-6*float-7*stretch-12*star+(step?0:-7*fall);
         toe+=s*(.47*tuck+.1*float+.13*star)-travel*(.17+.28*drive)*(1-brace);
       }
+      // Keep weight on the inside ski boot near the end of a narrow bough.
+      if(ground&&balance){
+        const edge=abs(balance);
+        x-=balance*(s*balance>0?39:19);
+        if(s*balance>0)toe+=s*.21*edge;
+      }
+      if(air){
+        // Draw the trailing heel up under the hip while the opposite knee
+        // drives. Exchange feet around the apex. A star jump opens wider.
+        x+=s*((step?10:-12)*push+(step?-11:4)*sweep)-travel*(step?-14:15)*fold;
+        y-=(step?21:2)*push+(step?5:21)*fold+(step?2:14)*sweep;
+        toe+=s*((step?.19:-.25)*push+(step?-.17:.28)*sweep);
+        x=mix(x,hipX+s*(step?80:116),spread);
+        y=mix(y,ankle-(step?92:31),spread);
+        toe=mix(toe,s*(step?.72:.38),spread);
+        x=mix(x,hipX+s*(step?51:44)+travel*(step?24:-28),prepare);
+        y=mix(y,ankle-(step?0:26),prepare);
+        toe=mix(toe,s*(step?.04:.29),prepare);
+        tuck=unit((ankle-y)/100);
+      }
       if(p.grab){
         const inside=s===-p.grab.side;
         tuck=inside?1-grip:.37*hook;
@@ -189,11 +260,14 @@ const KraxFigur=(()=>{
       }
       if(ride){x=hipX+s*62;y=ankle-28}
       const hip=hipX+s*21,
-        kneeX=mix(hip,x,.46)+s*(5+25*bend+34*tuck+ride*24)+16*travel+6*residual,
-        kneeY=mix(hipY+16,y,.46)-15*tuck-10*bend;
-      legs.push({s,hip,kneeX,kneeY,x,y,toe});
+        kneeX=mix(hip,x,.46)+s*(5+26*bend+28*tuck+ride*24)+
+          travel*(16+18*tuck)+6*residual,
+        kneeY=mix(hipY+16,y,.46)-18*tuck-13*bend;
+      legs.push({s,hip,kneeX,kneeY,x,y,toe,front:(step?1:-1)*(push+.7*fold-sweep+.6*prepare),
+        bend:unit(tuck+bend*.32)});
     }
-    const result={hipX,hipY,lean,nod,arms,legs,breath,pull};
+    const result={hipX,hipY,lean,nod,arms,legs,breath,pull,
+      lift:push+spread,tilt:roll,load:impact,overlap:fold};
     return blendPose(result,p.fromPose,smooth(0,p.blendTime||.09,t-(p.blendAt??-5)));
   }
   function capture(id,t,p,quiet){
@@ -216,7 +290,11 @@ const KraxFigur=(()=>{
       flutter=.1+.19*(strength+rise+sink);
     for(let i=0;i<n;i++){
       const u=(i+.5)/n;
-      const aim=dir*(1.55-.91*u+.58*strength*u-.36*rise*u+sink*(.27+.79*u))
+      // Propagate the reversal down the fabric, so the tip keeps flying
+      // along the old path briefly instead of cutting through the body.
+      const turn=i&&last?mix(dir,Math.tanh(last[i-1]*2.2),u*.66):dir;
+      const hit=p.on?smooth(.32,0,t-(p.touch??-1))*(p.force||0):0;
+      const aim=turn*(1.61-.97*u+.63*strength*u-.54*rise*u+sink*(.24+.88*u)-hit*.75*u)
         +flutter*sin(t*9.4-u*6.3)*u+.085*cos(t*4.3-u*4);
       const old=last?.[i]??aim,prev=i?chain[i-1]:aim;
       const omega=(last?.[n+i]||0)+(aim-old)*dt*(i?340:720)+(prev-old)*dt*530;
@@ -262,7 +340,7 @@ const KraxFigur=(()=>{
   }
   function paint(c,id,photo,x,y,h,t,p,quiet=false){
     const d=rig(id,photo);if(!d)return null;
-    const {hipX,hipY,lean,nod,arms,legs,breath,pull}=pose(d,t,p,quiet);
+    const {hipX,hipY,lean,nod,arms,legs,breath,pull,tilt,load}=pose(d,t,p,quiet);
     const [cx,cy]=d.waist,[nx,ny]=d.neck,scale=h/500;
     c.save();c.translate(x,y);c.scale(scale,scale);
     const neckX=(nx-cx)*.8,neckY=ny-cy+breath*1.7+pull*4;
@@ -272,25 +350,36 @@ const KraxFigur=(()=>{
     }
     // The overlapping denim yoke sits behind both articulated legs.
     c.fillStyle='#192334';c.beginPath();c.ellipse(hipX,hipY+9,48,25,0,0,2*PI);c.fill();
-    for(const {s,hip,kneeX,kneeY,x:fx,y:fy,toe} of legs){
+    for(const {s,hip,kneeX,kneeY,x:fx,y:fy,toe,bend,front} of legs){
       const flip=s*Math.sign(d.leg[0]-cx);
       link(c,d.thigh,hip,hipY+16,Math.atan2(kneeX-hip,kneeY-hipY-16),
-        Math.hypot(kneeX-hip,kneeY-hipY-16),flip,1.08);
+        Math.hypot(kneeX-hip,kneeY-hipY-16),flip,1.08+.13*bend+.036*front);
       link(c,d.shin,kneeX,kneeY,Math.atan2(fx-kneeX,fy-kneeY),
-        Math.hypot(fx-kneeX,fy-kneeY),flip,1.09);
-      link(c,d.boot,fx,fy,toe,52*d.boot.len/(d.boot.len+19),s);
+        Math.hypot(fx-kneeX,fy-kneeY),flip,1.08+.047*front);
+      link(c,d.boot,fx,fy,toe,52*d.boot.len/(d.boot.len+19),s,1+.085*front);
     }
     c.translate(hipX,hipY);c.rotate(lean);
     const shoulderY=d.arm[1]-cy+breath*1.8;
-    for(const {s,a,b} of arms){
-      const x=s*53,len=54;
-      link(c,d.sleeve,x,shoulderY,s*a,len,s*d.side,1.14);
-      link(c,d.cuff,x+s*len*sin(a),shoulderY+len*cos(a),s*b,49,s*d.side,1.14);
+    const longHair=id==='selina'||id==='alica'||id==='sophia';
+    function arm({s,a,b,depth,rise,fist}){
+      // Keep the glove outside the real hair silhouette on the upswing.
+      const reach=smooth(1.45,2.4,a)*smooth(2.15,2.8,b);
+      const width=1.13+depth*.085;
+      const x=s*(54+depth*3),len=61+depth*4,y=shoulderY+rise;
+      a-=reach*(longHair?.39:.085);b-=reach*(longHair?.35:.085);
+      const ex=x+s*len*sin(a),ey=y+len*cos(a);
+      link(c,d.sleeve,x,y,s*a,len,s*d.side,width);
+      link(c,d.cuff,ex,ey,s*b,51,s*d.side,width);
+      c.save();c.translate(ex+s*53*sin(b),ey+53*cos(b));
+      c.rotate(-s*(b+fist));c.scale(s*(1.11+.08*depth),1.1+.08*depth);
+      c.drawImage(d.mitt,-36,-43);c.restore();
     }
-    c.drawImage(d.shirt,-79,-158);
+    for(const joint of arms)if(joint.depth<=.22)arm(joint);
+    c.save();c.scale(1-Math.abs(tilt)*.18,1-.035*load);c.drawImage(d.shirt,-79,-158);c.restore();
+    for(const joint of arms)if(joint.depth>.22)arm(joint);
     // A real pivot at the collar, with the original face kept at a fixed
     // aspect ratio. Return the head position for the crown and sparkles.
-    if(id==='selina'||id==='alica'||id==='sophia'){
+    if(longHair){
       const neck=c.createLinearGradient(neckX-18,0,neckX+17,0);
       neck.addColorStop(0,'#a35236');neck.addColorStop(.58,'#dc9064');neck.addColorStop(1,'#ac5939');
       c.fillStyle=neck;
@@ -305,5 +394,36 @@ const KraxFigur=(()=>{
     return {x:x+scale*(hipX+neckX*cos(lean)-neckY*sin(lean)+ny*sin(rot)),
       y:y+scale*(hipY+neckX*sin(lean)+neckY*cos(lean)-ny*cos(rot)),rot};
   }
-  return {paint,capture,scarfStep};
+  // Composite one silhouette for the local player. The upper snow light
+  // stays outside the portrait, with a warmer edge during a star jump.
+  // Two small reusable surfaces instead of filters on every single limb.
+  let actor,light;
+  function paintLit(c,id,photo,x,y,h,t,p,quiet,gold){
+    if(!photo?.complete||!photo.naturalWidth)return null;
+    const w=384,H=320,ox=192,oy=292,k=h/240;
+    if(!actor)actor=part(w,H);
+    if(!light)light=part(w,H);
+    if(!actor||!light||actor.isContextLost?.()||light.isContextLost?.())
+      return paint(c,id,photo,x,y,h,t,p,quiet);
+    actor.clearRect(0,0,w,H);
+    const head=paint(actor,id,photo,ox,oy,240,t,p,quiet);
+    if(!head)return null;
+    light.clearRect(0,0,w,H);
+    light.drawImage(actor.canvas,0,0);
+    light.globalCompositeOperation='source-in';
+    const edge=light.createLinearGradient(0,48,0,oy);
+    edge.addColorStop(0,gold?'#fff5b3':'#fff4d6');
+    edge.addColorStop(.51,gold?'#ffcd57':'#bdeaff');
+    edge.addColorStop(1,gold?'#ffaf31':'#96c9ff');
+    light.fillStyle=edge;light.fillRect(0,0,w,H);
+    const left=x-ox*k,top=y-oy*k;
+    c.save();c.globalAlpha*=gold?.88:.56;
+    c.drawImage(light.canvas,left-.66,top-.86,w*k,H*k);
+    light.fillStyle='#061127';light.fillRect(0,0,w,H);
+    light.globalCompositeOperation='source-over';
+    c.drawImage(light.canvas,left+1,top+1.24,w*k,H*k);
+    c.restore();c.drawImage(actor.canvas,left,top,w*k,H*k);
+    return {x:left+head.x*k,y:top+head.y*k,rot:head.rot};
+  }
+  return {paint,paintLit,capture,scarfStep};
 })();

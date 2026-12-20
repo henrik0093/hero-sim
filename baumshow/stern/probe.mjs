@@ -316,3 +316,62 @@ test('Gipfeljagd reaches the 62 m ledge from the ground and continues in both co
     assert.ok(pl.y>=65*PPM);
   }
 }));
+
+test('The boots reach only for a branch on the actual path, including moving or missed ledges',()=>simulate(()=>{
+  start();prefs.motion=true;
+  const edge=P[1];
+  Object.assign(pl,{x:180,y:edge.y+23,on:null,vx:0,vy:-405});
+  Object.assign(edge,{x:180,bx:180,w:70,type:'move',amp:38,sp:1.75,ph:-T*1.75});
+  const before=JSON.stringify([pl,edge,stats]);
+  const weight=landingPose(0);
+  assert.ok(weight>.65&&weight<1);
+  assert.equal(JSON.stringify([pl,edge,stats]),before);
+  edge.bx=300;assert.equal(landingPose(0),0);
+  edge.bx=180;pl.dropFrom=edge;assert.equal(landingPose(0),0);
+  pl.dropFrom=null;edge.fall=1;assert.equal(landingPose(0),0);
+  edge.fall=0;prefs.motion=false;assert.equal(landingPose(0),0);
+}));
+
+test('Short and long jumps keep exactly the same track, score and timing with motion disabled',()=>{
+  const run=motion=>simulate(()=>{
+    prefs.motion=location.search.includes('motion=1');start();
+    const frames=[];
+    for(const len of [48,97,119]){
+      aim={sx:170,sy:320,cx:162,cy:320+len,air:false};release();
+      for(let i=0;i<200;i++){
+        step(1/120);frames.push([pl.x,pl.y,pl.vy,pl.on?.id,T,pts()]);
+        if(pl.on||state!=='play')break;
+      }
+    }
+    assert.equal(stats.jumps,3);
+    return JSON.stringify(frames);
+  },false,'?probe=62&motion='+Number(motion));
+  assert.equal(run(true),run(false));
+});
+
+test('Flight opens into a split step, then the lead foot arrives before the other sole in all eight outfits',()=>simulate(()=>{
+  for(const {id} of PEOPLE)for(const dir of [-1,1]){
+    const p={dir,lead:dir,vy:-350,launchVy:785,vx:dir*120,approach:1};
+    const a=KraxFigur.capture(id,2,p,false);
+    assert.equal(a.legs.find(l=>l.s===dir).y,-51);
+    assert.ok(a.legs.find(l=>l.s!==dir).y<-72);
+    const star=KraxFigur.capture(id,2,{...p,approach:0,takeoff:1.85,boost:true,vy:430},false);
+    assert.ok(star.legs[1].x-star.legs[0].x>172);
+    assert.ok(Math.abs(star.lean+star.nod)<.52);
+    assert.notEqual(star.arms[0].rise,star.arms[1].rise);
+  }
+}));
+
+test('Landing flashes, snow and score text stay in separate layers in play and replay',()=>simulate(()=>{
+  start();prefs.motion=true;
+  const p=P[1];pl.x=p.x;pl.y=p.y;pl.on=null;pl.vy=-410;started=true;land(p);T+=.11;
+  assert.equal(stats.perf,1);assert.equal(night.shines.at(-1).w,p.w);
+  const order=[],fx=drawFx,player=drawPlayer,labels=drawLabels;
+  drawFx=()=>{order.push('snow');fx()};
+  drawPlayer=()=>{order.push('player');player()};
+  drawLabels=()=>{order.push('points');labels()};
+  const original=pts();rememberFrame(true);draw();
+  state='replay';recap.idx=-1;recap.at=T;animateRecap(0);
+  assert.deepEqual(order,['snow','player','points','snow','player','points']);
+  assert.equal(pts(),original);assert.equal(stats.perf,1);
+}));
