@@ -76,7 +76,7 @@ function syncPrefs(){
     const on=prefs[b.dataset.setting];b.setAttribute('aria-pressed',String(on));
     b.innerHTML=b.dataset.label+'<span>'+(on?'An':'Aus')+'</span>';
   }
-  $('engine').textContent=!prefs.quality?(trialLedge?'Der 62-m-Test startet mit gezeichneten Ästen.':'Energiesparansicht mit gezeichneten Ästen.'):world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
+  $('engine').textContent=!prefs.quality?(trialLedge?'Der '+trialLedge+'-m-Test startet mit gezeichneten Ästen.':'Energiesparansicht mit gezeichneten Ästen.'):world&&!world.lost?'3D mit automatischer Auflösung.':'Die gezeichnete Ansicht läuft auch ohne WebGL.';
 }
 function openDrawer(id){
   const panel=$('drawer');
@@ -301,11 +301,28 @@ function drawContact(x,y){
     shadow.addColorStop(0,'rgba(9,24,57,.67)');shadow.addColorStop(.59,'rgba(16,33,66,.31)');
     shadow.addColorStop(1,'rgba(21,40,78,0)');ctx.fillStyle=shadow;ctx.fillRect(-28,-28,56,56);
     ctx.restore();
+    // Two short depressions in the snow. The lead boot touches first.
+    // Clip to the actual lip so a hanging toe never prints in midair.
+    if(pl.on&&floor.type!=='ice'&&floor.type!=='perch'){
+      const off=(x-floor.x)/(floor.w*.5);
+      const balance=floor.type==='ground'?0:Math.sign(off)*clamp((Math.abs(off)-.6)*2.5,0,1);
+      const age=Math.max(0,T-(pl.touch??-1));
+      for(const s of [-1,1]){
+        const u=prefs.motion?clamp((age-(s===pl.lead?0:.044))/.075,0,1):1;
+        const boot=x+8.5*s-balance*(s*balance>0?7.7:3.76);
+        if(u===0||Math.abs(boot-floor.x)>floor.w*.5-2)continue;
+        ctx.fillStyle='#153654a8';ctx.beginPath();
+        ctx.ellipse(boot,cy-.46,5.7*u,1.55*u,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#e3f7ff';ctx.lineWidth=.85;ctx.beginPath();
+        ctx.ellipse(boot,cy,5.9*u,1.7*u,0,.24,2.88);ctx.stroke();
+      }
+    }
   }
   if(prefs.motion){
     snowSpray(pl.contactFX);
     snowSpray(pl.pushFX);
-    if(pl.on&&T-pl.touch<.57&&pl.on.type!=='ground'){
+    if(pl.on&&T-pl.touch<.57&&pl.on.type!=='ground'&&
+        !night.shines.some(s=>s.w&&s.t===pl.touch)){
       const u=(T-pl.touch)/.57,w=pl.on.w;
       for(const dir of [-1,1]){
         const dist=dir*(pl.on.x-x)+w*.5;
@@ -327,8 +344,18 @@ function snowSpray(fx){
   if(star){
     const radius=13+48*(1-(1-u)**3);
     ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI*.25+u*1.1;
+    // The points break away from the star at the second push-off.
+    ctx.save();ctx.translate(x,y-13);ctx.rotate(.62*u);
+    ctx.globalAlpha=Math.min(.91,u*12)*(1-u)**2;
+    ctx.fillStyle='#ffae474d';ctx.strokeStyle='#ffdc82';ctx.lineWidth=1.6;
+    ctx.beginPath();
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5-Math.PI/2,r=radius*(j%2?.46:.96);
+      ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r*.9);
+    }
+    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*.4+u*.62-Math.PI*.5;
       ctx.globalAlpha=(1-u)**2;ctx.strokeStyle='#ffae37';ctx.lineWidth=2.7;
       ctx.beginPath();ctx.ellipse(x,y-13,radius,radius*.81,0,a,a+.41);ctx.stroke();
       sparkle(x+radius*Math.cos(a),y-13+radius*.81*Math.sin(a),6*(1-u),a,'#ffe789');
@@ -336,7 +363,28 @@ function snowSpray(fx){
     ctx.restore();return;
   }
   const drift=clamp(fx.speed,-500,500)*(lift?-.26:.12);
-  for(let i=0;i<14;i++){
+  // A low fan of powder from each sole follows the direction of impact.
+  // Key the flakes by time and foot; rewinding a run gives the same snow.
+  if(!prefs.lessContrast&&!ice){
+    for(const side of [-1,1]){
+      const age=dt-(lift||side===fx.foot?0:.042);
+      if(age<=0||age>.31)continue;
+      const f=age/.31,reach=1-(1-f)**3;
+      const sole=side*8.5;
+      if(fx.width&&Math.abs(fx.offset+sole)>fx.width/2+2)continue;
+      const spread=reach*(lift?19:28)*power;
+      const height=(lift?5:9)*power*Math.sin(Math.PI*f);
+      ctx.save();ctx.translate(x+sole+drift*age,y+.15);ctx.scale(side,1);
+      const mist=ctx.createLinearGradient(0,0,0,-height-4);
+      mist.addColorStop(0,'#a8c9fa00');mist.addColorStop(.68,'#e7f6ff');mist.addColorStop(1,'#fff');
+      ctx.globalAlpha=.73*(1-f);ctx.fillStyle=mist;ctx.beginPath();
+      ctx.moveTo(-2,1);ctx.quadraticCurveTo(spread*.52,-1,spread*.85,-height);
+      ctx.quadraticCurveTo(spread*1.21,-.4*height,spread*1.05,2);
+      ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+  }
+  for(let i=0;i<(prefs.lessContrast?6:14);i++){
     const side=i%2?1:-1,r=.5+.5*Math.sin(i*31.23+fx.x*.33);
     const dx=side*(8+dt*(55+99*r)*power)+drift*dt;
     const dy=(lift?92:136)*power*(1.15-r*.71)*dt-302*dt*dt;
@@ -395,6 +443,27 @@ function nightOverlay(){
   if(state!=='play'&&state!=='replay')return;
   if(prefs.motion&&!(prefs.lessContrast&&aim))for(const s of night.shines){
     const t=T-s.t;
+    if(s.w){
+      // A perfect landing sends one warm glint along the snowline.
+      // Keep the entire effect at boot level, clear of faces and the aim.
+      if(t<0||t>=.48)continue;
+      const k=t/.48,r=(s.w*.5-3)*(1-(1-k)**2);
+      const dx=pl.on?.y===s.y?pl.on.x:s.center;
+      const y=sy(s.y)+(pl.on?.y===s.y?branchDip(pl.on):0);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      ctx.lineWidth=2;ctx.lineCap='round';
+      for(const sign of [-1,1]){
+        const sx=dx+sign*r,tail=dx+sign*r*k*k;
+        const beam=ctx.createLinearGradient(tail,y,sx+.01,y);
+        beam.addColorStop(0,'#ffb12800');beam.addColorStop(1,'#ffd878');
+        ctx.strokeStyle=beam;ctx.globalAlpha=(1-k)*.85;
+        ctx.beginPath();ctx.moveTo(tail,y);ctx.lineTo(sx,y);ctx.stroke();
+        const flash=Math.sin(k*Math.PI)*(prefs.lessContrast?.46:1);
+        sparkle(sx,y-2,6.1*flash,T*4,'#ffef9f');
+        if(!prefs.lessContrast)glow(sx,y-1,18,'#ffac29',.42*flash);
+      }
+      ctx.restore();continue;
+    }
     for(let i=0;i<12;i+=prefs.lessContrast?2:1){
       const a=i*Math.PI/6,x=s.x+Math.cos(a)*76*t,y=sy(s.y)-25+Math.sin(a)*58*t-35*t;
       sparkle(x,y,7*(1-t),a+t*3,s.col);
@@ -551,11 +620,18 @@ function animateMenu(now){
     if(phase<0)p={...ready,pull:.86*Math.sin((phase+.38)*Math.PI/.76)**2};
     else if(phase<flight){
       height=4*phase*(flight-phase)/(flight*flight);
-      p={...jump,vy:jump.launchVy-G*phase};
+      p={...jump,vy:jump.launchVy-G*phase,approach:clamp(1-(flight-phase)/.15,0,1)};
     }else{
       p={on:true,touch:kick+flight,force:1,blendAt:kick+flight,blendTime:.08,
-        fromPose:KraxFigur.capture(me,kick+flight,{...jump,vy:-jump.launchVy},false)};
+        fromPose:KraxFigur.capture(me,kick+flight,{...jump,vy:-jump.launchVy,approach:1},false)};
     }
+  }
+  if(prefs.motion&&typeof KraxFigur.scarfStep==='function'){
+    const dt=Math.min(.08,Math.max(0,t-(night.clothTime??t)));
+    const n=Math.max(1,Math.ceil(dt*120));
+    p.scarf=night.menuScarf;
+    for(let i=1;i<=n;i++)p.scarf=KraxFigur.scarfStep(p,t-dt+i*dt/n,dt/n,0);
+    night.menuScarf=p.scarf;night.clothTime=t;
   }
   $('heroShadow').style.opacity=String(1-.67*height);
   c.style.transform='translate(-50%,'+(-17*height)+'%)';

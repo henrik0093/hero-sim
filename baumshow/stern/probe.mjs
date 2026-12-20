@@ -16,7 +16,8 @@ function simulate(fn,liveStorage=false,search='',preview=true){
       createRadialGradient:()=>({addColorStop:noop}),
       isContextLost:()=>false,measureText:s=>({width:String(s).length*6})
     },{get:(t,k)=>t[k]??noop});
-    return {getContext:()=>paint,pause:noop,play:()=>Promise.resolve(),addEventListener:noop,
+    return {getContext:()=>paint,pause:noop,play:()=>Promise.resolve(),
+      listeners:{},addEventListener(type,fn){this.listeners[type]=fn},setPointerCapture:noop,
       classList:{toggle:noop,add:noop,remove:noop},setAttribute:noop,
       style:{setProperty:noop},querySelector:element,querySelectorAll:()=>[],
       appendChild:noop,children:[],options:[],value:'0',dataset:{}};
@@ -315,4 +316,137 @@ test('Gipfeljagd reaches the 62 m ledge from the ground and continues in both co
     assert.ok(atLedge);
     assert.ok(pl.y>=65*PPM);
   }
+}));
+
+test('The boots reach only for a branch on the actual path, including moving or missed ledges',()=>simulate(()=>{
+  start();prefs.motion=true;
+  const edge=P[1];
+  Object.assign(pl,{x:180,y:edge.y+23,on:null,vx:0,vy:-405});
+  Object.assign(edge,{x:180,bx:180,w:70,type:'move',amp:38,sp:1.75,ph:-T*1.75});
+  const before=JSON.stringify([pl,edge,stats]);
+  const weight=landingPose(0);
+  assert.ok(weight>.65&&weight<1);
+  assert.equal(JSON.stringify([pl,edge,stats]),before);
+  edge.bx=300;assert.equal(landingPose(0),0);
+  edge.bx=180;pl.dropFrom=edge;assert.equal(landingPose(0),0);
+  pl.dropFrom=null;edge.fall=1;assert.equal(landingPose(0),0);
+  edge.fall=0;prefs.motion=false;assert.equal(landingPose(0),0);
+}));
+
+test('Short and long jumps keep exactly the same track, score and timing with motion disabled',()=>{
+  const run=motion=>simulate(()=>{
+    prefs.motion=location.search.includes('motion=1');start();
+    const frames=[];
+    for(const len of [48,97,119]){
+      aim={sx:170,sy:320,cx:162,cy:320+len,air:false};release();
+      for(let i=0;i<200;i++){
+        step(1/120);frames.push([pl.x,pl.y,pl.vy,pl.on?.id,T,pts()]);
+        if(pl.on||state!=='play')break;
+      }
+    }
+    assert.equal(stats.jumps,3);
+    return JSON.stringify(frames);
+  },false,'?probe=62&motion='+Number(motion));
+  assert.equal(run(true),run(false));
+});
+
+test('Flight opens into a split step, then the lead foot arrives before the other sole in all eight outfits',()=>simulate(()=>{
+  for(const {id} of PEOPLE)for(const dir of [-1,1]){
+    const p={dir,lead:dir,vy:-350,launchVy:785,vx:dir*120,approach:1};
+    const a=KraxFigur.capture(id,2,p,false);
+    assert.equal(a.legs.find(l=>l.s===dir).y,-51);
+    assert.ok(a.legs.find(l=>l.s!==dir).y<-72);
+    const star=KraxFigur.capture(id,2,{...p,approach:0,takeoff:1.85,boost:true,vy:430},false);
+    assert.ok(star.legs[1].x-star.legs[0].x>172);
+    assert.ok(Math.abs(star.lean+star.nod)<.52);
+    assert.notEqual(star.arms[0].rise,star.arms[1].rise);
+  }
+}));
+
+test('Landing flashes, snow and score text stay in separate layers in play and replay',()=>simulate(()=>{
+  start();prefs.motion=true;
+  const p=P[1];pl.x=p.x;pl.y=p.y;pl.on=null;pl.vy=-410;started=true;land(p);T+=.11;
+  assert.equal(stats.perf,1);assert.equal(night.shines.at(-1).w,p.w);
+  const order=[],fx=drawFx,player=drawPlayer,labels=drawLabels;
+  drawFx=()=>{order.push('snow');fx()};
+  drawPlayer=()=>{order.push('player');player()};
+  drawLabels=()=>{order.push('points');labels()};
+  const original=pts();rememberFrame(true);draw();
+  state='replay';recap.idx=-1;recap.at=T;animateRecap(0);
+  assert.deepEqual(order,['snow','player','points','snow','player','points']);
+  assert.equal(pts(),original);assert.equal(stats.perf,1);
+}));
+
+test('417 m – a fresh drag after the impact lands on the next branch, exactly once',()=>simulate(()=>{
+  me='henrik';start();assert.equal(Math.floor(maxY/PPM),417);
+  assert.equal(PROJ.length,1);assert.equal(PROJ[0].who,'selina');
+  const branch=pl.on,t=TH.find(t=>t.id==='moni'&&t.rec);
+  assert.equal(branch.y,t.plat.y);assert.equal(P.includes(t.plat),false);
+  assert.ok(sharesSpace(t));assert.equal(t.L,417);
+  const tap=(k,x,y,id=1)=>cv.listeners['pointer'+k]({clientX:x*SC+OX,clientY:y*SC,button:0,pointerId:id,timeStamp:T*1000,preventDefault(){}});
+  tap('down',180,330);tap('move',173,432);
+  for(let i=0;i<280&&!pl.stun;i++)step(1/120);
+  assert.equal(lastHit,'selina');assert.equal(finger,null);assert.equal(aim,null);
+  for(let i=0;i<27;i++)step(1/120);
+  assert.equal(pl.on,branch);assert.ok(pl.stun>0);assert.equal(t.wind,0);
+  tap('up',170,450);tap('down',180,330,2);tap('move',162,432,2);
+  for(let i=0;i<20;i++)step(1/120);
+  tap('up',162,432,2);assert.equal(night.queued?.ledge,branch);assert.equal(stats.jumps,0);
+  hud();assert.equal($('fine').textContent,'Sprung vorgemerkt');
+  for(let i=0;i<19;i++)step(1/120);
+  assert.ok(pl.vy>0);assert.equal(stats.jumps,1);assert.equal(night.queued,null);draw();
+  for(let i=0;i<150&&!pl.on;i++)step(1/120);
+  assert.ok(pl.on&&pl.y>branch.y,'next ledge at '+pl.x+', '+pl.y/PPM);
+  assert.equal(stats.jumps,1);assert.equal(overtaken.filter(id=>id==='moni').length,1);
+},true,'?test=4&probe=417'));
+
+test('417 m – the practice shortcut is disabled in competition',()=>simulate(()=>{
+  meKnown=true;start();assert.equal(pl.y,0);assert.equal(pts(),0);assert.ok(!trialLedge);
+},true,'?probe=417',false));
+
+test('A queued recovery jump expires on a fall, interruption, or a new round',()=>simulate(()=>{
+  for(const reason of ['fall','cancel','restart']){
+    start();pl.stun=.16;night.queued={expires:T+.24,ledge:pl.on,sx:150,sy:300,cx:151,cy:415,air:false};
+    if(reason==='fall'){pl.y+=12;pl.on=null}
+    if(reason==='cancel')cancelInput();
+    if(reason==='restart')start();
+    for(let i=0;i<36;i++)step(1/120);
+    assert.equal(stats.jumps,0);assert.equal(night.queued,null);
+  }
+}));
+
+test('Fall warnings count distinct players, never repeat in a zone and respect reduced contrast',()=>simulate(()=>{
+  me='henrik';start();
+  const falls=[{player:'eric',m:415},{player:'eric',m:416},{player:'moni',m:417}];
+  assert.equal(fallHotspots(falls,[]).length,0);
+  assert.equal(fallHotspots(falls,[422]).length,0);
+  hotspots=fallHotspots([...falls,{player:'henrik',m:420},null,{player:'nope',m:417}],[420,420]);
+  assert.equal(hotspots.length,1);assert.equal(hotspots[0].players,3);
+  assert.equal(fallWarning(417),'Hier stürzten 3 Spieler');
+  assert.equal(fallWarning(421),'');assert.equal(fallWarning(408),'');
+  prefs.lessContrast=true;assert.equal(fallWarning(417),'');
+  prefs.lessContrast=false;mode='train';assert.equal(fallWarning(417),'');
+  const dense=[];
+  for(let m=20;m<1020;m+=10)for(const player of ['eric','moni','alica'])dense.push({player,m});
+  const areas=fallHotspots(dense,[]);
+  assert.ok(areas.length>1);assert.equal(new Set(areas.map(a=>a.zone)).size,areas.length);
+  for(const a of areas)for(const b of areas)if(a!==b)assert.ok(Math.abs(a.low-b.low)>=40);
+}));
+
+test('The occupied 417 m branch cannot fire at point-blank range and the record stays at 417 m',()=>simulate(()=>{
+  me='henrik';REC={eric:415,moni:417,alica:422};start();gen(14000);
+  const a=P.find(p=>p.type==='normal'&&p.x<100&&Math.floor(p.y/PPM)===417);
+  const rival=TH.find(t=>t.rec&&t.id==='moni');
+  assert.equal(rival.plat.y,a.y);assert.ok(!P.includes(rival.plat));
+  assert.equal(P.filter(p=>Math.abs(p.y-a.y)<25&&p.x<100).length,1);
+  Object.assign(pl,{x:34,y:a.y,on:a});maxY=lastLandY=a.y;cam=a.y-LH*.36;wineY=a.y-300;
+  started=true;tStart=T;flagHit[250]=1;rival.wind=1;rival.cd=.002;
+  for(let i=0;i<30;i++)step(1/120);
+  assert.equal(rival.passed,false);assert.equal(rival.wind,0);assert.ok(rival.cd>=.65);
+  assert.ok(!PROJ.some(q=>q.th===rival));
+  maxY=418*PPM+1;step(1/120);assert.ok(rival.passed);
+  assert.equal(night.bonuses.get('Überholt').sum,100); // Eric and Moni
+  for(let i=0;i<20;i++)step(1/120);
+  assert.equal(overtaken.filter(id=>id==='moni').length,1);
+  assert.equal(night.bonuses.get('Überholt').sum,100);
 }));
