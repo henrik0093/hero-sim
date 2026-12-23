@@ -17,7 +17,7 @@ window.KRAX_PREVIEW=(()=>{
 </script>
 
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-20-1117',busy=false;window.BBV=BUILD;
+(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-23-2033',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -302,7 +302,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
 <script src="snd/board.js"></script>
 <script src="snd/day.js?v=5"></script>
 <script src="stern/figur.js?v=7"></script>
-<script src="stern/zeiten.js?v=1"></script>
+<script src="stern/zeiten.js?v=2"></script>
 <script src="stern/nacht.js?v=9"></script>
 <script src="stern/rueckblick.js?v=5"></script>
 <script>

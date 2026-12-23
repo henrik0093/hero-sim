@@ -2,8 +2,9 @@
 // Cup submissions always use the existing "krax" endpoint. These records
 // have no score, week or cup field. Slot 0 = sprint, slots 1..8 = routes.
 const times={mode:'classic',server:[],state:'initial',busy:null,retry:false};
-// Enable only after the dedicated Supabase endpoint has been deployed.
-const sharedTiming=false;
+// Shared through the "baumshow-zeiten" endpoint: only the 100 m sprint (slot 0).
+// The routes (slots 1..8) stay on the device until the endpoint accepts them.
+const sharedTiming=slot=>slot===0;
 const timingLive=()=>!window.KRAX_PREVIEW&&!window.BB_TEST;
 const clockText=cs=>secs(cs/100);
 const timeKey=(id,slot)=>'krax2026_time_'+id+'_'+slot;
@@ -75,7 +76,7 @@ function renderFinish(won){
   if(!won||!r){$('oBest').textContent='Nur Zieleinläufe zählen für den Sonderpreis.';return}
   let info;
   if(!timingLive())info='Proberunde · ohne Wertung';
-  else if(!sharedTiming)info=lsGet(timeKey(r.player,r.slot),null)?'Zeit auf diesem Gerät gespeichert · ohne Pokalpunkte':'Speichern nicht bestätigt';
+  else if(!sharedTiming(r.slot))info=lsGet(timeKey(r.player,r.slot),null)?'Zeit auf diesem Gerät gespeichert · ohne Pokalpunkte':'Speichern nicht bestätigt';
   else if(times.server.some(s=>timeId(s)===timeId(r)&&!beats(r,s)))info='Bestleistung in der Rangliste bestätigt';
   else if(!lsGet(timeKey(r.player,r.slot),null))info='Speichern nicht bestätigt';
   else info=times.busy?'Zeit gespeichert · Abgleich läuft …':'Auf diesem Gerät gespeichert · Abgleich ausstehend';
@@ -97,10 +98,10 @@ async function requestTimes(batch){
   }finally{clearTimeout(timeout)}
 }
 function syncTimes(){
-  if(!timingLive()||!sharedTiming)return;
+  if(!timingLive())return;
   if(times.busy){times.retry=true;return times.busy}
   times.busy=(async()=>{
-    const batch=localTimes().filter(r=>r.pending);
+    const batch=localTimes().filter(r=>r.pending&&sharedTiming(r.slot));
     try{
       const data=await requestTimes(batch);
       times.server=data;
@@ -124,7 +125,7 @@ function setupStandings(){
   $('openTimes').onclick=()=>openDrawer('journal');
   if(!timingLive())return;
   addEventListener('online',syncTimes);
-  if(localTimes().some(row=>row.pending))syncTimes();
+  if(localTimes().some(row=>row.pending&&sharedTiming(row.slot)))syncTimes();
 }
 function openStandings(which){
   times.mode=which;renderStandings();
@@ -142,13 +143,13 @@ function renderStandings(){
       .sort((a,b)=>b[1].s-a[1].s).map(([p,r],i)=>({id:p.id,rank:i+1,value:format(r.s)+' P.',detail:r.m+' m'}));
     if(!board&&!window.KRAX_PREVIEW)note='Wochenrangliste noch nicht geladen.';
   }else{
-    const local=localTimes(),shared=times.state==='ready';
+    const local=localTimes(),online=sharedTiming(sprint?0:1),shared=online&&times.state==='ready';
     const rows=shared?times.server:local;
     entries=timeLeaders(rows,which).map(r=>({...r,value:r.complete?clockText(r.cs):'–',detail:sprint?'100 m':r.lamps+'/24'}));
     if(!timingLive())note='Proberunde auf diesem Gerät';
-    else if(!sharedTiming)note='Aktuell zählen hier die Zeiten auf diesem Gerät.';
+    else if(!online)note='Aktuell zählen hier die Zeiten auf diesem Gerät.';
     else if(!shared)note=times.busy||times.state==='initial'?'Zeiten werden geladen …':'Nur auf diesem Gerät · Abgleich ausstehend';
-    else if(local.some(r=>r.pending))note='Noch nicht alle Zeiten bestätigt.';
+    else if(local.some(r=>r.pending&&sharedTiming(r.slot)))note='Noch nicht alle Zeiten bestätigt.';
     if(!sprint)note+=(note?' · ':'')+'Die Summe deiner acht schnellsten vollständigen Etappen zählt.';
   }
   const header='<div class="prizes">'+[['classic','Gipfeljagd'],['sprint','100 m'],['train','Lichterreise']].map(([key,title])=>
@@ -159,7 +160,7 @@ function renderStandings(){
       '<p>'+(isCup?'Noch keine Wertung.':sprint?'Noch keine Zielzeit.':'Noch keine Etappe geschafft.')+'</p>')+
     (note?'<p class="syncNote">'+note+'</p>':'')+'<button id="refreshTimes">Aktualisieren</button>';
   for(const b of $('standings').querySelectorAll('[data-prize]'))b.onclick=()=>openStandings(b.dataset.prize);
-  $('refreshTimes').hidden=!timingLive()||(!isCup&&!sharedTiming);
+  $('refreshTimes').hidden=!timingLive()||(!isCup&&!sprint);
   $('refreshTimes').onclick=()=>{if(isCup)loadBoard();else syncTimes()};
   $('taskBox').hidden=$('kInfo').hidden=$('dayBox').hidden=!isCup||!!window.KRAX_PREVIEW;
   $('mBoard').hidden=true;

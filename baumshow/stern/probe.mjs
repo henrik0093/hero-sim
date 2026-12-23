@@ -128,6 +128,8 @@ test('Drawing a later position cannot alter the recorded edge balance or charge'
 
 test('The two time awards never write to the cup. A faster incomplete stage is ineligible',()=>simulate(()=>{
   window.KRAX_PREVIEW=false;meKnown=true;
+  const sent=[];
+  fetch=(url,opt)=>{sent.push([url,JSON.parse(opt.body).results]);return new Promise(()=>{})};
   start();const before=pts();
   recordFinish('sprint',{elapsed:22.25},3,0);
   recordFinish('sprint',{elapsed:23.1},1,0);
@@ -141,6 +143,9 @@ test('The two time awards never write to the cup. A faster incomplete stage is i
   assert.equal(timeLeaders(localTimes(),'train')[0].cs,9825);
   assert.equal(localTimes().length,9);assert.equal(pts(),before);
   assert.equal(timeLeaders([...localTimes(),{player:'moni',slot:0,cs:1930,lights:0}],'sprint')[0].id,'moni');
+  // Only the sprint is shared, and only through its own endpoint.
+  assert.equal(sent.length,1);assert.equal(sent[0][0],API+'-zeiten');
+  assert.equal(sent[0][1].length,1);assert.equal(sent[0][1][0].slot,0);assert.equal(sent[0][1][0].cs,2000);
   window.KRAX_PREVIEW=true;assert.equal(localTimes().length,0);
 },true));
 
