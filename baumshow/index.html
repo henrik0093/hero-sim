@@ -135,9 +135,11 @@ html,body{height:100%;overflow:hidden;background:#7fb6ef;font-family:'Fredoka',s
   <div class="note">Wird auf diesem Handy gemerkt.</div>
 </div>
 
+<style>#endspurt{box-sizing:border-box;background:#d7263d;color:#fff;border:2px solid #ffd54a;border-radius:16px;padding:9px 16px;text-align:center;font-size:16px;font-weight:600;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35)}#endspurt[hidden]{display:none}#endspurt b{display:block;font-size:20px;color:#ffd54a}#endspurt small{font-size:14px}</style>
 <div id="start" class="screen dim hidden">
   <div class="logo">Baumshow<span>BATTLE</span></div>
   <div class="pill" id="countdown"></div>
+  <div id="endspurt" role="status" hidden style="width:min(340px,90vw);flex:none;margin-top:8px"></div>
   <div class="me" id="meBox"></div>
   <button class="btn" id="play">SPIELEN</button>
   <button class="btn ghost hidden" id="play2" style="font-size:17px"></button>
@@ -867,10 +869,10 @@ function adv(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.g
 const GNOW=['run','loch','arena','krax'][Math.max(0,weekNow())];
 function weeksHTML(){const w=weekNow(),all=location.search.includes('alles'),cw=Math.max(0,w);
   return '<h3><span>Advents-Plan: jede Woche ein neues Spiel</span><span></span></h3>'+WEEKS.map((x,i)=>{const open=all||i===0||i<=w,dt=new Date(x.from+'T00:00:00'),ds=dt.getDate()+'.'+(dt.getMonth()+1)+'.';
-    const st=w>=0&&i===w&&new Date()<new Date('2026-12-28T00:00:00')?'läuft diese Woche':w>=0&&i<=w?'Woche gewertet · weiter spielbar ohne Punkte':w<0||i>w?(open?'Wertung ab '+ds+' · zum Testen offen':'öffnet am '+ds):'Woche gewertet · weiter spielbar ohne Punkte';
+    const st=w>=0&&i===w&&new Date()<new Date('2026-12-27T20:00:00+01:00')?'läuft diese Woche':w>=0&&i<=w?'Woche gewertet · weiter spielbar ohne Punkte':w<0||i>w?(open?'Wertung ab '+ds+' · zum Testen offen':'öffnet am '+ds):'Woche gewertet · weiter spielbar ohne Punkte';
     const inner=(open?x.ic:'🔒')+' <b>'+(i+1)+'. Advent: '+x.t+'</b><br><small>'+x.d+' · '+st+'</small>';
     return x.href&&open?'<a class="mode" href="'+x.href+location.search+'">'+inner+'</a>':'<div class="mode'+(open?' cur':' lock')+'">'+inner+'</div>'}).join('')}
-function pointsHTML(){if(new Date()<new Date('2026-12-29T00:00:00'))return '<h3><span>Pokal-Wertung</span><span>Platz 1 = 3 · 2 = 2 · 3 = 1</span></h3><div class="note" style="margin:4px 0 10px">🤫 '+((new Date()>=new Date('2026-12-28T00:00:00')&&new Date()<new Date('2026-12-29T00:00:00'))?'Alle vier Wochen sind gewertet. Wer den Pokal holt, wird heute bei der Baumshow enthüllt!':'Der Pokal-Stand ist ab jetzt geheim und wird erst bei der Baumshow am 28.12. enthüllt. Jede Woche zählt, also gib alles!')+'</div>';const W=board.weeks||{},cur=board.week||0,pt={},det=[];
+function pointsHTML(){if(new Date()<new Date('2026-12-29T00:00:00'))return '<h3><span>Pokal-Wertung</span><span>Platz 1 = 3 · 2 = 2 · 3 = 1</span></h3><div class="note" style="margin:4px 0 10px">🤫 '+((new Date()>=new Date('2026-12-27T20:00:00+01:00')&&new Date()<new Date('2026-12-29T00:00:00'))?'Alle vier Wochen sind gewertet. Wer den Pokal holt, wird bei der Baumshow am 28.12. enthüllt!':'Der Pokal-Stand ist ab jetzt geheim und wird erst bei der Baumshow am 28.12. enthüllt. Jede Woche zählt, also gib alles!')+'</div>';const W=board.weeks||{},cur=board.week||0,pt={},det=[];
   for(let w=1;w<=4;w++){const a=W[w]||[];if(!a.length)continue;a.slice(0,3).forEach((x,i)=>{pt[x.player]=(pt[x.player]||0)+3-i+(i===0?.01:i===1?.0001:0)});det.push((w===cur?'läuft: ':'')+w+'. Advent '+a.slice(0,3).map((x,i)=>['🥇','🥈','🥉'][i]+(P[x.player]?P[x.player].name:'')).join(' '))}
   const r=PEOPLE.map(p=>({id:p.id,s:pt[p.id]||0})).sort((a,b)=>b.s-a.s).filter(x=>x.s>0);
   return '<h3><span>Pokal-Wertung</span><span>Platz 1 = 3 · 2 = 2 · 3 = 1</span></h3>'+(r.length?r.map((x,i)=>'<div class="row'+(x.id===me?' mine':'')+'"><span class="rk">'+(i===0?'🏆':i+1)+'</span>'+avHTML(x.id)+'<span class="n">'+P[x.id].name+'</span><span class="s">'+Math.floor(x.s)+' P.</span></div>').join('')+'<div class="note" style="margin:6px 0 10px">'+det.join('<br>')+'</div>':'<div class="note" style="margin:4px 0 10px">Jede Adventswoche gibt es Punkte für die Plätze 1 bis 3. Wer am 28.12. die meisten hat, bekommt den Pokal. Los geht es am 29.11.</div>')}
@@ -966,7 +968,7 @@ function showScreen(id){
 function countdown(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const d=Math.round((new Date(now.getFullYear(),11,28)-today)/864e5);const el=$('countdown');
-  el.textContent=d<0?'Die Baumshow ist vorbei. Glückwunsch an den Pokalsieger! 🏆':d===0?'🏆 Heute ist Pokalvergabe! Letzte Chance!':adv()+'Noch '+d+' Tag'+(d>1?'e':'')+' bis zur Baumshow! (28.12.2026)';
+  el.textContent=d<0?'Die Baumshow ist vorbei. Glückwunsch an den Pokalsieger! 🏆':d===0?'🏆 Heute ist Pokalvergabe!':adv()+'Noch '+d+' Tag'+(d>1?'e':'')+' bis zur Baumshow! (28.12.2026)';
 }
 function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
 function showResult(){
@@ -1017,7 +1019,7 @@ window.__bb={get G(){return G},lane,LX,bomb,ATK,gen(L){G.level=L;startLevel();re
 
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-23-2033',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-26-2237',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -1032,6 +1034,14 @@ window.addEventListener('load',function(){check(true)});document.addEventListene
 window.addEventListener('pageshow',function(e){if(e.persisted)check()});setInterval(check,120000);
 window.bbHardReload=hard})();
 </script>
+<script>/* Endspurt-Anzeige: So 27.12. ab 8 Uhr, Wertungsschluss 20 Uhr (Berlin). Server: baumshow_week() */
+(function(){var A=Date.parse('2026-12-27T08:00:00+01:00'),E=Date.parse('2026-12-27T20:00:00+01:00'),Z=Date.parse('2026-12-29T00:00:00+01:00');
+window.BB_ENDE=E;function up(){var el=document.getElementById('endspurt');if(!el)return;var n=Date.now();if(n<A||n>=Z){el.hidden=true;return}
+var h;if(n<E){var m=Math.ceil((E-n)/6e4),s=Math.floor(m/60);h='<b>Heute Endspurt!</b>Punkte zählen nur noch bis 20 Uhr<br><small>Noch '+(s?s+' Std. ':'')+(m%60)+' Min.</small>'}
+else h='<b>Die Wertung ist beendet</b>Weiterspielen geht, aber ohne Punkte';
+if(el.innerHTML!==h)el.innerHTML=h;el.hidden=false}
+up();setInterval(up,5000);document.addEventListener('visibilitychange',up)})();</script>
+
 
 </body>
 </html>

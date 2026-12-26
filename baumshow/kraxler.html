@@ -17,7 +17,7 @@ window.KRAX_PREVIEW=(()=>{
 </script>
 
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-23-2033',busy=false;window.BBV=BUILD;
+(function(){if(window.KRAX_PREVIEW)return;var BUILD='2026-12-26-2237',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
@@ -188,6 +188,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
 <div id="banner"></div>
 <div id="hint" class="hidden"></div>
 
+<style>#endspurt{box-sizing:border-box;background:#d7263d;color:#fff;border:2px solid #ffd54a;border-radius:16px;padding:9px 16px;text-align:center;font-size:16px;font-weight:600;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35)}#endspurt[hidden]{display:none}#endspurt b{display:block;font-size:20px;color:#ffd54a}#endspurt small{font-size:14px}</style>
 <div id="menu" class="screen">
   <div id="stage">
     <img id="cover" src="stern/cover.webp" alt="Baumkraxler" fetchpriority="high">
@@ -201,6 +202,7 @@ html,body{height:100%;overflow:hidden;background:#0b1736;font-family:'Fredoka',s
       <button id="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="8.5" cy="18" r="2.2"/></svg></button>
     </div>
     <div id="dock">
+      <div id="endspurt" role="status" hidden style="position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:92vw"></div>
       <div id="modes" aria-label="Spielmodus">
         <button data-mode="classic"><img src="img/w_tree.png" alt="">Gipfeljagd</button>
         <button data-mode="train"><img src="stern/laterne.svg" alt="">Lichterreise</button>
@@ -1947,7 +1949,7 @@ async function saveRound(){
   else if(!result)notes.push('Speicherung der Punkte nicht bestätigt.');
   else if(result.test||window.BB_TEST)notes.push('Testlauf · ohne Wertung');
   else{
-    notes.push('Punkte gespeichert ✓');
+    notes.push(Date.now()>=(window.BB_ENDE||Infinity)?'Wertung beendet · ohne Pokalpunkte':'Punkte gespeichert ✓');
     if(ghost&&!await postRound({player,score,level,kghost:ghost}))notes.push('Geist nicht bestätigt.');
   }
   if(!await detail)notes.push('Detailstatistik nicht bestätigt.');
@@ -1989,5 +1991,13 @@ window.loadKraxWorld=async()=>{
 };
 window.loadKraxWorld();
 </script>
+<script>/* Endspurt-Anzeige: So 27.12. ab 8 Uhr, Wertungsschluss 20 Uhr (Berlin). Server: baumshow_week() */
+(function(){var A=Date.parse('2026-12-27T08:00:00+01:00'),E=Date.parse('2026-12-27T20:00:00+01:00'),Z=Date.parse('2026-12-29T00:00:00+01:00');
+window.BB_ENDE=E;function up(){var el=document.getElementById('endspurt');if(!el)return;var n=Date.now();if(n<A||n>=Z){el.hidden=true;return}
+var h;if(n<E){var m=Math.ceil((E-n)/6e4),s=Math.floor(m/60);h='<b>Heute Endspurt!</b>Punkte zählen nur noch bis 20 Uhr<br><small>Noch '+(s?s+' Std. ':'')+(m%60)+' Min.</small>'}
+else h='<b>Die Wertung ist beendet</b>Weiterspielen geht, aber ohne Punkte';
+if(el.innerHTML!==h)el.innerHTML=h;el.hidden=false}
+up();setInterval(up,5000);document.addEventListener('visibilitychange',up)})();</script>
+
 </body>
 </html>

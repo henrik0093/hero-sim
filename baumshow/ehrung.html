@@ -71,7 +71,7 @@ const WEEKS=[{t:'Wichtel-Sturm',ic:'🏃'},{t:'Schneeloch',ic:'🕳️'},{t:'Del
 const DEMO=location.search.includes('demo');
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('de-DE');
-let W={},K={},KD=0,scenes=[],cur=-1,timers=[],MUTE=false,final=new Date()>=new Date('2026-12-28T00:00:00');
+let W={},K={},KD=0,scenes=[],cur=-1,timers=[],MUTE=false,final=new Date()>=new Date('2026-12-27T20:00:00+01:00');
 
 // ---------- Ton ----------
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -96,7 +96,7 @@ function standings(){const pt={},wins={},sec={};for(let w=1;w<=4;w++)(W[w]||[]).
 const same=(a,b)=>a&&b&&a.s===b.s&&a.w===b.w&&a.z===b.z;
 
 // ---------- Szenen ----------
-function scIntro(){return {html:'<div class="kicker">28.12.2026 · BAUMSHOW</div><div class="logo" style="margin-top:2vh">Baumshow<span>BATTLE</span></div><div class="title" style="font-size:5vh;margin-top:4vh;text-shadow:none">🏆 Die Siegerehrung</div>'+(final?'':'<div class="badge">Zwischenstand · die Wertung läuft noch bis 27.12.</div>')+(DEMO?'<div class="badge">Probelauf mit ausgedachten Zahlen</div>':''),on(){tone(392,.3,'triangle',.1);tone(523,.5,'triangle',.1,.2)}}}
+function scIntro(){return {html:'<div class="kicker">28.12.2026 · BAUMSHOW</div><div class="logo" style="margin-top:2vh">Baumshow<span>BATTLE</span></div><div class="title" style="font-size:5vh;margin-top:4vh;text-shadow:none">🏆 Die Siegerehrung</div>'+(final?'':'<div class="badge">Zwischenstand · die Wertung läuft noch bis 27.12., 20 Uhr</div>')+(DEMO?'<div class="badge">Probelauf mit ausgedachten Zahlen</div>':''),on(){tone(392,.3,'triangle',.1);tone(523,.5,'triangle',.1,.2)}}}
 function scWeek(i){const a=(W[i+1]||[]).slice(0,3),g=WEEKS[i],ord=[1,0,2],med=['🥇','🥈','🥉'],hg=['26vh','19vh','14vh'],col=['#ffd54a','#dfe6f2','#e0a46a'];
   const pod=a.length?'<div class="pod">'+ord.map(k=>{const x=a[k];if(!x)return '<div class="pc" style="width:22vh"></div>';const p=P[x.player]||{name:x.player,color:'#888'};
     return '<div class="pc p'+(k+1)+'" style="transition-delay:'+(.3+.5*(2-k))+'s"><div class="med">'+med[k]+'</div><img src="img/h_'+x.player+'.png" style="background:'+p.color+';border-color:'+p.color+'"><div class="nm">'+p.name+'</div><div class="sc">'+fmt(x.score)+' Punkte</div><div class="blk" style="height:'+hg[k]+';background:linear-gradient(180deg,'+col[k]+',rgba(255,255,255,.12))">'+(k+1)+'</div></div>'}).join('')+'</div>':'<div class="empty">Diese Woche hat niemand gespielt.</div>';
@@ -146,7 +146,7 @@ async function load(){
 load();
 </script>
 <script>/* Update-Zwang: vergleicht die eigene Version mit version.json und lädt still neu (ohne Knopf) */
-(function(){var BUILD='2026-12-23-2033',busy=false;window.BBV=BUILD;
+(function(){var BUILD='2026-12-26-2237',busy=false;window.BBV=BUILD;
 function url(u,v){try{var x=new URL(u,location.href);if(x.origin!==location.origin||!/\.html$/.test(x.pathname))return u;x.searchParams.set('v',v||window.BBV);return x.toString()}catch(e){return u}}
 window.bbUrl=function(u){return url(u)};
 function hard(v){try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
